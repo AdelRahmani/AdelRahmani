@@ -412,6 +412,52 @@ body.dragging .drop-ov { display: grid; }
 .lines td { padding-block: 7px; }
 .flag-in .btn { margin-left: 12px; }
 .flag-in { width: fit-content; max-width: 100%; }
+
+/* Localisations, structures et éléments */
+.locbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.loc-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; font-weight: 600; font-size: 13px; }
+.loc-chip small { font-weight: 500; color: var(--ink-3); }
+.loc-chip[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.loc-chip[aria-selected="true"] small { color: var(--surface); opacity: .7; }
+.loc-add { margin-left: auto; display: inline-flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+.loc-add .lbl { margin-right: 4px; }
+.tool-preset { width: auto; max-width: 230px; padding: 5px 8px; font-size: 13px; }
+.st-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.st-row + .st-row { border-top: 1px solid var(--line); }
+.st-row.sel .st-head { background: var(--tape-soft); }
+.st-head { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: var(--surface); padding: 8px 10px; text-align: left; font-size: 13px; }
+.st-head:hover { background: var(--surface-2); }
+.st-head .idx, .el-row .idx { font-size: 11px; color: var(--ink-3); }
+.st-head .st-val { margin-left: auto; font-weight: 600; }
+.st-body { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px 10px 18px; background: var(--surface-2); }
+.st-body.stairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; position: relative; padding-right: 34px; }
+.st-body.stairs .x { position: absolute; right: 6px; top: 6px; }
+.st-f { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); position: relative; }
+.st-f .inp { padding: 4px 7px; font-size: 13px; }
+.st-f i { position: absolute; right: 8px; bottom: 6px; font-style: normal; color: var(--ink-3); font-size: 12px; }
+.st-calc { grid-column: 1 / -1; color: var(--ink-2); }
+.el-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px 64px 26px; gap: 6px; align-items: center; font-size: 13px; }
+.el-row .inp { padding: 4px 6px; font: 500 12.5px var(--mono); text-align: right; }
+.el-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-row.out { grid-template-columns: minmax(0, 1fr) 40px 56px 56px 26px; }
+.el-row.out .el-l { white-space: normal; line-height: 1.25; }
+.side h3 { white-space: nowrap; }
+.el-add { display: flex; gap: 6px; flex-wrap: wrap; }
+.el-add select { flex: 1; min-width: 120px; padding: 6px 8px; }
+.dims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.out-stage { display: grid; place-items: center; padding: 18px; }
+.out-svg { width: 100%; height: 100%; max-height: 100%; }
+.o-wall { fill: var(--surface-2); stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 5; }
+.o-roof { fill: none; stroke: var(--wall); stroke-width: 12; stroke-linejoin: round; stroke-linecap: round; }
+.o-ground { stroke: var(--ink-3); stroke-width: 3; }
+.o-facade { fill: var(--surface); stroke: var(--wall); stroke-width: 6; }
+.o-other { fill: var(--surface); stroke: var(--wall); stroke-width: 4; stroke-dasharray: 10 6; }
+.o-el { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.p-cote.acc rect { fill: var(--accent); }
+.p-cote.acc text { fill: var(--accent-ink); }
+.p-fai { fill: var(--carbon-soft); stroke: var(--carbon); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.p-stair rect { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.p-stair line, .p-stair path { stroke: var(--ink-2); stroke-width: 1.2; vector-effect: non-scaling-stroke; fill: none; }
 * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .lines thead th, .vent thead th { position: sticky; top: 0; z-index: 2; }
 .chip[data-target="1"]:not([aria-pressed="true"]) { border-color: var(--accent); }
@@ -506,7 +552,7 @@ dialog { overflow: auto; }
   const RO = "ro1"; // objet de risque de l'assuré : l'appartement
   const NATURES = {
     "Embellissement": ["Peinture / P. peints", "Revêtements de sol", "Parquets", "Parquets flottants", "Faux plafond", "Carrelage et revêtement céramique"],
-    "Immobilier": ["Plomberie", "Électricité", "Maçonnerie", "Menuiserie intérieure", "Recherche de fuite", "Assèchement"],
+    "Immobilier": ["Plomberie", "Électricité", "Maçonnerie", "Menuiserie intérieure", "Menuiserie extérieure", "Couverture", "Ravalement de façade", "Recherche de fuite", "Assèchement"],
     "Autres préjudices": ["Relogement", "Pertes de loyer"]
   };
   // ava_estimateinformationstatuses
@@ -515,7 +561,22 @@ dialog { overflow: auto; }
   const STANCES = { 1: { label: "Sans réserve", ok: true }, 2: { label: "Avec réserve", ok: true }, 3: { label: "Garantie non applicable", ok: false } };
   const POSITIONS = ["Acceptation des dommages", "Acceptation des dommages avec réserves", "Acceptation de l'indemnité", "Acceptation de l'indemnité avec réserves", "En attente position client", "Refus", "Sans objet"];
   const BEN_TYPES = { ASSURE: "Assuré", RENEUR: "Réparateur agréé", EDP: "Entreprise en délégation de paiement", CDG: "Centre de gestion", AUTRE: "Autre" };
-  const LINK = { walls: "murs", ceiling: "plafond", floor: "sol", skirting: "plinthes", zone: "zone abîmée" };
+  const LINK = { walls: "murs", ceiling: "plafond", floor: "sol", skirting: "plinthes", zone: "zone abîmée", faience: "faïence", stairs: "escalier", nosing: "nez de marche", pan: "pans", roofWindows: "fenêtres de toit", facade: "façade", facadeGross: "façade brute", other: "surface" };
+  // éléments d'une localisation : modèles d'Eureka Chiffrage (colSurfaceElements), puis ajouts du prototype
+  const PRESETS = [
+    { label: "Fenêtre salle d'eau", cat: "Fenêtre", w: 0.45, h: 0.40 }, { label: "Fenêtre 1 vantail", cat: "Fenêtre", w: 0.60, h: 1.25 }, { label: "Fenêtre 2 vantaux", cat: "Fenêtre", w: 1.20, h: 1.25 }, { label: "Fenêtre 3 vantaux", cat: "Fenêtre", w: 1.80, h: 1.25 },
+    { label: "Fenêtre de toit", cat: "Fenêtre", w: 0.80, h: 1.25, roof: true }, { label: "Porte", cat: "Porte", w: 0.73, h: 2.04 },
+    { label: "Porte fenêtre 1 vantail", cat: "Porte fenêtre", w: 0.70, h: 2.15 }, { label: "Porte fenêtre 2 vantaux", cat: "Porte fenêtre", w: 1.40, h: 2.15 }, { label: "Porte fenêtre 3 vantaux", cat: "Porte fenêtre", w: 2.10, h: 2.15 },
+    { label: "Baie coulissante 1 vantail (galandage)", cat: "Baie coulissante", w: 1.80, h: 2.15 }, { label: "Baie coulissante 2 vantaux", cat: "Baie coulissante", w: 1.80, h: 2.15 }, { label: "Baie coulissante 3 vantaux", cat: "Baie coulissante", w: 3.00, h: 2.15 },
+    { label: "Trémie", cat: "Trémie", w: 0.90, h: 3 }, { label: "Autre", cat: "Autre", w: 0.8, h: 1 },
+    { label: "Porte de garage", cat: "Autre", w: 2.40, h: 2.00, added: true }, { label: "Bas de faïence", cat: "Faïence", w: 0, h: 1.20, y: 0, added: true },
+    { label: "Crédence", cat: "Faïence", w: 2.40, h: 0.60, y: 0.90, added: true }, { label: "Soubassement", cat: "Faïence", w: 0, h: 1.00, y: 0, added: true }, { label: "Escalier", cat: "Escalier", added: true }
+  ];
+  const DEDUCT_SKIRTING = ["Porte", "Porte fenêtre", "Baie coulissante"]; // ouvertures déduites des plinthes
+  const PLINTH_H = 0.07;
+  const KINDS = { piece: "Pièce", toit: "Toit", facade: "Façade", autre: "Autre" };
+  const opCat = (o) => o.cat || (o.type === "door" ? "Porte" : o.label === "Baie" ? "Baie coulissante" : "Fenêtre");
+  const isPlan = (r) => !r.kind || r.kind === "piece";
   const CAT = [
     { id: "lessivage", name: "Lessivage et préparation des supports", unit: "m²", pu: 6.71, co2: 0.2, link: "walls", n: "Embellissement", d: "Peinture / P. peints" },
     { id: "peint-murs", name: "Peinture acrylique murs, 2 couches", unit: "m²", pu: 20.01, co2: 1.9, link: "walls", n: "Embellissement", d: "Peinture / P. peints" },
@@ -528,19 +589,28 @@ dialog { overflow: auto; }
     { id: "parquet-reemploi", name: "Parquet de réemploi, fourniture et pose", unit: "m²", pu: 47.84, co2: 2.4, link: "floor", n: "Embellissement", d: "Parquets" },
     { id: "sol-pvc", name: "Sol PVC en lés, fourniture et pose", unit: "m²", pu: 32.24, co2: 5.1, link: "floor", n: "Embellissement", d: "Revêtements de sol" },
     { id: "plinthes", name: "Plinthes médium à peindre", unit: "ml", pu: 11.65, co2: 0.9, link: "skirting", n: "Embellissement", d: "Revêtements de sol" },
-    { id: "faience", name: "Faïence murale 20x20, dépose et pose", unit: "m²", pu: 70.72, co2: 9.5, link: "zone", n: "Embellissement", d: "Carrelage et revêtement céramique" },
+    { id: "faience", name: "Faïence murale 20x20, dépose et pose", unit: "m²", pu: 70.72, co2: 9.5, link: "faience", n: "Embellissement", d: "Carrelage et revêtement céramique" },
     { id: "deshum", name: "Déshumidificateur, pose et location 7 jours", unit: "U", pu: 218.4, co2: 14, n: "Immobilier", d: "Assèchement" },
     { id: "fuite", name: "Recherche de fuite non destructive", unit: "FFT", pu: 332.8, co2: 3, n: "Immobilier", d: "Recherche de fuite" },
     { id: "prise", name: "Remplacement prise ou interrupteur", unit: "U", pu: 49.92, co2: 1.1, n: "Immobilier", d: "Électricité" },
     { id: "porte", name: "Porte intérieure isoplane, fourniture et pose", unit: "U", pu: 286, co2: 32, n: "Immobilier", d: "Menuiserie intérieure" },
-    { id: "flexible", name: "Remplacement flexible et robinet d'arrêt", unit: "U", pu: 96.2, co2: 2.1, n: "Immobilier", d: "Plomberie" }
+    { id: "flexible", name: "Remplacement flexible et robinet d'arrêt", unit: "U", pu: 96.2, co2: 2.1, n: "Immobilier", d: "Plomberie" },
+    { id: "esc-peint", name: "Peinture d'escalier, marches et contremarches", unit: "m²", pu: 38.5, co2: 2.2, link: "stairs", n: "Embellissement", d: "Peinture / P. peints" },
+    { id: "nez-marche", name: "Nez de marche aluminium, fourniture et pose", unit: "ml", pu: 24.6, co2: 1.8, link: "nosing", n: "Embellissement", d: "Revêtements de sol" },
+    { id: "bachage", name: "Bâchage de toiture, mise en sécurité", unit: "m²", pu: 16, co2: 2.6, link: "pan", n: "Immobilier", d: "Couverture" },
+    { id: "tuiles", name: "Remplacement de tuiles mécaniques", unit: "m²", pu: 58.4, co2: 18, link: "pan", n: "Immobilier", d: "Couverture" },
+    { id: "fen-toit", name: "Fenêtre de toit 78 x 118, remplacement", unit: "U", pu: 690, co2: 45, link: "roofWindows", n: "Immobilier", d: "Menuiserie extérieure" },
+    { id: "echafaudage", name: "Échafaudage de pied, montage et location 15 jours", unit: "m²", pu: 12.8, co2: 1.2, link: "facadeGross", n: "Immobilier", d: "Ravalement de façade" },
+    { id: "ravalement", name: "Nettoyage et peinture de façade", unit: "m²", pu: 32.5, co2: 3.5, link: "facade", n: "Immobilier", d: "Ravalement de façade" }
   ];
   const catById = (id) => CAT.find((c) => c.id === id);
   const MODELS = [
     { id: "dde-cuisine", name: "Dégât des eaux, cuisine ou salle d'eau", items: [["lessivage"], ["peint-murs"], ["peint-plafond"], ["deshum", 1]] },
     { id: "dde-seche", name: "Dégât des eaux, pièce sèche", items: [["lessivage"], ["peint-murs"], ["peint-plafond"], ["plinthes"]] },
     { id: "dde-sol", name: "Dégât des eaux, sol", items: [["depose-sol"], ["parquet-strat"], ["plinthes"]] },
-    { id: "zone", name: "Reprise localisée de la zone abîmée", items: [["reprise-zone"]] }
+    { id: "zone", name: "Reprise localisée de la zone abîmée", items: [["reprise-zone"]] },
+    { id: "toit", name: "Toiture, dégâts de tempête", items: [["bachage"], ["tuiles"], ["fen-toit"]] },
+    { id: "facade", name: "Façade, nettoyage et peinture", items: [["echafaudage"], ["ravalement"]] }
   ];
   const MBV = "Dommages mobiliers et biens volés";
   // catégories du mobilier : correspondance TypeBien Sinapps proposée, barème (taux/an, franchise en années, plafond) et facteur carbone fictifs
@@ -557,6 +627,9 @@ dialog { overflow: auto; }
   const EVENT_DATE = "2026-10-02";
   const GUESS = [
     [["fuite", "camera", "thermique"], "Immobilier", "Recherche de fuite"],
+    [["tuile", "couverture", "toiture", "bachage", "gouttiere", "faitage"], "Immobilier", "Couverture"],
+    [["facade", "ravalement", "echafaudage"], "Immobilier", "Ravalement de façade"],
+    [["velux", "fenetre de toit"], "Immobilier", "Menuiserie extérieure"],
     [["plomb", "robinet", "flexible", "canalis", "siphon"], "Immobilier", "Plomberie"],
     [["prise", "electri", "interrupteur", "tableau"], "Immobilier", "Électricité"],
     [["lave-linge", "lave linge", "seche-linge", "refrigerateur", "frigo", "congelateur", "micro-onde", "lave-vaisselle"], MBV, "Électroménager"],
@@ -583,7 +656,7 @@ dialog { overflow: auto; }
         { id: "r1", name: "Cuisine", type: "Cuisine", x: 0, y: 0, H: 2.5,
           walls: [{ len: 3.6, dir: 0 }, { len: 2.8, dir: 90 }, { len: 3.6, dir: 180 }, { len: 2.8, dir: 270 }],
           openings: [{ id: "o1", wall: 0, pos: 1.2, w: 1.2, h: 1.25, type: "window" }, { id: "o2", wall: 1, pos: 1.0, w: 0.83, h: 2.04, type: "door", twin: "o3" }, { id: "o4", wall: 2, pos: 1.0, w: 0.83, h: 2.04, type: "door", twin: "o5" }],
-          zones: [{ id: "z1", wall: 3, x: 0.6, y: 0, w: 1.6, h: 1.2 }] },
+          zones: [{ id: "z1", wall: 3, x: 0.6, y: 0, w: 1.6, h: 1.2 }], faience: [{ id: "f1", wall: 3, x: 0.4, y: 0.9, w: 2.0, h: 0.6, label: "Crédence" }] },
         { id: "r2", name: "Séjour", type: "Séjour", x: 3.6, y: 0, H: 2.5,
           walls: [{ len: 5.2, dir: 0 }, { len: 4.1, dir: 90 }, { len: 5.2, dir: 180 }, { len: 4.1, dir: 270 }],
           openings: [{ id: "o3", wall: 3, pos: 2.27, w: 0.83, h: 2.04, type: "door", twin: "o2" }, { id: "o6", wall: 0, pos: 1.4, w: 2.4, h: 2.15, type: "window", sill: 0, label: "Baie" }],
@@ -591,7 +664,9 @@ dialog { overflow: auto; }
         { id: "r3", name: "Entrée", type: "Entrée", x: 0, y: 2.8, H: 2.5,
           walls: [{ len: 3.6, dir: 0 }, { len: 1.3, dir: 90 }, { len: 1.4, dir: 180 }, { len: 1.2, dir: 90 }, { len: 2.2, dir: 180 }, { len: 2.5, dir: 270 }],
           openings: [{ id: "o5", wall: 0, pos: 1.77, w: 0.83, h: 2.04, type: "door", twin: "o4" }, { id: "o7", wall: 4, pos: 0.65, w: 0.9, h: 2.04, type: "door" }],
-          zones: [] }
+          zones: [], stairs: [{ id: "s1", name: "Escalier vers l'étage", steps: 15, width: 0.9, tread: 0.25, riser: 0.18 }], trem: [{ id: "t1", on: "ceiling", label: "Trémie", w: 0.9, h: 3 }] },
+        { id: "r4", kind: "toit", name: "Toiture", type: "Toit", W: 9.2, W2: 4.6, H: 2.6, H2: 5.4, pans: 2, walls: [], openings: [], zones: [], elements: [{ id: "e1", label: "Fenêtre de toit", cat: "Fenêtre", w: 0.8, h: 1.25, n: 2 }] },
+        { id: "r5", kind: "facade", name: "Façade sur rue", type: "Façade", W: 9.2, H: 5.4, walls: [], openings: [], zones: [], elements: [{ id: "e2", label: "Fenêtre 2 vantaux", cat: "Fenêtre", w: 1.2, h: 1.25, n: 3 }, { id: "e3", label: "Porte", cat: "Porte", w: 0.73, h: 2.04, n: 1 }] }
       ],
       lines: [
         L({ id: 1, lineIndex: "A01B01C01", room: "r1", cat: "lessivage", name: "Lessivage et préparation des supports", n: "Embellissement", d: "Peinture / P. peints", unit: "m²", link: "walls", pu: 6.71, co2: 0.2, source: "Modèle" }),
@@ -602,6 +677,7 @@ dialog { overflow: auto; }
         L({ id: 6, lineIndex: "A01B02C01", room: "r2", cat: "parquet-strat", name: "Parquet stratifié, fourniture et pose", n: "Embellissement", d: "Parquets flottants", unit: "m²", link: "floor", pu: 43.68, co2: 6.8, age: 8, scale: 56 }),
         L({ id: 7, lineIndex: "A01B03C01", room: "r2", cat: "plinthes", name: "Plinthes médium à peindre", n: "Embellissement", d: "Revêtements de sol", unit: "ml", link: "skirting", pu: 11.65, vet: 25, co2: 0.9 }),
         L({ id: 8, lineIndex: "A02B01C02", room: "r2", name: "Traitement anti-moisissures des murs", n: "Immobilier", d: "Assèchement", unit: "m²", link: "walls", pu: 9.8, co2: 0.6, source: "Hors bordereau", proposed: true, kw: "moisissures" }),
+        L({ id: 12, lineIndex: "A02B03C01", room: "r4", cat: "bachage", name: "Bâchage de toiture, mise en sécurité", n: "Immobilier", d: "Couverture", unit: "m²", link: "pan", pu: 16, co2: 2.6, source: "Mesure conservatoire" }),
         M({ id: 9, lineIndex: "A99B01C01", room: "r1", d: "Électroménager", name: "Lave-linge 8 kg", goodStatus: "Non réparable", proof: "Justifiés en existence et valeur", reference: "8 kg, 1 400 tr/min", purchaseDate: "2021-03-15", claimedAmount: 520, ht: 415.83, vet: 40 }),
         M({ id: 10, lineIndex: "A99B02C01", room: "r1", d: "Mobilier", name: "Meuble bas de cuisine", goodStatus: "Non réparable", proof: "Justifiés en existence", purchaseDate: "2020-05-10", claimedAmount: 260, ht: 190, vet: 60 }),
         M({ id: 11, lineIndex: "A99B02C02", room: "r2", d: "Mobilier", name: "Tapis laine 160 x 230", goodStatus: "Réparable", proof: "Biens non justifiés", purchaseDate: "2022-09-01", claimedAmount: 180, ht: 149, vet: 30 })
@@ -614,12 +690,12 @@ dialog { overflow: auto; }
         { id: "b1", type: "ASSURE", name: "Camille Exemple", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 150, deferredDeductible: 0 },
         { id: "b2", type: "EDP", name: "Réno Services", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 0, deferredDeductible: 0 }
       ],
-      comps: {}, ttc: true, position: null, status: 1, co2Saved: 0, nextId: 12, nextObj: 10
+      comps: {}, ttc: true, position: null, status: 1, co2Saved: 0, nextId: 13, nextObj: 10
     };
     return st;
   }
   const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "position", "status", "co2Saved", "nextId", "nextObj"];
-  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, estView: "prest", mbvForm: null, flash: [], estFilter: null });
+  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null });
   let S = Object.assign(initial(), UI0());
   const undo = [];
 
@@ -677,20 +753,36 @@ dialog { overflow: auto; }
     return c;
   }
   function distSeg(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); const q = [a[0] + t * dx, a[1] + t * dy]; return { d: Math.hypot(p[0] - q[0], p[1] - q[1]), t }; }
+  /** Mesures d'une localisation. Pièce : murs, plinthes (7 cm), sol et plafond, éléments déduits de leur structure ; toit : pans (longueur × rampant) ; façade et autre : largeur × hauteur */
   function measures(r) {
-    const floor = Math.abs(sArea(r)), per = r.walls.reduce((a, w) => a + w.len, 0);
-    const open = r.openings.reduce((a, o) => a + o.w * o.h, 0);
-    const doors = r.openings.filter((o) => o.type === "door").reduce((a, o) => a + o.w, 0);
-    const zone = r.zones.reduce((a, z) => a + z.w * z.h, 0);
-    return { floor: r2(floor), ceiling: r2(floor), perimeter: r2(per), open: r2(open), walls: r2(per * r.H - open), skirting: r2(per - doors), zone: r2(zone) };
+    const elA = (r.elements || []).reduce((a, e) => a + r2(e.w * e.h) * (e.n || 1), 0);
+    if (r.kind === "toit") {
+      const ramp = r2(Math.sqrt(Math.pow(numv(r.H2) - numv(r.H), 2) + Math.pow(numv(r.W2), 2))), one = r2(numv(r.W) * ramp), gross = r2(one * (r.pans || 1));
+      return { ramp, panOne: one, panGross: gross, open: r2(elA), pan: Math.max(0, r2(gross - elA)), roofWindows: (r.elements || []).filter((e) => e.label === "Fenêtre de toit").reduce((a, e) => a + (e.n || 1), 0) };
+    }
+    if (r.kind === "facade" || r.kind === "autre") {
+      const gross = r2(numv(r.W) * numv(r.H)), net = Math.max(0, r2(gross - elA));
+      return r.kind === "facade" ? { facadeGross: gross, facade: net, open: r2(elA) } : { otherGross: gross, other: net, open: r2(elA) };
+    }
+    const area = Math.abs(sArea(r)), per = r.walls.reduce((a, w) => a + w.len, 0);
+    const open = r.openings.reduce((a, o) => a + r2(o.w * o.h), 0);
+    const dW = (i) => r.openings.filter((o) => (i == null || o.wall === i) && DEDUCT_SKIRTING.indexOf(opCat(o)) >= 0).reduce((a, o) => a + o.w, 0);
+    const plinth = r.walls.reduce((a, w, i) => a + r2(Math.max(0, w.len - dW(i)) * PLINTH_H), 0);
+    const fa = (r.faience || []).reduce((a, f) => a + r2(f.w * f.h), 0);
+    const tr = (on) => (r.trem || []).filter((t) => t.on === on).reduce((a, t) => a + r2(t.w * t.h), 0);
+    const st = r.stairs || [], zone = r.zones.reduce((a, z) => a + z.w * z.h, 0);
+    return { floorGross: r2(area), floor: Math.max(0, r2(area - tr("floor"))), ceiling: Math.max(0, r2(area - tr("ceiling"))), perimeter: r2(per), open: r2(open), plinth: r2(plinth), wallsGross: r2(per * r.H),
+      walls: Math.max(0, r2(per * r.H - open - plinth - fa)), skirting: Math.max(0, r2(per - dW(null))), zone: r2(zone), faience: r2(fa),
+      stairs: r2(st.reduce((a, x) => a + x.steps * x.width * (x.tread + x.riser), 0)), nosing: r2(st.reduce((a, x) => a + x.steps * x.width, 0)) };
   }
+  const PR = () => S.rooms.filter(isPlan);
   function bbox(rooms) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     rooms.forEach((r) => verts(r).forEach((p) => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }));
     if (!isFinite(x0)) return { x0: 0, y0: 0, x1: 8, y1: 5 };
     return { x0, y0, x1, y1 };
   }
-  function fitView() { const b = bbox(S.rooms), m = 1.2; S.view = { x: (b.x0 - m) * K, y: (b.y0 - m) * K, w: (b.x1 - b.x0 + 2 * m) * K, h: (b.y1 - b.y0 + 2 * m) * K }; }
+  function fitView() { const b = bbox(PR()), m = 1.2; S.view = { x: (b.x0 - m) * K, y: (b.y0 - m) * K, w: (b.x1 - b.x0 + 2 * m) * K, h: (b.y1 - b.y0 + 2 * m) * K }; }
   function fixGap(r, keep) {
     const g = gapOf(r); if (!g) return;
     [0, 1].forEach((k) => {
@@ -708,7 +800,7 @@ dialog { overflow: auto; }
   }
   function snapStart(p) {
     let best = null, bd = 0.45;
-    S.rooms.forEach((r) => verts(r).forEach((v) => { const d = Math.hypot(v[0] - p[0], v[1] - p[1]); if (d < bd) { bd = d; best = v; } }));
+    PR().forEach((r) => verts(r).forEach((v) => { const d = Math.hypot(v[0] - p[0], v[1] - p[1]); if (d < bd) { bd = d; best = v; } }));
     return best ? [r2(best[0]), r2(best[1])] : [Math.round(p[0] * 20) / 20, Math.round(p[1] * 20) / 20];
   }
   function strokeToRoom(raw) {
@@ -760,7 +852,7 @@ dialog { overflow: auto; }
     if (!same.length) { const inA = sorted.filter((d) => d.lineIndex.slice(0, 3) === aIdx); return aIdx + "B" + pad2(+inA[inA.length - 1].lineIndex.slice(4, 6) + 1) + "C01"; }
     const last = same[same.length - 1].lineIndex; return last.slice(0, 7) + pad2(+last.slice(-2) + 1);
   }
-  function qtyOf(l) { if (!l.link) return numv(l.qty); const r = room(l.room); return r ? measures(r)[l.link] : 0; }
+  function qtyOf(l) { if (!l.link) return numv(l.qty); const r = room(l.room); return r ? numv(measures(r)[l.link]) : 0; }
   /** linePrices + damageAmounts : vétusté sur le TTC ou le HT selon le régime fiscal ; un montant saisi remplace le % */
   function amt(l) {
     if (l.kind === "mbv") {
@@ -947,7 +1039,7 @@ dialog { overflow: auto; }
     return out;
   }
   function stanceIssues() { return S.coverages.filter((cv) => (cv.stance === 2 || cv.stance === 3) && !cv.comment.trim()).map((cv) => ({ text: "Garantie « " + cv.name + " » : un commentaire est obligatoire pour une garantie avec réserve ou non applicable", tab: "indemnisation" })); }
-  function planIssues() { return S.rooms.filter((r) => gapOf(r)).map((r) => { const g = gapOf(r); return { text: r.name + " : les cotes ne ferment pas la pièce (écart de " + fr(Math.hypot(g[0], g[1])) + " m)", tab: "localisation", soft: true }; }); }
+  function planIssues() { return PR().filter((r) => gapOf(r)).map((r) => { const g = gapOf(r); return { text: r.name + " : les cotes ne ferment pas la pièce (écart de " + fr(Math.hypot(g[0], g[1])) + " m)", tab: "localisation", soft: true }; }); }
   /** Tout ce qui empêche d'atteindre « Indemnisations vérifiées » */
   function blocking(c, gs) {
     const v = verifyEstimate(c, gs), cErr = S.beneficiaries.length && gs.some((g) => g.beneficiaryId) ? compensationError(gs, S.beneficiaries) : "";
@@ -1012,24 +1104,31 @@ dialog { overflow: auto; }
       "<defs>" +
       '<pattern id="g1' + sfx + '" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>' +
       '<pattern id="g2' + sfx + '" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g1' + sfx + ')"/><path d="M100 0H0V100" fill="none" stroke="var(--grid-major)" stroke-width="1.5"/></pattern>' +
+      '<marker id="arr' + sfx + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink-2)"/></marker>' +
       '<pattern id="hatch' + sfx + '" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="var(--bad-bg)"/><line x1="0" y1="0" x2="0" y2="12" class="hatch-l"/></pattern>' +
       "</defs>";
     if (!mini) s += '<rect x="' + (v.x - 5000) + '" y="' + (v.y - 5000) + '" width="' + (v.w + 10000) + '" height="' + (v.h + 10000) + '" fill="url(#g2)"/>';
     const heat = o.heat;
-    S.rooms.forEach((r) => {
+    PR().forEach((r) => {
       const p = verts(r).slice(0, -1).map((q) => (q[0] * K).toFixed(1) + "," + (q[1] * K).toFixed(1)).join(" ");
       if (heat) s += '<polygon points="' + p + '" fill="var(--accent)" fill-opacity="' + (0.06 + (heat[r.id] || 0) * 0.6).toFixed(2) + '" class="p-heat"/>';
       else s += '<polygon points="' + p + '" class="p-room' + (r.id === S.sel ? " sel" : "") + '" data-room="' + r.id + '"/>';
     });
-    if (!heat) S.rooms.forEach((r) => {
+    if (!heat) PR().forEach((r) => {
       r.zones.forEach((z) => {
         const w = r.walls[z.wall]; if (!w) return; const P = verts(r), a = P[z.wall], u = U(w.dir), n = outward(r, z.wall);
         const p1 = [a[0] + u[0] * z.x, a[1] + u[1] * z.x], p2 = [a[0] + u[0] * (z.x + z.w), a[1] + u[1] * (z.x + z.w)], d = -0.2;
         const pts = [p1, p2, [p2[0] + n[0] * d, p2[1] + n[1] * d], [p1[0] + n[0] * d, p1[1] + n[1] * d]].map((q) => (q[0] * K).toFixed(1) + "," + (q[1] * K).toFixed(1)).join(" ");
         s += '<polygon points="' + pts + '" class="p-zone" style="fill:url(#hatch' + sfx + ')"/>';
       });
+      (r.faience || []).forEach((f) => {
+        const w = r.walls[f.wall]; if (!w) return; const P = verts(r), a = P[f.wall], u = U(w.dir), n = outward(r, f.wall), d = -0.11;
+        const p1 = [a[0] + u[0] * f.x, a[1] + u[1] * f.x], p2 = [a[0] + u[0] * (f.x + f.w), a[1] + u[1] * (f.x + f.w)];
+        s += '<polygon points="' + [p1, p2, [p2[0] + n[0] * d, p2[1] + n[1] * d], [p1[0] + n[0] * d, p1[1] + n[1] * d]].map((q) => (q[0] * K).toFixed(1) + "," + (q[1] * K).toFixed(1)).join(" ") + '" class="p-fai"/>';
+      });
+      (r.stairs || []).forEach((st, k) => { const c = centroid(r), sw = Math.min(1.3, st.steps * st.tread * 0.35) * K, sh = st.width * K * 0.55, x = c[0] * K - sw / 2, y = c[1] * K + 30 + k * (sh + 8); let g = '<g class="p-stair"><rect x="' + x + '" y="' + y + '" width="' + sw + '" height="' + sh + '"/>'; const n = Math.min(st.steps, 12); for (let i = 1; i < n; i++) g += '<line x1="' + (x + sw * i / n) + '" y1="' + y + '" x2="' + (x + sw * i / n) + '" y2="' + (y + sh) + '"/>'; s += g + '<path d="M' + (x + 6) + " " + (y + sh / 2) + "H" + (x + sw - 8) + '" marker-end="url(#arr' + sfx + ')"/></g>'; });
     });
-    S.rooms.forEach((r) => {
+    PR().forEach((r) => {
       const P = verts(r);
       r.walls.forEach((w, i) => {
         const a = P[i], u = U(w.dir), ops = r.openings.filter((x) => x.wall === i).sort((x, y) => x.pos - y.pos);
@@ -1042,8 +1141,8 @@ dialog { overflow: auto; }
           const n = outward(r, i), inn = [-n[0], -n[1]];
           ops.forEach((op) => {
             const q1 = [a[0] + u[0] * op.pos, a[1] + u[1] * op.pos], q2 = [a[0] + u[0] * (op.pos + op.w), a[1] + u[1] * (op.pos + op.w)];
-            if (op.type === "door") {
-              const other = S.rooms.find((x) => x.openings.some((y) => y.id === op.twin));
+            if (opCat(op) === "Porte") {
+              const other = PR().find((x) => x.openings.some((y) => y.id === op.twin));
               if (op.twin && other && r.id > other.id) return; // une seule porte dessinée pour deux pièces
               const tip = [q1[0] + inn[0] * op.w, q1[1] + inn[1] * op.w], sweep = (u[0] * inn[1] - u[1] * inn[0]) > 0 ? 0 : 1;
               s += '<line x1="' + q1[0] * K + '" y1="' + q1[1] * K + '" x2="' + tip[0] * K + '" y2="' + tip[1] * K + '" class="p-sym"/>';
@@ -1059,12 +1158,12 @@ dialog { overflow: auto; }
       const g = gapOf(r);
       if (g && !heat) { const a = P[P.length - 1], b = P[0]; s += '<line x1="' + a[0] * K + '" y1="' + a[1] * K + '" x2="' + b[0] * K + '" y2="' + b[1] * K + '" class="p-gap"/><circle cx="' + a[0] * K + '" cy="' + a[1] * K + '" r="9" class="p-gap-dot"/>'; }
     });
-    S.rooms.forEach((r) => {
+    PR().forEach((r) => {
       const c = centroid(r), m = measures(r);
       if (heat) s += '<text x="' + c[0] * K + '" y="' + (c[1] * K - 8) + '" class="p-heat-n">' + esc(r.name) + '</text><text x="' + c[0] * K + '" y="' + (c[1] * K + 30) + '" class="p-heat-t">' + esc(o.heatLabel[r.id] || "—") + "</text>";
       else s += '<text x="' + c[0] * K + '" y="' + (c[1] * K - 4) + '" class="p-name">' + esc(r.name) + '</text><text x="' + c[0] * K + '" y="' + (c[1] * K + 20) + '" class="p-area">' + fr(m.floor) + " m²</text>";
     });
-    const r = !heat && room(S.sel);
+    const r = !heat && room(S.sel) && isPlan(room(S.sel)) ? room(S.sel) : null;
     if (r) {
       const P = verts(r);
       r.walls.forEach((w, i) => {
@@ -1085,9 +1184,10 @@ dialog { overflow: auto; }
   function elevSvg(r, i) {
     const w = r.walls[i], L = w.len * K, H = r.H * K;
     let s = '<svg id="elev-svg" viewBox="-48 -24 ' + (L + 78) + " " + (H + 62) + '" role="img" aria-label="Élévation du mur ' + (i + 1) + '">' +
-      '<defs><pattern id="hatch2" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="var(--bad-bg)"/><line x1="0" y1="0" x2="0" y2="12" class="hatch-l"/></pattern></defs>' +
+      '<defs><pattern id="hatch2" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="var(--bad-bg)"/><line x1="0" y1="0" x2="0" y2="12" class="hatch-l"/></pattern><pattern id="tiles" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="var(--carbon-soft)"/><path d="M20 0H0V20" fill="none" stroke="var(--carbon)" stroke-width="1" stroke-opacity=".5"/></pattern></defs>' +
       '<rect x="0" y="0" width="' + L + '" height="' + H + '" class="e-wall"/>';
     r.openings.filter((o) => o.wall === i).forEach((o) => { const sill = o.sill != null ? o.sill : (o.type === "door" ? 0 : 0.9); s += '<rect x="' + o.pos * K + '" y="' + (H - (sill + o.h) * K) + '" width="' + o.w * K + '" height="' + o.h * K + '" class="e-open"/>'; });
+    (r.faience || []).filter((f) => f.wall === i).forEach((f) => { s += '<rect x="' + f.x * K + '" y="' + (H - (f.y + f.h) * K) + '" width="' + f.w * K + '" height="' + f.h * K + '" fill="url(#tiles)" stroke="var(--carbon)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><text x="' + (f.x + f.w / 2) * K + '" y="' + (H - (f.y + f.h / 2) * K + 5) + '" text-anchor="middle" class="e-txt" style="font-size:13px">' + esc(f.label) + "</text>"; });
     r.zones.filter((z) => z.wall === i).forEach((z) => { s += '<rect x="' + z.x * K + '" y="' + (H - (z.y + z.h) * K) + '" width="' + z.w * K + '" height="' + z.h * K + '" fill="url(#hatch2)" stroke="var(--bad)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'; });
     s += '<rect id="elev-drag" x="0" y="0" width="0" height="0" fill="url(#hatch2)" stroke="var(--bad)" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>';
     s += '<text x="' + L / 2 + '" y="' + (H + 30) + '" text-anchor="middle" class="e-txt">' + fr(w.len) + ' m</text><text x="-20" y="' + H / 2 + '" text-anchor="middle" class="e-txt" transform="rotate(-90 -20 ' + H / 2 + ')">' + fr(r.H) + " m</text>";
@@ -1096,10 +1196,136 @@ dialog { overflow: auto; }
 
   // ================= onglet Localisation =================
   function linesOf(roomId, c) { return c.L.filter((l) => l.room === roomId); }
-  function suggestModel(r) { const t = norm(r.type || r.name); return /cuisine|bain|eau|wc/.test(t) ? MODELS[0] : MODELS[1]; }
+  function suggestModel(r) {
+    if (r.kind === "toit") return MODELS.find((m) => m.id === "toit");
+    if (r.kind === "facade") return MODELS.find((m) => m.id === "facade");
+    if (r.kind === "autre") return MODELS.find((m) => m.id === "zone");
+    const t = norm(r.type || r.name); return /cuisine|bain|eau|wc/.test(t) ? MODELS[0] : MODELS[1];
+  }
   function arrow(d) { return { 0: "→", 45: "↘", 90: "↓", 135: "↙", 180: "←", 225: "↖", 270: "↑", 315: "↗" }[d] || ""; }
+  const KIND_ICON = {
+    piece: '<path d="M3 3h10v10H3zM3 8h5M8 8v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+    toit: '<path d="M1.5 9L8 3l6.5 6M3.5 7.5V13h9V7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>',
+    facade: '<path d="M2 13V4h12v9zM5 6.5h2v2H5zM9 6.5h2v2H9zM7 13v-2.5h2V13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+    autre: '<rect x="3" y="3" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2"/>'
+  };
+  const kindIcon = (k) => '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">' + (KIND_ICON[k || "piece"] || KIND_ICON.piece) + "</svg>";
+  const presetsFor = (where) => PRESETS.filter((p) => where === "wall" ? ["Fenêtre", "Porte", "Porte fenêtre", "Baie coulissante", "Autre", "Faïence"].indexOf(p.cat) >= 0 && !p.roof
+    : where === "ceiling" ? p.cat === "Trémie" || p.roof || p.cat === "Autre" && p.label === "Autre"
+    : where === "floor" ? p.cat === "Trémie" || (p.cat === "Autre" && p.label === "Autre")
+    : where === "toit" ? p.roof || p.cat === "Trémie" || (p.cat === "Autre" && p.label === "Autre")
+    : ["Fenêtre", "Porte", "Porte fenêtre", "Baie coulissante", "Autre"].indexOf(p.cat) >= 0 && !p.roof);
+  /** Structures et éléments d'une pièce, numérotés comme Eureka Chiffrage : AxxB01 la structure, B02… ses éléments */
+  function structures(r) {
+    const out = [], m = measures(r); let a = 0;
+    const idx = (b) => "A" + pad2(a) + "B" + pad2(b);
+    r.walls.forEach((w, i) => {
+      a++; const ops = r.openings.filter((o) => o.wall === i), fa = (r.faience || []).filter((f) => f.wall === i);
+      const doors = ops.filter((o) => DEDUCT_SKIRTING.indexOf(opCat(o)) >= 0).reduce((s, o) => s + o.w, 0), plW = r2(Math.max(0, w.len - doors));
+      const els = [{ kind: "plinthe", label: "Plinthe", w: plW, h: PLINTH_H }].concat(ops.map((o) => ({ kind: "open", id: o.id, label: o.label || opCat(o), w: o.w, h: o.h, twin: o.twin }))).concat(fa.map((f) => ({ kind: "faience", id: f.id, label: f.label, w: f.w, h: f.h })));
+      const gross = r2(w.len * r.H), ded = r2(els.reduce((s, e) => s + r2(e.w * e.h), 0));
+      out.push({ idx: idx(1), kind: "wall", wall: i, label: "Mur " + (i + 1), w: w.len, h: r.H, gross, net: Math.max(0, r2(gross - ded)), els: els.map((e, j) => Object.assign(e, { idx: idx(j + 2) })) });
+    });
+    [["floor", "Sol"], ["ceiling", "Plafond"]].forEach((x) => {
+      a++; const els = (r.trem || []).filter((t) => t.on === x[0]).map((t, j) => ({ kind: "trem", id: t.id, label: t.label, w: t.w, h: t.h, idx: "A" + pad2(a) + "B" + pad2(j + 2) }));
+      out.push({ idx: idx(1), kind: x[0], label: x[1], gross: m.floorGross, net: x[0] === "floor" ? m.floor : m.ceiling, els });
+    });
+    (r.stairs || []).forEach((st) => { a++; out.push({ idx: idx(1), kind: "stairs", id: st.id, label: st.name, st, gross: r2(st.steps * st.width * (st.tread + st.riser)), net: r2(st.steps * st.width * (st.tread + st.riser)), els: [] }); });
+    return out;
+  }
+  function elementPicker(r) {
+    const targets = r.kind && r.kind !== "piece" ? [] : r.walls.map((w, i) => ["wall:" + i, "Mur " + (i + 1)]).concat([["floor", "Sol"], ["ceiling", "Plafond"], ["room", "Pièce (escalier)"]]);
+    const t = S.elTarget && (targets.length ? targets.some((x) => x[0] === S.elTarget) : true) ? S.elTarget : (targets[0] ? targets[0][0] : "loc");
+    const where = !targets.length ? (r.kind === "toit" ? "toit" : "facade") : t.indexOf("wall") === 0 ? "wall" : t;
+    const list = where === "room" ? PRESETS.filter((p) => p.cat === "Escalier") : presetsFor(where);
+    return '<div class="el-add">' + (targets.length ? '<select class="inp" id="el-target" data-chg="el-target" aria-label="Structure">' + targets.map((x) => '<option value="' + x[0] + '"' + (x[0] === t ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select>" : "") +
+      '<select class="inp" id="el-preset" aria-label="Élément">' + list.map((p) => '<option value="' + esc(p.label) + '">' + esc(p.label) + (p.w || p.h ? " · " + (p.w ? fr(p.w) + " × " : "") + fr(p.h) + " m" : "") + "</option>").join("") + "</select>" +
+      '<button type="button" class="btn primary" data-act="el-add" data-target="' + t + '">Ajouter</button></div>';
+  }
+  function structuresCard(r) {
+    const ss = structures(r), dim = (id, k, v, lab) => '<input class="inp" data-chg="el-dim" data-id="' + id + '" data-k="' + k + '" value="' + fr(v) + '" aria-label="' + lab + '">';
+    let rows = "";
+    ss.forEach((s) => {
+      const open = S.openStruct === s.idx || S.openStruct === "all";
+      rows += '<div class="st-row st-' + s.kind + (s.kind === "wall" && S.selWall === s.wall ? " sel" : "") + '"><button type="button" class="st-head" data-act="st-toggle" data-idx="' + s.idx + '"' + (s.kind === "wall" ? ' data-wall="' + s.wall + '"' : "") + ' aria-expanded="' + open + '"><span class="mono idx">' + s.idx + '</span><b>' + esc(s.label) + "</b>" + (s.els.length ? '<span class="count">' + s.els.length + "</span>" : "") + '<span class="st-val mono">' + fr(s.net) + ' m²</span><span class="faint small mono">/ ' + fr(s.gross) + "</span></button>";
+      if (open) {
+        if (s.kind === "stairs") {
+          const st = s.st, f = (k, lab, unit) => '<label class="st-f"><span>' + lab + '</span><input class="inp mono" data-chg="stair" data-id="' + st.id + '" data-k="' + k + '" value="' + (k === "steps" ? st[k] : fr(st[k])) + '"><i>' + unit + "</i></label>";
+          rows += '<div class="st-body stairs">' + f("steps", "Marches", "") + f("width", "Emmarchement", "m") + f("tread", "Giron", "m") + f("riser", "Hauteur de marche", "m") +
+            '<div class="st-calc small">Marches ' + fr(st.steps * st.width * st.tread) + " m² · contremarches " + fr(st.steps * st.width * st.riser) + " m² · nez de marche " + fr(st.steps * st.width) + ' ml</div><button type="button" class="x" data-act="el-del" data-kind="stairs" data-id="' + st.id + '" aria-label="Retirer l\'escalier">×</button></div>';
+        } else if (s.els.length) rows += '<div class="st-body">' + s.els.map((e) => '<div class="el-row"><span class="mono idx">' + e.idx + '</span><span class="el-l">' + esc(e.label) + (e.twin ? ' <span class="faint small">· commune</span>' : "") + "</span>" +
+          (e.kind === "plinthe" ? '<span class="mono small">' + fr(e.w) + " × " + fr(e.h) + '</span><span class="faint small">auto</span>' : dim(e.id, "w", e.w, "Largeur") + dim(e.id, "h", e.h, "Hauteur") + '<button type="button" class="x" data-act="el-del" data-kind="' + e.kind + '" data-id="' + e.id + '" aria-label="Retirer">×</button>') + "</div>").join("") + "</div>";
+      }
+      rows += "</div>";
+    });
+    return '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><h3>Structures et éléments</h3><span class="small faint">surface déduite / brute</span><button type="button" class="btn ghost" style="margin-left:auto;padding:0" data-act="st-toggle" data-idx="all">' + (S.openStruct === "all" ? "Replier" : "Tout déplier") + "</button></div>" +
+      '<div class="st-list">' + rows + "</div>" + elementPicker(r) +
+      '<p class="small faint">Comme dans Eureka Chiffrage : chaque élément est déduit de sa structure, une porte raccourcit la plinthe du mur. Bas de faïence, crédence, soubassement et escalier sont des ajouts du prototype.</p></div>';
+  }
+  /** Toit, façade, autre : vue en coupe ou en élévation, à l'échelle */
+  function outsideSvg(r) {
+    const m = measures(r), pad = 70;
+    if (r.kind === "toit") {
+      const W2 = numv(r.W2) * K, H = numv(r.H) * K, H2 = numv(r.H2) * K, two = (r.pans || 1) === 2, span = two ? 2 * W2 : W2, vw = span + 2 * pad, vh = Math.max(H2, H) + 2 * pad;
+      const ridgeX = pad + W2, baseY = vh - pad;
+      const prof = two ? [[pad, baseY - H], [ridgeX, baseY - H2], [pad + span, baseY - H]] : [[pad, baseY - H], [pad + W2, baseY - H2]];
+      let s = '<svg viewBox="0 0 ' + vw + " " + vh + '" class="out-svg" role="img" aria-label="Coupe du toit">';
+      s += '<rect x="' + pad + '" y="' + (baseY - H) + '" width="' + span + '" height="' + H + '" class="o-wall"/>';
+      s += '<polyline points="' + prof.map((p) => p.join(",")).join(" ") + '" class="o-roof"/>';
+      s += '<line x1="' + (pad - 40) + '" y1="' + baseY + '" x2="' + (pad + span + 40) + '" y2="' + baseY + '" class="o-ground"/>';
+      const chip = (x, y, t, cls) => { const w = t.length * 10 + 16; return '<g class="p-cote ' + (cls || "") + '"><rect x="' + (x - w / 2) + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="6"/><text x="' + x + '" y="' + (y + 6) + '">' + t + "</text></g>"; };
+      s += '<line x1="' + pad + '" y1="' + (baseY + 30) + '" x2="' + (pad + W2) + '" y2="' + (baseY + 30) + '" class="p-dim"/>' + chip(pad + W2 / 2, baseY + 30, fr(r.W2));
+      s += '<line x1="' + (pad - 30) + '" y1="' + baseY + '" x2="' + (pad - 30) + '" y2="' + (baseY - H) + '" class="p-dim"/>' + chip(pad - 30, baseY - H / 2, fr(r.H));
+      s += '<line x1="' + (ridgeX) + '" y1="' + baseY + '" x2="' + ridgeX + '" y2="' + (baseY - H2) + '" class="p-dim" stroke-dasharray="4 4"/>' + chip(ridgeX + (two ? 0 : 30), baseY - H2 / 2 + (two ? 0 : 0), fr(r.H2));
+      const mx = (prof[0][0] + prof[1][0]) / 2, my = (prof[0][1] + prof[1][1]) / 2;
+      s += chip(mx - 26, my - 26, "rampant " + fr(m.ramp), "acc");
+      return s + "</svg>";
+    }
+    const W = numv(r.W) * K, H = numv(r.H) * K, vw = W + 2 * pad, vh = H + 2 * pad, x0 = pad, y0 = pad;
+    let s = '<svg viewBox="0 0 ' + vw + " " + vh + '" class="out-svg" role="img" aria-label="Élévation">';
+    s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + W + '" height="' + H + '" class="' + (r.kind === "facade" ? "o-facade" : "o-other") + '"/>';
+    if (r.kind === "facade") s += '<line x1="' + (x0 - 40) + '" y1="' + (y0 + H) + '" x2="' + (x0 + W + 40) + '" y2="' + (y0 + H) + '" class="o-ground"/>';
+    const items = []; (r.elements || []).forEach((e) => { for (let i = 0; i < Math.min(12, e.n || 1); i++) items.push(e); });
+    const lw = Math.max(1, items.length), slot = W / lw;
+    items.forEach((e, i) => { const w = Math.min(e.w * K, slot - 10), h = Math.min(e.h * K, H - 20), sill = /Porte|Baie|garage/i.test(e.label) || e.cat === "Porte" ? 0 : Math.min(0.9 * K, H - h - 10); const x = x0 + slot * i + (slot - w) / 2, y = y0 + H - sill - h; s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="o-el"/>'; });
+    const chip = (x, y, t) => { const w = t.length * 10 + 16; return '<g class="p-cote"><rect x="' + (x - w / 2) + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="6"/><text x="' + x + '" y="' + (y + 6) + '">' + t + "</text></g>"; };
+    s += '<line x1="' + x0 + '" y1="' + (y0 + H + 34) + '" x2="' + (x0 + W) + '" y2="' + (y0 + H + 34) + '" class="p-dim"/>' + chip(x0 + W / 2, y0 + H + 34, fr(r.W));
+    s += '<line x1="' + (x0 - 34) + '" y1="' + y0 + '" x2="' + (x0 - 34) + '" y2="' + (y0 + H) + '" class="p-dim"/>' + chip(x0 - 34, y0 + H / 2, fr(r.H));
+    return s + "</svg>";
+  }
+  function outsideSide(r, c) {
+    const m = measures(r), rl = linesOf(r.id, c), sm = suggestModel(r), dim = (k, lab, v) => '<div class="field"><label for="od-' + k + '">' + lab + '</label><input class="inp mono" id="od-' + k + '" data-chg="out-dim" data-k="' + k + '" inputmode="decimal" value="' + fr(v) + '"></div>';
+    let s = '<div class="card"><div style="display:flex;gap:10px;align-items:flex-end"><div class="field" style="flex:1"><label for="room-name">' + KINDS[r.kind] + '</label><input class="inp" id="room-name" data-chg="room-name" value="' + esc(r.name) + '"></div></div>';
+    if (r.kind === "toit") {
+      s += '<div class="dims">' + dim("W", "Longueur du pan (m)", r.W) + dim("W2", "Largeur au sol du pan (m)", r.W2) + dim("H", "Hauteur basse, à l'égout (m)", r.H) + dim("H2", "Hauteur haute, au faîtage (m)", r.H2) + "</div>" +
+        '<div class="field"><span class="lbl">Nombre de pans</span><div class="seg two" role="radiogroup" aria-label="Nombre de pans"><button type="button" role="radio" aria-pressed="' + ((r.pans || 1) === 1) + '" aria-checked="' + ((r.pans || 1) === 1) + '" data-act="pans" data-v="1">1 pan</button><button type="button" role="radio" aria-pressed="' + (r.pans === 2) + '" aria-checked="' + (r.pans === 2) + '" data-act="pans" data-v="2">2 pans identiques</button></div></div>' +
+        '<div class="metrics">' + [["Rampant", m.ramp, "m"], ["Un pan", m.panOne, "m²"], ["Pans, brut", m.panGross, "m²"], ["Éléments", m.open, "m²"], ["Pans, déduit", m.pan, "m²"], ["Fenêtres de toit", m.roofWindows, "U"]].map((x) => '<div class="metric"><span>' + x[0] + "</span><b>" + fr(x[1], x[2] === "U" ? 0 : 2) + " " + x[2] + "</b></div>").join("") + "</div>" +
+        '<p class="small faint">Rampant = √((hauteur haute − hauteur basse)² + largeur au sol²) ; surface d\'un pan = longueur × rampant, comme dans Eureka Chiffrage. Deux pans identiques : ajout du prototype.</p>';
+    } else {
+      s += '<div class="dims">' + dim("W", "Largeur (m)", r.W) + dim("H", "Hauteur (m)", r.H) + "</div>" +
+        '<div class="metrics">' + [["Brut", r.kind === "facade" ? m.facadeGross : m.otherGross, "m²"], ["Éléments", m.open, "m²"], ["Déduit", r.kind === "facade" ? m.facade : m.other, "m²"]].map((x) => '<div class="metric"><span>' + x[0] + "</span><b>" + fr(x[1]) + " " + x[2] + "</b></div>").join("") + "</div>";
+    }
+    s += "</div>";
+    s += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><h3>Éléments</h3><span class="small faint">déduits de la surface</span></div>' +
+      ((r.elements || []).length ? '<div class="st-body" style="margin:0">' + r.elements.map((e, j) => '<div class="el-row out"><span class="el-l"><span class="mono idx">A01B' + pad2(j + 2) + "</span> " + esc(e.label) + '</span><input class="inp" data-chg="oel" data-id="' + e.id + '" data-k="n" value="' + e.n + '" aria-label="Nombre" title="Nombre"><input class="inp" data-chg="oel" data-id="' + e.id + '" data-k="w" value="' + fr(e.w) + '" aria-label="Largeur"><input class="inp" data-chg="oel" data-id="' + e.id + '" data-k="h" value="' + fr(e.h) + '" aria-label="Hauteur"><button type="button" class="x" data-act="el-del" data-kind="oel" data-id="' + e.id + '" aria-label="Retirer">×</button></div>').join("") + "</div>" : '<p class="small muted">Aucun élément.</p>') +
+      elementPicker(r) + "</div>";
+    s += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><h3>Chiffrage</h3><span class="small faint">' + rl.length + " ligne" + (rl.length > 1 ? "s" : "") + " · " + eur(sum(rl, "priceWithObs")) + "</span></div>" +
+      (sm ? '<div class="model"><div style="flex:1;min-width:0"><b>' + esc(sm.name) + '</b><div class="small muted">' + sm.items.length + ' prestation' + (sm.items.length > 1 ? "s" : "") + ' · quantités tirées des mesures</div></div><button type="button" class="btn primary" data-act="apply-model" data-model="' + sm.id + '">Appliquer</button></div>' : "") +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="go-est" data-room="' + r.id + '">Chiffrer dans Estimations</button><button type="button" class="btn ghost" data-act="del-room">Supprimer</button></div></div>';
+    return s;
+  }
+  function locBar() {
+    const cur = room(S.sel);
+    return '<div class="locbar" role="tablist" aria-label="Localisations">' + S.rooms.map((r) => { const m = measures(r), area = r.kind === "toit" ? m.pan : r.kind === "facade" ? m.facade : r.kind === "autre" ? m.other : m.floor; return '<button type="button" role="tab" class="loc-chip" data-act="sel-loc" data-id="' + r.id + '" aria-selected="' + (cur && cur.id === r.id) + '">' + kindIcon(r.kind) + "<span>" + esc(r.name) + '</span><small class="mono">' + fr(area, 1) + " m²</small></button>"; }).join("") +
+      '<span class="loc-add"><span class="lbl">Ajouter</span>' + [["piece", "Pièce"], ["toit", "Toit"], ["facade", "Façade"], ["autre", "Autre"]].map((k) => '<button type="button" class="tool" data-act="loc-add" data-kind="' + k[0] + '" title="Ajouter : ' + k[1] + '">' + kindIcon(k[0]) + k[1] + "</button>").join("") + "</span></div>";
+  }
   function viewLocalisation(M) {
     const c = M.c, r = room(S.sel);
+    if (r && !isPlan(r)) {
+      return '<div class="page-head"><div><h1>Localisation</h1><p class="muted">' + KINDS[r.kind] + " : saisissez les cotes, ajoutez les éléments ; les surfaces déduites alimentent le chiffrage.</p></div></div>" +
+        '<div class="loc"><section class="card canvas" aria-label="' + esc(r.name) + '">' + locBar() + '<div class="stage out-stage">' + outsideSvg(r) + '<div class="stage-hint">' + (r.kind === "toit" ? "Coupe du toit à l'échelle · cotes en mètres" : "Élévation à l'échelle · éléments répartis pour la lecture") + "</div></div></section>" +
+        '<aside class="side" aria-label="' + esc(r.name) + '">' + outsideSide(r, c) + "</aside></div>";
+    }
     const tool = (id, label, icon) => '<button type="button" class="tool" data-act="tool" data-tool="' + id + '" aria-pressed="' + (S.tool === id) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">' + icon + "</svg>" + label + "</button>";
     let side = "";
     if (r) {
@@ -1107,16 +1333,14 @@ dialog { overflow: auto; }
       side = '<div class="card">' +
         '<div style="display:flex;gap:10px;align-items:flex-end"><div class="field" style="flex:1"><label for="room-name">Pièce</label><input class="inp" id="room-name" data-chg="room-name" value="' + esc(r.name) + '"></div>' +
         '<div class="field" style="width:110px"><label for="room-h">Hauteur (m)</label><input class="inp mono" id="room-h" data-chg="room-h" inputmode="decimal" value="' + fr(r.H) + '"></div></div>' +
-        '<div class="metrics">' + [["Sol", m.floor, "m²"], ["Plafond", m.ceiling, "m²"], ["Murs", m.walls, "m²"], ["Périmètre", m.perimeter, "m"], ["Plinthes", m.skirting, "m"], ["Zones abîmées", m.zone, "m²"]].map((x) => '<div class="metric"><span>' + x[0] + "</span><b>" + fr(x[1]) + " " + x[2] + "</b></div>").join("") + "</div>" +
-        '<p class="small faint">Murs : ouvertures déduites (' + fr(m.open) + ' m²). Plinthes : largeurs de porte déduites.</p>' +
-        (g ? '<div class="alert bad"><span>Les cotes ne ferment pas la pièce : écart de <b class="mono">' + fr(Math.hypot(g[0], g[1])) + ' m</b>.</span><button type="button" class="btn" data-act="fix-gap">Ajuster le mur opposé</button></div>' : '<div class="alert ok"><span>Pièce fermée : les cotes sont cohérentes.</span></div>') +
+        '<div class="metrics">' + [["Sol", m.floor, "m²"], ["Plafond", m.ceiling, "m²"], ["Murs", m.walls, "m²"], ["Périmètre", m.perimeter, "m"], ["Plinthes", m.skirting, "m"], ["Zones abîmées", m.zone, "m²"]].concat(m.faience ? [["Faïence", m.faience, "m²"]] : []).concat(m.stairs ? [["Escalier", m.stairs, "m²"]] : []).map((x) => '<div class="metric"><span>' + x[0] + "</span><b>" + fr(x[1]) + " " + x[2] + "</b></div>").join("") + "</div>" +
+        (g ? '<div class="alert bad"><span>Les cotes ne ferment pas la pièce : écart de <b class="mono">' + fr(Math.hypot(g[0], g[1])) + ' m</b>.</span><button type="button" class="btn" data-act="fix-gap">Ajuster le mur opposé</button></div>' : "") +
         '<div class="lbl">Cotes des murs <span class="faint" style="font-weight:500">· écrivez au stylet dans le champ</span></div>' +
         '<div class="walls">' + r.walls.map((x, i) => '<div class="wall-row' + (S.selWall === i ? " sel" : "") + '"><button type="button" data-act="sel-wall" data-wall="' + i + '">Mur ' + (i + 1) + " " + arrow(x.dir) + '</button><input id="wall-' + i + '" data-chg="wall-len" data-wall="' + i + '" inputmode="decimal" value="' + fr(x.len) + '" aria-label="Longueur du mur ' + (i + 1) + ' en mètres"></div>').join("") + "</div></div>";
-      side += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><h3>Ouvertures</h3><span class="small faint">largeur × hauteur (m)</span></div>' +
-        (r.openings.length ? r.openings.map((o) => '<div class="open-row"><span>' + (o.label || (o.type === "door" ? "Porte" : "Fenêtre")) + ' <span class="faint small">· mur ' + (o.wall + 1) + (o.twin ? " · commune" : "") + '</span></span><input class="inp" data-chg="open-w" data-id="' + o.id + '" value="' + fr(o.w) + '" aria-label="Largeur"><input class="inp" data-chg="open-h" data-id="' + o.id + '" value="' + fr(o.h) + '" aria-label="Hauteur"><button type="button" class="x" data-act="del-open" data-id="' + o.id + '" aria-label="Retirer">×</button></div>').join("") : '<p class="small muted">Aucune ouverture. Choisissez Porte ou Fenêtre puis touchez un mur.</p>') + "</div>";
-      side += '<div class="card"><h3>' + (w ? "Mur " + (S.selWall + 1) + " · zone abîmée" : "Zone abîmée") + "</h3>" +
+      side += structuresCard(r);
+      side += '<div class="card"><h3>' + (w ? "Mur " + (S.selWall + 1) + " · élévation" : "Élévation d'un mur") + "</h3>" +
         (w ? '<p class="small muted">Glissez sur le mur pour hachurer la partie abîmée : sa surface alimente les prestations liées à la zone.</p>' + elevSvg(r, S.selWall) +
-          r.zones.filter((z) => z.wall === S.selWall).map((z) => '<div class="open-row" style="grid-template-columns:minmax(0,1fr) auto 28px"><span>Zone ' + fr(z.w) + " × " + fr(z.h) + ' m</span><b class="mono">' + fr(z.w * z.h) + ' m²</b><button type="button" class="x" data-act="del-zone" data-id="' + z.id + '" aria-label="Retirer la zone">×</button></div>').join("")
+          r.zones.filter((z) => z.wall === S.selWall).map((z) => '<div class="open-row" style="grid-template-columns:minmax(0,1fr) auto 28px"><span>Zone abîmée ' + fr(z.w) + " × " + fr(z.h) + ' m</span><b class="mono">' + fr(z.w * z.h) + ' m²</b><button type="button" class="x" data-act="del-zone" data-id="' + z.id + '" aria-label="Retirer la zone">×</button></div>').join("")
           : '<p class="small muted">Touchez un mur sur le plan ou une cote pour voir son élévation.</p>') + "</div>";
       side += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><h3>Chiffrage de la pièce</h3><span class="small faint">' + rl.length + " ligne" + (rl.length > 1 ? "s" : "") + " · " + eur(sum(rl, "priceWithObs")) + "</span></div>" +
         (rl.length ? "" : '<p class="small muted">Rien n\'est encore chiffré ici. Un modèle crée les lignes avec les quantités du plan.</p>') +
@@ -1129,17 +1353,18 @@ dialog { overflow: auto; }
         '<div class="chips">' + ROOM_TYPES.map((t) => '<button type="button" class="chip" data-act="name-type" data-type="' + t + '" aria-pressed="' + (S.pendingType === t) + '">' + t + "</button>").join("") + "</div>" +
         '<div style="display:flex;gap:8px"><input class="inp" id="pending-name" placeholder="Ou écrivez son nom" value="' + esc(S.pendingName || "") + '"><button type="button" class="btn primary" data-act="create-room">Créer</button><button type="button" class="btn" data-act="cancel-room">Annuler</button></div></div>';
     }
-    return '<div class="page-head"><div><h1>Localisation</h1><p class="muted">Tracez les pièces au stylet, écrivez les cotes : surfaces et quantités du chiffrage suivent.</p></div></div>' +
-      '<div class="loc"><section class="card canvas" aria-label="Plan du logement"><div class="tools">' +
+    const presetSel = (S.tool === "door" || S.tool === "window") ? '<select class="inp tool-preset" id="tool-preset" data-chg="tool-preset" aria-label="Modèle d\'ouverture">' + PRESETS.filter((p) => (S.tool === "door" ? DEDUCT_SKIRTING.indexOf(p.cat) >= 0 : p.cat === "Fenêtre" && !p.roof)).map((p) => '<option' + (p.label === (S.preset[S.tool] || "") ? " selected" : "") + ">" + esc(p.label) + "</option>").join("") + "</select>" : "";
+    return '<div class="page-head"><div><h1>Localisation</h1><p class="muted">Tracez les pièces au stylet, écrivez les cotes ; ajoutez toit, façades et éléments : les quantités du chiffrage suivent.</p></div></div>' +
+      '<div class="loc"><section class="card canvas" aria-label="Plan du logement">' + locBar() + '<div class="tools">' +
       tool("select", "Sélection", '<path d="M4 2l8 6-4 1-2 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') +
       tool("draw", "Tracer une pièce", '<path d="M3 13l2-.5 7.5-7.5-1.5-1.5L3.5 11zM10 4l2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') +
       tool("door", "Porte", '<path d="M4 13V3h6v10M4 13h8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="8" r=".9" fill="currentColor"/>') +
       tool("window", "Fenêtre", '<rect x="3" y="3" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.2"/>') +
-      tool("zone", "Zone abîmée", '<rect x="3" y="3" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9l6-6M3 13l10-10M7 13l6-6" stroke="currentColor" stroke-width="1.1"/>') +
+      tool("zone", "Zone abîmée", '<rect x="3" y="3" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9l6-6M3 13l10-10M7 13l6-6" stroke="currentColor" stroke-width="1.1"/>') + presetSel +
       '<span class="sep"></span><button type="button" class="tool" data-act="demo-draw"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Voir un tracé au stylet</button>' +
       '<div class="floors"><button type="button" class="chip" aria-pressed="true">Rez-de-chaussée</button><button type="button" class="chip" data-act="todo" data-msg="Ajout d\'un étage : simulé dans ce prototype">+ Étage</button></div>' +
       '</div><div class="stage" id="stage">' + planSvg() + naming +
-      '<div class="stage-hint">' + (S.tool === "draw" ? "Stylet ou souris : faites le tour de la pièce et revenez au départ · Doigt : déplacer" : S.tool === "door" || S.tool === "window" ? "Touchez un mur pour y poser l'ouverture" : "Touchez une pièce ou un mur · Glissez pour déplacer · Molette pour zoomer") + "</div>" +
+      '<div class="stage-hint">' + (S.tool === "draw" ? "Stylet ou souris : faites le tour de la pièce et revenez au départ · Doigt : déplacer" : S.tool === "door" || S.tool === "window" ? "Choisissez le modèle, puis touchez un mur pour y poser l'ouverture" : "Touchez une pièce ou un mur · Glissez pour déplacer · Molette pour zoomer") + "</div>" +
       '<div class="zoom"><button type="button" data-act="zoom" data-k="0.8" aria-label="Zoomer">+</button><button type="button" data-act="zoom" data-k="1.25" aria-label="Dézoomer">−</button><button type="button" data-act="fit" aria-label="Recentrer le plan" style="font-size:12px">⤢</button></div>' +
       '</div></section><aside class="side" aria-label="Pièce sélectionnée">' + side + "</aside></div>";
   }
@@ -1165,7 +1390,7 @@ dialog { overflow: auto; }
       if (x.kind !== last) { h += '<div class="res-h">' + head[x.kind] + "</div>"; last = x.kind; }
       const on = i === S.cmdIdx ? " on" : "";
       if (x.kind === "cat") {
-        const m = x.room ? measures(x.room) : null, q = x.c.link ? (m ? m[x.c.link] : 0) : 1;
+        const m = x.room ? measures(x.room) : null, q = x.c.link ? (m ? numv(m[x.c.link]) : 0) : 1;
         h += '<button type="button" class="res' + on + '" data-act="res" data-i="' + i + '"><span><b>' + esc(x.c.name) + '</b><span class="meta"><span class="tag nat">' + esc(x.c.n) + " › " + esc(x.c.d) + "</span>" + (x.c.link ? '<span class="tag plan">' + (x.room ? esc(x.room.name) + " · " + LINK[x.c.link] + " " + fr(q) + " " + x.c.unit : "choisir une pièce") + "</span>" : "") + '<span class="tag co2">' + fr(x.c.co2, 1) + " kg CO2e/" + x.c.unit + '</span></span></span><span class="amt">' + eur(x.c.pu) + "<small>HT / " + x.c.unit + "</small>" + (x.room ? "<small>≈ " + eur(q * x.c.pu * (S.ttc ? 1.1 : 1)) + (S.ttc ? " TTC" : " HT") + "</small>" : "") + "</span></button>";
       } else if (x.kind === "model") {
         h += '<button type="button" class="res' + on + '" data-act="res" data-i="' + i + '"><span><b>' + esc(x.m.name) + '</b><span class="meta">' + x.m.items.map((it) => esc(catById(it[0]).name.split(",")[0])).join(" · ") + '</span></span><span class="amt">' + (x.room ? "→ " + esc(x.room.name) : "") + "<small>" + x.m.items.length + " lignes</small></span></button>";
@@ -1196,7 +1421,7 @@ dialog { overflow: auto; }
   function vatOpts(v) { return VAT.map((x) => '<option value="' + x + '"' + (x === v ? " selected" : "") + ">" + fr(x, 1).replace(",0", "") + " %</option>").join(""); }
   function viewEstimations(M) {
     const c = M.c, tr = room(S.estRoom), regime = S.ttc ? "TTC" : "HT";
-    const chips = '<button type="button" class="chip" data-act="est-all" aria-pressed="' + !S.estFilter + '">Toutes <small>' + eur0(sum(c.L, "priceWithObs")) + "</small></button>" + S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estFilter === r.id) + '"' + (S.estRoom === r.id ? ' data-target="1"' : "") + '>' + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "priceWithObs")) : "à chiffrer") + "</small></button>"; }).join("");
+    const chips = '<button type="button" class="chip" data-act="est-all" aria-pressed="' + !S.estFilter + '">Toutes <small>' + eur0(sum(c.L, "priceWithObs")) + "</small></button>" + S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estFilter === r.id) + '"' + (S.estRoom === r.id ? ' data-target="1"' : "") + '>' + kindIcon(r.kind) + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "priceWithObs")) : "à chiffrer") + "</small></button>"; }).join("");
     let hb = "";
     if (S.hb) {
       const n = S.hb.n, opts = (o, v) => o.map((x) => "<option" + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
@@ -1342,7 +1567,7 @@ dialog { overflow: auto; }
     const byRoom = S.rooms.map((r) => ({ r, vd: sum(linesOf(r.id, c), "priceWithObs"), co2: sumf(linesOf(r.id, c), "co2t") }));
     const maxR = Math.max(1, ...byRoom.map((x) => x.vd)), maxC = Math.max(1, ...byRoom.map((x) => x.co2)), heat = {}, heatLabel = {};
     byRoom.forEach((x) => { heat[x.r.id] = x.vd / maxR; heatLabel[x.r.id] = x.vd ? eur0(x.vd) : "—"; });
-    const b = bbox(S.rooms), m = 0.5, view = { x: (b.x0 - m) * K, y: (b.y0 - m) * K, w: (b.x1 - b.x0 + 2 * m) * K, h: (b.y1 - b.y0 + 2 * m) * K };
+    const b = bbox(PR()), m = 0.5, view = { x: (b.x0 - m) * K, y: (b.y0 - m) * K, w: (b.x1 - b.x0 + 2 * m) * K, h: (b.y1 - b.y0 + 2 * m) * K };
     const byNat = {}; c.L.forEach((l) => { const k = l.d || "Détail à choisir"; byNat[k] = r2((byNat[k] || 0) + l.priceWithObs); });
     const nat = Object.keys(byNat).map((k) => ({ k, v: byNat[k] })).sort((a, b2) => b2.v - a.v), maxN = Math.max(1, ...nat.map((x) => x.v));
     const steps = [["Vérifiée", 2, 5], ["Exportée vers Excel", 6, 9], ["Communiquée à l'assureur", 10, 13], ["Figée", 14, 17]];
@@ -1400,7 +1625,7 @@ dialog { overflow: auto; }
     if (!r) { toast("Choisissez d'abord une pièce"); return; }
     let n = 0;
     if (mut(() => { m.items.forEach((it) => { if (S.lines.some((l) => l.room === r.id && l.cat === it[0])) return; addLine(catById(it[0]), r.id, it[1], { source: "Modèle" }); n++; }); }))
-      toast(n ? n + " ligne" + (n > 1 ? "s" : "") + " ajoutée" + (n > 1 ? "s" : "") + " à " + r.name + ", quantités tirées du plan" : "Ce modèle est déjà appliqué à " + r.name);
+      toast(n ? n + " ligne" + (n > 1 ? "s" : "") + " ajoutée" + (n > 1 ? "s" : "") + " à " + r.name + (isPlan(r) ? ", quantités tirées du plan" : ", quantités tirées des mesures") : "Ce modèle est déjà appliqué à " + r.name);
   }
   function activate(x) {
     if (!x) return;
@@ -1431,6 +1656,33 @@ dialog { overflow: auto; }
     "go-est": (el) => { S.estRoom = el.dataset.room; location.hash = "estimations"; },
     "del-room": () => { const r = room(S.sel); if (!r) return; if (mut(() => { S.rooms = S.rooms.filter((x) => x.id !== r.id); S.lines = S.lines.filter((l) => l.room !== r.id); S.sel = S.rooms[0] ? S.rooms[0].id : null; S.selWall = null; })) toast(r.name + " supprimée avec ses lignes. Annuler la rétablit."); },
     "demo-draw": demoDraw,
+    "sel-loc": (el) => { S.sel = el.dataset.id; S.selWall = null; S.openStruct = null; if (isPlan(room(S.sel))) S.estRoom = S.sel; render(); },
+    "loc-add": (el) => {
+      const k = el.dataset.kind;
+      if (k === "piece") { if (!isPlan(room(S.sel) || {})) S.sel = (PR()[0] || {}).id; S.tool = "draw"; render(); toast("Tracez la pièce sur le plan, ou lancez « Voir un tracé au stylet »"); return; }
+      const n = S.rooms.filter((r) => r.kind === k).length + 1, base = { toit: { name: "Toit" + (n > 1 ? " " + n : ""), W: 8, W2: 4, H: 2.5, H2: 5, pans: 2 }, facade: { name: "Façade" + (n > 1 ? " " + n : ""), W: 8, H: 5.5 }, autre: { name: "Autre localisation", W: 3, H: 2 } }[k];
+      if (mut(() => { const id = "r" + (S.nextObj++); S.rooms.push(Object.assign({ id, kind: k, type: KINDS[k], walls: [], openings: [], zones: [], elements: [] }, base)); S.sel = id; S.estRoom = id; })) toast(KINDS[k] + " ajouté" + (k === "facade" ? "e" : "") + " : saisissez ses cotes");
+    },
+    pans: (el) => mut(() => { room(S.sel).pans = +el.dataset.v; }),
+    "st-toggle": (el) => { const i = el.dataset.idx; S.openStruct = S.openStruct === i ? null : i; if (el.dataset.wall != null) S.selWall = +el.dataset.wall; render(); },
+    "el-add": (el) => {
+      const r = room(S.sel), pr = PRESETS.find((p) => p.label === document.getElementById("el-preset").value), t = el.dataset.target; if (!r || !pr) return;
+      if (!isPlan(r)) { if (mut(() => { r.elements.push({ id: "e" + (S.nextObj++), label: pr.label, cat: pr.cat, w: pr.w, h: pr.h, n: 1 }); })) toast(pr.label + " ajouté, déduit de la surface"); return; }
+      if (pr.cat === "Escalier") { let idx = ""; if (mut(() => { (r.stairs = r.stairs || []).push({ id: "s" + (S.nextObj++), name: "Escalier", steps: 14, width: 0.9, tread: 0.25, riser: 0.18 }); })) { const ss = structures(r); S.openStruct = ss[ss.length - 1].idx; render(); toast("Escalier ajouté : marches, contremarches et nez de marche calculés"); } void idx; return; }
+      if (t === "floor" || t === "ceiling") { if (mut(() => { (r.trem = r.trem || []).push({ id: "t" + (S.nextObj++), on: t, label: pr.label, w: pr.w, h: pr.h }); })) toast(pr.label + " déduite " + (t === "floor" ? "du sol" : "du plafond")); return; }
+      const i = +t.split(":")[1], wall = r.walls[i];
+      if (pr.cat === "Faïence") { const w = r2(Math.min(pr.w || wall.len, wall.len)); S.selWall = i; if (mut(() => { (r.faience = r.faience || []).push({ id: "f" + (S.nextObj++), wall: i, x: r2(Math.max(0, (wall.len - w) / 2)), y: pr.y || 0, w, h: pr.h, label: pr.label }); })) toast(pr.label + " sur le mur " + (i + 1) + " : " + fr(w * pr.h) + " m², déduits de la peinture"); return; }
+      const w = pr.w, ops = r.openings.filter((o) => o.wall === i), free = (p) => p >= 0.05 && p + w <= wall.len - 0.05 && !ops.some((o) => p < o.pos + o.w && o.pos < p + w);
+      let pos = r2((wall.len - w) / 2); if (!free(pos)) { pos = null; for (let p = 0.05; p + w <= wall.len - 0.05; p += 0.05) if (free(r2(p))) { pos = r2(p); break; } }
+      if (pos == null) { toast("Pas de place sur le mur " + (i + 1) + " pour : " + pr.label); return; }
+      S.selWall = i;
+      if (mut(() => { r.openings.push({ id: "o" + (S.nextObj++), wall: i, pos, w, h: pr.h, type: DEDUCT_SKIRTING.indexOf(pr.cat) >= 0 ? "door" : "window", cat: pr.cat, label: pr.label }); })) toast(pr.label + " sur le mur " + (i + 1) + (DEDUCT_SKIRTING.indexOf(pr.cat) >= 0 ? " : plinthe raccourcie de " + fr(w) + " m" : ""));
+    },
+    "el-del": (el) => {
+      const r = room(S.sel), id = el.dataset.id, k = el.dataset.kind;
+      if (k === "open") { ACT["del-open"](el); return; }
+      mut(() => { if (k === "faience") r.faience = r.faience.filter((x) => x.id !== id); if (k === "trem") r.trem = r.trem.filter((x) => x.id !== id); if (k === "stairs") r.stairs = r.stairs.filter((x) => x.id !== id); if (k === "oel") r.elements = r.elements.filter((x) => x.id !== id); });
+    },
     "name-type": (el) => { S.pendingType = el.dataset.type; S.pendingName = el.dataset.type; render(); },
     "create-room": () => {
       const inp = document.getElementById("pending-name"), name = (inp && inp.value.trim()) || S.pendingType;
@@ -1498,6 +1750,12 @@ dialog { overflow: auto; }
   document.addEventListener("change", (e) => {
     const el = e.target, k = el.dataset && el.dataset.chg; if (!k) return;
     const v = num(el.value), id = +el.dataset.id;
+    if (k === "el-target") { S.elTarget = el.value; render(); return; }
+    if (k === "tool-preset") { S.preset[S.tool] = el.value; return; }
+    if (k === "el-dim") { if (!(v > 0 && v < 30)) { toast("Dimension invalide"); render(); return; } const r = room(S.sel), f = el.dataset.k, id = el.dataset.id; mut(() => { r.openings.forEach((o) => { if (o.id === id) o[f] = r2(v); }); PR().forEach((q) => q.openings.forEach((o) => { if (o.twin === id) o[f] = r2(v); })); (r.faience || []).forEach((x) => { if (x.id === id) x[f] = r2(v); }); (r.trem || []).forEach((x) => { if (x.id === id) x[f] = r2(v); }); }); return; }
+    if (k === "stair") { const f = el.dataset.k, ok = f === "steps" ? v >= 1 && v <= 60 : v > 0 && v < 5; if (!ok) { toast("Valeur invalide"); render(); return; } mut(() => { const st = room(S.sel).stairs.find((x) => x.id === el.dataset.id); st[f] = f === "steps" ? Math.round(v) : r2(v); }); return; }
+    if (k === "out-dim") { if (!(v >= 0 && v < 200)) { toast("Cote invalide"); render(); return; } mut(() => { room(S.sel)[el.dataset.k] = r2(v); }); return; }
+    if (k === "oel") { const f = el.dataset.k; if (!(v >= 0 && v < (f === "n" ? 100 : 30))) { render(); return; } mut(() => { const e = room(S.sel).elements.find((x) => x.id === el.dataset.id); e[f] = f === "n" ? Math.round(v) : r2(v); }); return; }
     if (k === "room-name") { const val = el.value.trim(); if (val) mut(() => { room(S.sel).name = val; }); return; }
     if (k === "room-h") { if (!(v > 1 && v < 10)) { toast("Hauteur entre 1 et 10 m"); render(); return; } mut(() => { room(S.sel).H = v; }); return; }
     if (k === "wall-len") { const i = +el.dataset.wall; if (!(v > 0.05 && v < 60)) { toast("Cote invalide : écrivez une longueur en mètres, par exemple 3,60"); render(); return; } S.lastWall = i; S.selWall = i; mut(() => { room(S.sel).walls[i].len = r2(v); }); return; }
@@ -1576,26 +1834,26 @@ dialog { overflow: auto; }
   }
   function nearestWall(pt, maxD) {
     let best = null;
-    S.rooms.forEach((r) => { const P = verts(r); r.walls.forEach((w, i) => { const d = distSeg(pt, P[i], P[i + 1]); if (d.d < maxD && (!best || d.d < best.d)) best = { r, i, d: d.d, t: d.t * w.len }; }); });
+    PR().forEach((r) => { const P = verts(r); r.walls.forEach((w, i) => { const d = distSeg(pt, P[i], P[i + 1]); if (d.d < maxD && (!best || d.d < best.d)) best = { r, i, d: d.d, t: d.t * w.len }; }); });
     return best;
   }
   function placeOpening(pt, type) {
     const h = nearestWall(pt, 0.35); if (!h) { toast("Touchez un mur pour y poser " + (type === "door" ? "la porte" : "la fenêtre")); return; }
-    const w = type === "door" ? 0.83 : 1.2, wall = h.r.walls[h.i];
+    const pr = PRESETS.find((x) => x.label === S.preset[type]) || PRESETS.find((x) => x.label === (type === "door" ? "Porte" : "Fenêtre 2 vantaux")), w = pr.w, wall = h.r.walls[h.i];
     if (wall.len < w + 0.1) { toast("Mur trop court pour cette ouverture"); return; }
     const pos = r2(Math.max(0.05, Math.min(wall.len - w - 0.05, h.t - w / 2)));
     if (h.r.openings.some((o) => o.wall === h.i && pos < o.pos + o.w && o.pos < pos + w)) { toast("Une ouverture occupe déjà cet endroit"); return; }
     let shared = false;
     const ok = mut(() => {
-      const id = "o" + (S.nextObj++), op = { id, wall: h.i, pos, w, h: type === "door" ? 2.04 : 1.25, type };
+      const id = "o" + (S.nextObj++), op = { id, wall: h.i, pos, w, h: pr.h, type: DEDUCT_SKIRTING.indexOf(pr.cat) >= 0 ? "door" : "window", cat: pr.cat, label: pr.label };
       h.r.openings.push(op);
-      if (type === "door") {
+      if (pr.cat === "Porte") {
         const P = verts(h.r), a = P[h.i], u = U(wall.dir), mid = [a[0] + u[0] * (pos + w / 2), a[1] + u[1] * (pos + w / 2)];
-        S.rooms.forEach((q) => { if (q === h.r || op.twin) return; const Q = verts(q); q.walls.forEach((qw, j) => { if (op.twin) return; const qu = U(qw.dir); if (Math.abs(qu[0] + u[0]) > 0.01 || Math.abs(qu[1] + u[1]) > 0.01) return; const d = distSeg(mid, Q[j], Q[j + 1]); if (d.d > 0.05) return; const p2 = r2(d.t * qw.len - w / 2); if (p2 < 0 || p2 + w > qw.len) return; const id2 = "o" + (S.nextObj++); q.openings.push({ id: id2, wall: j, pos: p2, w, h: 2.04, type: "door", twin: id }); op.twin = id2; shared = true; }); });
+        PR().forEach((q) => { if (q === h.r || op.twin) return; const Q = verts(q); q.walls.forEach((qw, j) => { if (op.twin) return; const qu = U(qw.dir); if (Math.abs(qu[0] + u[0]) > 0.01 || Math.abs(qu[1] + u[1]) > 0.01) return; const d = distSeg(mid, Q[j], Q[j + 1]); if (d.d > 0.05) return; const p2 = r2(d.t * qw.len - w / 2); if (p2 < 0 || p2 + w > qw.len) return; const id2 = "o" + (S.nextObj++); q.openings.push({ id: id2, wall: j, pos: p2, w, h: pr.h, type: "door", cat: pr.cat, label: pr.label, twin: id }); op.twin = id2; shared = true; }); });
       }
       S.sel = h.r.id;
     });
-    if (ok) toast((type === "door" ? "Porte" : "Fenêtre") + " posée sur le mur " + (h.i + 1) + " de " + h.r.name + (shared ? " : commune avec la pièce voisine, déduite des deux côtés" : ""));
+    if (ok) toast(pr.label + " posée sur le mur " + (h.i + 1) + " de " + h.r.name + (shared ? " : commune avec la pièce voisine, déduite des deux côtés" : ""));
   }
   let drag = null;
   document.addEventListener("pointerdown", (e) => {
@@ -1628,7 +1886,7 @@ dialog { overflow: auto; }
       if (d.moved) return;
       const h = nearestWall(d.pt, 0.18);
       if (h) { S.sel = h.r.id; S.selWall = h.i; render(); return; }
-      const r = S.rooms.slice().reverse().find((x) => inside(x, d.pt));
+      const r = PR().slice().reverse().find((x) => inside(x, d.pt));
       if (r) { S.sel = r.id; S.selWall = S.tool === "zone" ? 0 : null; render(); }
       return;
     }
@@ -1650,11 +1908,12 @@ dialog { overflow: auto; }
   }
   function demoDraw() {
     if (S.tab !== "localisation") return;
-    const b = bbox(S.rooms), x0 = b.x1 + 0.04, y0 = 0.05, w = 3.42, h = 3.38;
+    if (!isPlan(room(S.sel) || {})) S.sel = (PR()[0] || {}).id;
+    const b = bbox(PR()), x0 = b.x1 + 0.04, y0 = 0.05, w = 3.42, h = 3.38;
     const corners = [[x0, y0], [x0 + w, y0 - 0.04], [x0 + w - 0.03, y0 + h], [x0 - 0.02, y0 + h + 0.03], [x0 + 0.05, y0 + 0.08]], pts = [];
     for (let i = 0; i < corners.length - 1; i++) { const a = corners[i], c2 = corners[i + 1], L = Math.hypot(c2[0] - a[0], c2[1] - a[1]), n = Math.ceil(L / 0.07); for (let j = 0; j < n; j++) { const t = j / n, wob = 0.045 * Math.sin((i * 7 + j) * 0.7) + 0.025 * Math.sin((i * 3 + j) * 1.9), nx = -(c2[1] - a[1]) / L, ny = (c2[0] - a[0]) / L; pts.push([a[0] + (c2[0] - a[0]) * t + nx * wob, a[1] + (c2[1] - a[1]) * t + ny * wob]); } }
     pts.push(corners[corners.length - 1]);
-    const B2 = bbox(S.rooms.concat([{ x: x0, y: y0, walls: [{ len: w, dir: 0 }, { len: h, dir: 90 }, { len: w, dir: 180 }, { len: h, dir: 270 }] }])), m = 1.2;
+    const B2 = bbox(PR().concat([{ x: x0, y: y0, walls: [{ len: w, dir: 0 }, { len: h, dir: 90 }, { len: w, dir: 180 }, { len: h, dir: 270 }] }])), m = 1.2;
     S.view = { x: (B2.x0 - m) * K, y: (B2.y0 - m) * K, w: (B2.x1 - B2.x0 + 2 * m) * K, h: (B2.y1 - B2.y0 + 2 * m) * K };
     S.tool = "draw"; S.pending = null; render();
     const ln = document.getElementById("stroke"), dur = reduced() ? 0 : 1500, t0 = performance.now();
