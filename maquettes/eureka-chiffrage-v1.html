@@ -796,6 +796,130 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
 }
 @media (min-width: 900px) and (max-width: 1280px) { .kpis.k6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .tabs a, .btn, .seg button, .irsi-scale i, .chip, .subtab { transition: none; } }
+
+/* ===== v4 : fenêtre de modification, en-têtes retirés, bande « Du dommage à l'indemnité », tableaux sans défilement horizontal ===== */
+.subtabs { align-items: center; }
+.subtab { padding: 8px 14px; min-width: 170px; }
+.subtab-acts { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.subtab-acts .view-seg { min-width: 200px; }
+#app > h1.sr-only + * { margin-top: 0; }
+.blk-h .head-acts { margin-left: auto; }
+.syn-top { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.syn-top .head-acts { order: 2; margin-left: auto; }
+.syn-top .stepper { margin: 0 !important; }
+/* tableaux : toute la ligne visible */
+table.lines, table.lines.simple { min-width: 0; width: 100%; }
+.lines td.sel + td { min-width: 180px; }
+.lines th, .lines td { padding-left: 7px; padding-right: 7px; }
+.lines th { font-size: 10.5px; letter-spacing: .04em; }
+.lines .cell-inp { width: 70px; }
+.lines .cell-inp.w-amt { width: 92px; }
+.lines select.cell-inp { width: 66px; }
+.lines td.acts { width: 36px; }
+.lines-card .tw { overflow-x: hidden; }
+table.vent, table.vent.simple { min-width: 0; width: 100%; }
+.vent td:first-child, .vent th:first-child { min-width: 170px; }
+.vent th { white-space: normal; line-height: 1.2; font-size: 10.5px; }
+.vent .cell-inp { width: 78px; }
+.vent td.amt { font-size: 12.5px; }
+.vent-card .tw { overflow-x: hidden; }
+/* bande du bas : du dommage à l'indemnité */
+.flow.strip { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 16px; align-items: center; padding: 10px 16px; margin-top: 12px; }
+.flow.strip .flow-t { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 1px; }
+.flow.strip .flow-t h3 { font-size: 14px; white-space: nowrap; }
+.flow.strip .flow-bar { height: 12px; border-radius: 99px; }
+.flow.strip .legend { font-size: 12px; gap: 2px 14px; }
+.flow.strip .legend i { width: 9px; height: 9px; }
+/* fenêtre de modification */
+.modal-wrap { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; }
+.modal-bg { position: absolute; inset: 0; background: rgba(10, 16, 34, .42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: md-fade .16s ease-out; }
+.modal { position: relative; width: min(920px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 80px -20px rgba(10, 16, 60, .45), 0 0 0 1px var(--line); animation: md-in .18s ease-out; outline: none; }
+.modal.mbv-m { width: min(640px, 100%); }
+.modal::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--grad); border-radius: 22px 22px 0 0; }
+@keyframes md-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes md-fade { from { opacity: 0; } to { opacity: 1; } }
+.md-h { display: flex; gap: 12px; align-items: flex-start; }
+.md-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.md-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.md-name { border: 1px solid transparent; border-radius: 10px; background: transparent; font: 700 20px var(--display); letter-spacing: -.02em; padding: 4px 8px; margin-left: -8px; width: 100%; color: var(--ink); }
+.md-name:hover { border-color: var(--line); }
+.md-name:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.md-nav { display: flex; align-items: center; gap: 6px; flex: none; }
+.md-nav .bar-btn { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); font-size: 18px; line-height: 1; }
+.md-nav .bar-btn:disabled { opacity: .35; }
+.md-k { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.mk { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 1px; }
+.mk span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--ink-3); }
+.mk b { font: 700 16px var(--display); font-variant-numeric: tabular-nums; }
+.mk.hl { background: var(--accent-soft); border-color: transparent; } .mk.hl b { color: var(--accent-text); }
+.mk.irsi b { color: var(--irsi); } .mk.co2 b { color: var(--carbon); }
+.md-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.md-grid section { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.md-grid h4 { margin: 0; font: 600 12.5px var(--font); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.mf { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mf .lbl { display: block; }
+.mf2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.md-f { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+.md-hint { margin-left: auto; }
+.mbv-m .mbv-card { box-shadow: none; border: 0; padding: 0; }
+.mbv-m .mbv-top > .x { display: none; }
+.irsi-pill.off { opacity: .45; text-decoration: line-through; }
+@media (max-width: 900px) { .md-grid { grid-template-columns: minmax(0, 1fr); } .md-hint { margin-left: 0; flex-basis: 100%; } }
+@media (prefers-reduced-motion: reduce) { .modal, .modal-bg { animation: none; } }
+
+/* ajustement : vue détaillée compacte, repli du récapitulatif sur écran étroit */
+.lines-card .tw, .vent-card .tw { overflow-x: auto; }
+table.lines:not(.simple) th, table.lines:not(.simple) td { padding-left: 5px; padding-right: 5px; }
+table.lines:not(.simple) td.sel + td { min-width: 150px; }
+table.lines:not(.simple) .cell-inp { width: 60px; font-size: 12.5px; }
+table.lines:not(.simple) .cell-inp.w-amt { width: 84px; }
+table.lines:not(.simple) select.cell-inp { width: 58px; }
+.vent th, .vent td { padding-left: 6px; padding-right: 6px; }
+.vent td:first-child, .vent th:first-child { min-width: 150px; }
+.vent .cell-inp { width: 68px; }
+@media (max-width: 1359.98px) {
+  .est.det { grid-template-columns: minmax(0, 1fr); }
+  .est.det > .recap { display: none; }
+}
+@media (max-width: 1199.98px) {
+  table.lines.simple td.sel + td { min-width: 150px; }
+  .ind { grid-template-columns: 290px minmax(0, 1fr); }
+}
+
+table.lines td { white-space: nowrap; }
+table.lines td.sel + td { white-space: normal; }
+table.lines:not(.simple) select.cell-inp { width: 64px; }
+table.lines:not(.simple) td .small.faint { margin-left: 1px; }
+.vent .cell-inp { width: 74px; }
+@media (max-width: 1379.98px) {
+  .bar-in { flex-wrap: nowrap; gap: 8px 12px; }
+  .case span { display: none; }
+  .tabs a { padding: 7px 9px; gap: 6px; }
+  .dock { gap: 12px; flex-wrap: nowrap; }
+  .fig b { font-size: 16px; }
+  .fig span { font-size: 10px; }
+  .ring small { display: none; }
+}
+@media (max-width: 1099.98px) {
+  .bar-in { flex-wrap: wrap; }
+  .fig.co2 { display: none; }
+}
+
+@media (max-width: 1099.98px) {
+  .est { grid-template-columns: minmax(0, 1fr) 250px; }
+  table.lines td.sel + td, table.lines.simple td.sel + td { min-width: 130px; }
+  table.lines .cell-inp { width: 58px; }
+  table.lines .cell-inp.w-amt { width: 80px; }
+  table.lines th, table.lines td { padding-left: 4px; padding-right: 4px; }
+}
+
+@media (max-width: 1099.98px) {
+  table.lines:not(.simple) .cell-inp { width: 54px; }
+  table.lines:not(.simple) .cell-inp.w-amt { width: 78px; }
+  table.lines:not(.simple) th, table.lines:not(.simple) td { padding-left: 3px; padding-right: 3px; }
+}
+.md-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
+.mbv-m .mbv-pick { display: none; }
 </style>
 
 <header class="bar" id="bar"></header>
@@ -979,11 +1103,11 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
         { id: "b1", type: "ASSURE", name: "Camille Exemple", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 150, deferredDeductible: 0 },
         { id: "b2", type: "EDP", name: "Réno Services", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 0, deferredDeductible: 0 }
       ],
-      comps: {}, ttc: true, irsi: true, position: null, status: 1, co2Saved: 0, nextId: 13, nextObj: 10
+      comps: {}, ttc: true, irsi: true, calcIrsi: true, position: null, status: 1, co2Saved: 0, nextId: 13, nextObj: 10
     };
     return st;
   }
-  const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "irsi", "position", "status", "co2Saved", "nextId", "nextObj"];
+  const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "irsi", "calcIrsi", "position", "status", "co2Saved", "nextId", "nextObj"];
   const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null, ceilForm: false, mbvOpen: null });
   let S = Object.assign(initial(), UI0());
   const undo = [];
@@ -1173,13 +1297,14 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
     if (l.kind === "mbv") { const pct = l.base ? numv(l.obsAmount) / l.base : 0; return r2(ht * (1 - pct)); }
     return ht;
   }
-  const inIrsi = (l) => l.irsi !== false && l.irsiA != null;
+  const CALC_NAME = "Chiffrage de l'assuré · appartement";
+  const inIrsi = (l) => S.calcIrsi !== false && l.irsi !== false && l.irsiA != null;
   const IRSI_T1 = 1600, IRSI_T2 = 5000;
   const irsiTranche = (v) => (v <= IRSI_T1 ? { n: 1, text: "Tranche 1 · jusqu'à 1 600 € HT" } : v <= IRSI_T2 ? { n: 2, text: "Tranche 2 · de 1 600 à 5 000 € HT" } : { n: 3, text: "Au-delà de 5 000 € HT · hors IRSI (droit commun)" });
   function calc() {
     const L = S.lines.map((l) => { const x = Object.assign({}, l, amt(l)); x.irsiA = irsiAmt(x); return x; });
     return { L, T: { ht: sum(L, "priceNoVAT"), ttc: sum(L, "priceWithVAT"), base: sum(L, "base"), obs: sum(L, "obsAmount"), vd: sum(L, "priceWithObs"), co2: sumf(L, "co2t"),
-      irsi: S.irsi ? sum(L.filter(inIrsi), "irsiA") : null, irsiOut: L.filter((l) => l.irsiA != null && l.irsi === false).length } };
+      irsi: S.irsi ? (S.calcIrsi === false ? 0 : sum(L.filter(inIrsi), "irsiA")) : null, irsiOut: L.filter((l) => l.irsiA != null && l.irsi === false).length } };
   }
   function guess(text) {
     const t = norm(text);
@@ -1375,10 +1500,10 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
 
   // ================= rendu : barre du dossier =================
   const TABS = [
-    { id: "localisation", label: "Localisation", icon: '<path d="M3 3h10v10H3zM3 8h5M8 8v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
-    { id: "estimations", label: "Estimations", icon: '<path d="M3 4h10M3 8h10M3 12h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' },
-    { id: "indemnisation", label: "Indemnisation", icon: '<path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
-    { id: "synthese", label: "Synthèse", icon: '<path d="M3 13V8M8 13V3M13 13V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
+    { id: "localisation", label: "Localisation", desc: "Tracez les pièces au stylet, écrivez les cotes ; ajoutez toit, façades et éléments : les quantités du chiffrage suivent.", icon: '<path d="M3 3h10v10H3zM3 8h5M8 8v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
+    { id: "estimations", label: "Estimations", desc: "Tapez une prestation : prix, nature Sinapps et quantité arrivent tout seuls.", icon: '<path d="M3 4h10M3 8h10M3 12h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' },
+    { id: "indemnisation", label: "Indemnisation", desc: "Garanties, bénéficiaires et ventilation sur un seul écran.", icon: '<path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
+    { id: "synthese", label: "Synthèse", desc: "Tout le chiffrage en un coup d'œil, puis vérification selon les règles d'Eureka Chiffrage.", icon: '<path d="M3 13V8M8 13V3M13 13V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
   ];
   const shown = { dmg: null, co2: null };
   function renderBar(M) {
@@ -1393,7 +1518,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
       '<div class="wrap gutter bar-in">' +
       '<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2E59E8"/><path d="M8 9h14M8 15h9M8 21h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="15" r="2.4" fill="#F4B400"/></svg><span class="bt">Eureka Chiffrage</span></div>' +
       '<div class="case"><b>27FP260071606A01</b><span>Dégât des eaux · Camille Exemple</span></div>' +
-      '<nav class="tabs" aria-label="Étapes du chiffrage">' + TABS.map((t, i) => '<a href="#' + t.id + '"' + (S.tab === t.id ? ' aria-current="page"' : "") + '><span class="num' + (tabOk[t.id] ? " ok" : "") + '" aria-hidden="true">' + (tabOk[t.id] && S.tab !== t.id ? "✓" : i + 1) + "</span>" + t.label + '<span class="sr-only">' + (tabOk[t.id] ? " : terminé" : " : à compléter") + "</span></a>").join("") + "</nav>" +
+      '<nav class="tabs" aria-label="Étapes du chiffrage">' + TABS.map((t, i) => '<a href="#' + t.id + '" title="' + esc(t.desc) + '"' + (S.tab === t.id ? ' aria-current="page"' : "") + '><span class="num' + (tabOk[t.id] ? " ok" : "") + '" aria-hidden="true">' + (tabOk[t.id] && S.tab !== t.id ? "✓" : i + 1) + "</span>" + t.label + '<span class="sr-only">' + (tabOk[t.id] ? " : terminé" : " : à compléter") + "</span></a>").join("") + "</nav>" +
       '<div class="dock">' +
       '<div class="fig"><span>Montant des dommages ' + (S.ttc ? "TTC" : "HT") + '</span><b id="fig-dmg">' + eur(shown.dmg == null ? M.c.T.base : shown.dmg) + "</b></div>" +
       '<div class="fig co2"><span>Empreinte</span><b id="fig-co2">' + kg(shown.co2 == null ? M.c.T.co2 : shown.co2) + " CO2e</b></div>" +
@@ -1710,7 +1835,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
   function viewLocalisation(M) {
     const c = M.c, r = room(S.sel);
     if (r && !isPlan(r)) {
-      return '<div class="page-head"><div><h1>Localisation</h1><p class="muted">' + KINDS[r.kind] + " : saisissez les cotes, ajoutez les éléments ; les surfaces déduites alimentent le chiffrage.</p></div></div>" +
+      return '<h1 class="sr-only">Localisation</h1>' +
         '<div class="loc"><section class="card canvas" aria-label="' + esc(r.name) + '">' + locBar() + '<div class="stage out-stage">' + outsideSvg(r) + '<div class="stage-hint">' + ({ toit: r.pans === 0 ? "Vue de dessus à l'échelle · cotes en mètres" : "Coupe du toit à l'échelle · cotes en mètres", jardin: "Vue de dessus à l'échelle · végétaux placés pour la lecture", terrasse: "Vue de dessus à l'échelle", piscine: "Vue de dessus à l'échelle" }[r.kind] || "Élévation à l'échelle · éléments répartis pour la lecture") + "</div></div></section>" +
         '<aside class="side" aria-label="' + esc(r.name) + '">' + outsideSide(r, c) + "</aside></div>";
     }
@@ -1742,7 +1867,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
         '<div style="display:flex;gap:8px"><input class="inp" id="pending-name" placeholder="Ou écrivez son nom" value="' + esc(S.pendingName || "") + '"><button type="button" class="btn primary" data-act="create-room">Créer</button><button type="button" class="btn" data-act="cancel-room">Annuler</button></div></div>';
     }
     const presetSel = (S.tool === "door" || S.tool === "window") ? '<select class="inp tool-preset" id="tool-preset" data-chg="tool-preset" aria-label="Modèle d\'ouverture">' + PRESETS.filter((p) => (S.tool === "door" ? DEDUCT_SKIRTING.indexOf(p.cat) >= 0 : p.cat === "Fenêtre" && !p.roof)).map((p) => '<option' + (p.label === (S.preset[S.tool] || "") ? " selected" : "") + ">" + esc(p.label) + "</option>").join("") + "</select>" : "";
-    return '<div class="page-head"><div><h1>Localisation</h1><p class="muted">Tracez les pièces au stylet, écrivez les cotes ; ajoutez toit, façades et éléments : les quantités du chiffrage suivent.</p></div></div>' +
+    return '<h1 class="sr-only">Localisation</h1>' +
       '<div class="loc"><section class="card canvas" aria-label="Plan du logement">' + locBar() + '<div class="tools">' +
       tool("select", "Sélection", '<path d="M4 2l8 6-4 1-2 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') +
       tool("draw", "Tracer une pièce", '<path d="M3 13l2-.5 7.5-7.5-1.5-1.5L3.5 11zM10 4l2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>') +
@@ -1816,6 +1941,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
   function irsiPill(l) {
     if (!S.irsi) return "";
     if (l.irsiA == null) return '<span class="irsi-pill na" title="Dommage immatériel : jamais dans l\'assiette IRSI">hors IRSI</span>';
+    if (S.calcIrsi === false) return '<span class="irsi-pill off" title="Le chiffrage entier est exclu de l\'assiette IRSI">IRSI</span>';
     const on = l.irsi !== false;
     return '<button type="button" class="irsi-pill' + (on ? " on" : "") + '" data-act="irsi-line" data-id="' + l.id + '" aria-pressed="' + on + '" title="' + (on ? "Incluse dans l'assiette IRSI (" + eur(l.irsiA) + " HT) : cliquer pour l'exclure" : "Exclue de l'assiette IRSI : cliquer pour l'inclure") + '">IRSI</button>';
   }
@@ -1823,12 +1949,49 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
     const v = c.T.irsi, tr = v == null ? null : irsiTranche(v), pct = v == null ? 0 : Math.min(100, v / IRSI_T2 * 100);
     return '<section class="card irsi-card" aria-label="Convention IRSI"><div class="irsi-h"><div><span class="lbl">Convention IRSI</span><div class="small muted">Dossier relevant de la convention</div></div>' +
       '<div class="seg two mini" role="radiogroup" aria-label="Dossier IRSI"><button type="button" role="radio" aria-pressed="' + !S.irsi + '" aria-checked="' + !S.irsi + '" data-act="irsi-case" data-v="0">Non</button><button type="button" role="radio" aria-pressed="' + !!S.irsi + '" aria-checked="' + !!S.irsi + '" data-act="irsi-case" data-v="1">Oui</button></div></div>' +
+      (S.irsi ? '<div class="irsi-h"><div><span class="small" style="font-weight:600">Chiffrage inclus dans l\'assiette</span><div class="small muted">' + esc(CALC_NAME) + '</div></div><div class="seg two mini" role="radiogroup" aria-label="Chiffrage inclus dans l\'assiette IRSI"><button type="button" role="radio" aria-pressed="' + (S.calcIrsi === false) + '" aria-checked="' + (S.calcIrsi === false) + '" data-act="irsi-calc" data-v="0">Non</button><button type="button" role="radio" aria-pressed="' + (S.calcIrsi !== false) + '" aria-checked="' + (S.calcIrsi !== false) + '" data-act="irsi-calc" data-v="1">Oui</button></div></div>' : "") +
       (v == null ? '<p class="small faint">Assiette du local : non calculée.</p>' :
         '<div class="irsi-v"><span class="small muted">Assiette du local</span><b>' + eur(v) + ' <small>HT</small></b></div>' +
         '<div class="irsi-scale" role="img" aria-label="' + esc(tr.text) + '"><i style="width:' + pct.toFixed(1) + '%"></i><span style="left:' + (IRSI_T1 / IRSI_T2 * 100) + '%"></span></div>' +
         '<div class="small irsi-tr t' + tr.n + '">' + esc(tr.text) + "</div>" +
-        '<p class="small faint">' + (c.T.irsiOut ? c.T.irsiOut + " ligne" + (c.T.irsiOut > 1 ? "s exclues" : " exclue") + " · " : "") + "Matériel HT, contenu vétusté déduite, immatériel exclu. Cliquez sur la pastille IRSI d'une ligne pour l'inclure ou l'exclure.</p>") + "</section>";
+        '<p class="small faint">' + (c.T.irsiOut ? c.T.irsiOut + " ligne" + (c.T.irsiOut > 1 ? "s exclues" : " exclue") + " · " : "") + (S.calcIrsi === false ? "Chiffrage exclu : aucune ligne ne compte dans l'assiette.</p>" : "Matériel HT, contenu vétusté déduite, immatériel exclu. La pastille IRSI d'une ligne l'inclut ou l'exclut.</p>")) + "</section>";
   }
+  function lineModal(l, c) {
+    const regime = S.ttc ? "TTC" : "HT", opts = (o, v) => o.map((x) => '<option value="' + esc(x) + '"' + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
+    const all = c.L.filter((x) => !x.kind).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1)), pos = all.findIndex((x) => x.id === l.id);
+    const sib = l.grp ? c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)) : [];
+    const f = (lab, inner, cls) => '<div class="mf' + (cls ? " " + cls : "") + '"><span class="lbl">' + lab + "</span>" + inner + "</div>";
+    const inp = (k, idk, v, o) => '<input class="inp mono num' + (o && o.calc ? " calc" : "") + (o && o.hl ? " hl" : "") + '" id="md-' + idk + '" data-chg="' + k + '" data-id="' + l.id + '" value="' + v + '" inputmode="decimal"' + (o && o.title ? ' title="' + o.title + '"' : "") + ">";
+    const irsiF = !S.irsi ? '<span class="small muted">Dossier hors convention IRSI</span>' : l.irsiA == null ? '<span class="small muted">Non : dommage immatériel</span>' : S.calcIrsi === false ? '<span class="small muted">Le chiffrage entier est exclu</span>' :
+      '<div class="seg two mini" role="radiogroup" aria-label="Inclus dans l\'assiette IRSI"><button type="button" role="radio" aria-pressed="' + (l.irsi === false) + '" aria-checked="' + (l.irsi === false) + '" data-act="irsi-line" data-id="' + l.id + '" data-v="0">Non</button><button type="button" role="radio" aria-pressed="' + (l.irsi !== false) + '" aria-checked="' + (l.irsi !== false) + '" data-act="irsi-line" data-id="' + l.id + '" data-v="1">Oui</button></div>';
+    const kp = (lab, v, cls) => '<div class="mk' + (cls ? " " + cls : "") + '"><span>' + lab + "</span><b>" + v + "</b></div>";
+    return '<div class="modal-wrap"><div class="modal-bg" data-act="close-line"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="md-title" tabindex="-1">' +
+      '<div class="md-h"><div class="md-t"><div class="md-tags"><span class="tag src mono">' + l.lineIndex + '</span><span class="tag src">' + esc(l.source || "") + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + (sib.length ? '<span class="tag warn">liée à ' + esc(sib.join(", ")) + "</span>" : "") + '</div><input class="md-name" id="md-title" data-chg="line-name" data-id="' + l.id + '" value="' + esc(l.name) + '" aria-label="Désignation"></div>' +
+      '<div class="md-nav"><button type="button" class="bar-btn" data-act="line-nav" data-d="-1"' + (pos > 0 ? "" : " disabled") + ' aria-label="Prestation précédente" title="Prestation précédente (Alt+↑)">‹</button><span class="small faint mono">' + (pos + 1) + "/" + all.length + '</span><button type="button" class="bar-btn" data-act="line-nav" data-d="1"' + (pos < all.length - 1 ? "" : " disabled") + ' aria-label="Prestation suivante" title="Prestation suivante (Alt+↓)">›</button><button type="button" class="x" data-act="close-line" aria-label="Fermer (Échap)">×</button></div></div>' +
+      '<div class="md-k">' + kp("Montant " + regime, eur(l.base)) + kp("Vétusté", "− " + eur(l.obsAmount)) + kp("Après vétusté", eur(l.priceWithObs), "hl") + (S.irsi ? kp("Assiette IRSI", inIrsi(l) ? eur(l.irsiA) : "exclue", "irsi") : "") + kp("Empreinte", fr(l.co2t, 1) + " kg", "co2") + "</div>" +
+      flags(l).map((x) => '<div class="flag-in ' + x.tone + '"><span>' + esc(x.text) + "</span>" + (x.fix ? '<button type="button" class="btn" data-act="' + x.act + '" data-id="' + l.id + '">' + esc(x.fix) + "</button>" : "") + "</div>").join("") +
+      '<div class="md-grid">' +
+      '<section><h4>Où et quoi</h4>' +
+        f("Localisation", '<select class="inp" id="md-room" data-chg="line-room" data-id="' + l.id + '">' + S.rooms.map((r) => '<option value="' + r.id + '"' + (r.id === l.room ? " selected" : "") + ">" + esc(r.name) + "</option>").join("") + "</select>") +
+        f("Nature Sinapps", '<select class="inp" id="md-n" data-chg="line-n" data-id="' + l.id + '"><option value="">Choisir…</option>' + opts(Object.keys(NATURES), l.n) + "</select>") +
+        f("Détail", '<select class="inp" id="md-d" data-chg="line-d" data-id="' + l.id + '"><option value="">Choisir…</option>' + (l.n ? opts(NATURES[l.n] || [], l.d) : "") + "</select>") +
+        '<div class="mf2">' + f("Mode", '<select class="inp" id="md-mode" data-chg="mode" data-id="' + l.id + '"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + ' title="Indemnité pécuniaire">IP · indemnité</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ' title="Réparation en nature">REN · réparation</option></select>' + (l.beneficiaryName ? '<span class="small faint">' + esc(l.beneficiaryName) + "</span>" : "")) +
+        f("Assiette IRSI", irsiF) + "</div></section>" +
+      '<section><h4>Quantité et prix</h4>' +
+        f("Quantité", l.link ? '<div class="dr-q"><b class="mono">' + fr(l.q) + " " + l.unit + '</b><span class="tag plan">plan · ' + LINK[l.link] + '</span><button type="button" class="btn ghost" data-act="unlink-qty" data-id="' + l.id + '">Saisir à la main</button></div>' : '<div class="dr-q">' + inp("qty", "qty", fr(l.q)) + '<span class="small faint">' + esc(l.unit) + "</span></div>") +
+        '<div class="mf2">' + f("Prix unitaire HT", inp("pu", "pu", fr4(l.pu))) + f("TVA", '<select class="inp" id="md-vat" data-chg="vat" data-id="' + l.id + '">' + vatOpts(l.vat) + "</select>") + "</div>" +
+        '<div class="mf2">' + f("Montant HT", inp("line-ht", "ht", fr(l.priceNoVAT), { title: "Saisir le HT recalcule le prix unitaire" })) + f("Montant TTC", inp("line-ttc", "ttc", fr(l.priceWithVAT), { title: "Saisir le TTC recalcule le prix unitaire" })) + "</div></section>" +
+      '<section><h4>Vétusté</h4>' +
+        '<div class="mf2">' + f("Vétusté %", inp("vet", "vet", blank(l.obsIn) ? frp(l.obsPct) : frp(l.base ? l.obsAmount / l.base * 100 : 0), { calc: !blank(l.obsIn) })) + f("Vétusté €", inp("obs-in", "obs", fr(l.obsAmount), { calc: blank(l.obsIn) })) + "</div>" +
+        f("Après vétusté " + regime, inp("line-vd", "vd", fr(l.priceWithObs), { hl: true, title: "Saisir le montant après vétusté recalcule la vétusté" })) +
+        '<p class="small faint">Saisissez l\'un des trois : les deux autres se recalculent.</p></section></div>' +
+      (sib.length ? '<div class="alert info"><span>Ligne liée à : ' + esc(sib.join(", ")) + ". Prix, TVA, vétusté et mode se modifient ensemble.</span><button type=\"button\" class=\"btn\" data-act=\"unlink\" data-id=\"" + l.id + '">Délier</button></div>' : "") +
+      '<div class="md-f"><button type="button" class="btn" data-act="dup-line" data-id="' + l.id + '">⧉ Dupliquer</button><button type="button" class="btn" data-act="multi-line" data-id="' + l.id + '">Appliquer à d\'autres localisations</button><button type="button" class="btn ghost danger" data-act="del-line" data-id="' + l.id + '">Supprimer</button><span class="small faint md-hint">Enregistré au fil de la saisie · Ctrl+Z pour annuler</span><button type="button" class="btn primary" data-act="close-line">Terminé</button></div></div></div>';
+  }
+  function mbvModal(l) {
+    return '<div class="modal-wrap"><div class="modal-bg" data-act="mbv-close"></div><div class="modal mbv-m" role="dialog" aria-modal="true" aria-label="' + esc(l.name) + '" tabindex="-1"><div class="md-h"><div class="md-t"><span class="lbl">Fiche du bien</span></div><div class="md-nav"><button type="button" class="btn ghost danger" data-act="del-line" data-id="' + l.id + '">Supprimer</button><button type="button" class="x" data-act="mbv-close" aria-label="Fermer (Échap)">×</button></div></div>' + mbvCardOf(l) + '<div class="md-f"><span class="small faint md-hint">Enregistré au fil de la saisie · Ctrl+Z pour annuler</span><button type="button" class="btn primary" data-act="mbv-close">Terminé</button></div></div></div>';
+  }
+  let mbvCardOf = () => "";
   function lineDrawer(l, c) {
     const regime = S.ttc ? "TTC" : "HT", opts = (o, v) => o.map((x) => '<option value="' + esc(x) + '"' + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
     const sib = l.grp ? c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)) : [];
@@ -1875,19 +2038,19 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
         '<div class="full" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">Pièce : <b>' + esc(tr ? tr.name : "—") + '</b>. La ligne ne part pas vers Sinapps sans nature ni détail.</span><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn" data-act="hb-cancel">Annuler</button><button type="submit" class="btn primary">Ajouter la ligne</button></span></div>' +
         '<p class="full small" id="hb-err" style="color:var(--bad)" hidden></p></form>';
     }
-    const cols = det ? 13 : 8;
+    const cols = det ? 11 : 8;
     let rows = "";
     S.rooms.concat([{ id: null, name: "Sans pièce" }]).forEach((r) => {
       if (S.estFilter && r.id !== S.estFilter) return;
       const rl = c.L.filter((l) => !l.kind && (l.room || null) === r.id).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1)); if (!rl.length) return;
       const allSel = rl.every((l) => S.selLines.indexOf(l.id) >= 0);
-      rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-room" data-room="' + (r.id || "") + '"' + (allSel ? " checked" : "") + ' aria-label="Sélectionner les lignes de ' + esc(r.name) + '"></td><td colspan="' + (det ? 8 : 4) + '">' + (r.id ? kindIcon(room(r.id).kind) + " " : "") + esc(r.name) + ' <span class="small faint" style="font-weight:500">· ' + rl.length + " ligne" + (rl.length > 1 ? "s" : "") + "</span></td>" + (det ? '<td class="amt">' + eur(sum(rl, "base")) + "</td>" : '<td class="amt">' + eur(sum(rl, "base")) + "</td>") + '<td class="amt">' + eur(sum(rl, "priceWithObs")) + "</td>" + (det ? '<td class="amt" style="color:var(--carbon)">' + kg(sumf(rl, "co2t")) + "</td>" : "") + "<td></td></tr>";
+      rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-room" data-room="' + (r.id || "") + '"' + (allSel ? " checked" : "") + ' aria-label="Sélectionner les lignes de ' + esc(r.name) + '"></td><td colspan="' + (det ? 6 : 4) + '">' + (r.id ? kindIcon(room(r.id).kind) + " " : "") + esc(r.name) + ' <span class="small faint" style="font-weight:500">· ' + rl.length + " ligne" + (rl.length > 1 ? "s" : "") + "</span></td>" + (det ? "<td></td>" : "") + '<td class="amt">' + eur(sum(rl, "base")) + '</td><td class="amt">' + eur(sum(rl, "priceWithObs")) + "</td><td></td></tr>";
       rl.forEach((l) => {
         const picked = S.selLines.indexOf(l.id) >= 0, open = S.openLine === l.id, fl = flags(l);
         const sib = l.grp ? c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)) : [];
         const qty = l.link ? '<span class="q">' + fr(l.q) + " " + l.unit + "</span>" + (det ? '<div class="sub"><span class="tag plan">plan · ' + LINK[l.link] + "</span></div>" : "") : '<input class="cell-inp" data-chg="qty" data-id="' + l.id + '" value="' + fr(l.q) + '" aria-label="Quantité"> <span class="small faint">' + l.unit + "</span>";
         const sub = det
-          ? '<div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + "</span>" + (sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Cliquer pour délier cette ligne">lié · ' + esc(sib.join(", ")) + "</button>" : "") + irsiPill(l) + "</div>"
+          ? '<div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + '</span><span class="tag co2">' + fr(l.co2t, 1) + " kg CO2e</span>" + (sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Cliquer pour délier cette ligne">lié · ' + esc(sib.join(", ")) + "</button>" : "") + irsiPill(l) + "</div>"
           : '<div class="line-meta">' + (l.n && l.d ? esc(l.d) : '<span style="color:var(--bad)">Nature à choisir</span>') + (l.link ? " · plan " + LINK[l.link] : "") + (sib.length ? ' · <span class="linked">lié à ' + esc(sib.join(", ")) + "</span>" : "") + (fl.length ? ' · <span class="fl-' + fl[0].tone + '">' + fl.length + " point" + (fl.length > 1 ? "s" : "") + " à voir</span>" : "") + irsiPill(l) + "</div>";
         rows += '<tr class="' + (S.flash.indexOf(l.id) >= 0 ? "flash" : "") + (picked ? " picked" : "") + (open ? " open" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »"></td>' +
           '<td><button type="button" class="name-btn" data-act="open-line" data-id="' + l.id + '" title="Voir et modifier le détail">' + esc(l.name) + "</button>" + sub + "</td>" +
@@ -1897,21 +2060,19 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
           '<td><input class="cell-inp' + (blank(l.obsIn) ? "" : " calc") + '" style="width:58px" data-chg="vet" data-id="' + l.id + '" value="' + (blank(l.obsIn) ? frp(l.obsPct) : frp(l.base ? l.obsAmount / l.base * 100 : 0)) + '" aria-label="Vétusté en %"> <span class="small faint">%</span></td>' +
           (det ? '<td><input class="cell-inp' + (blank(l.obsIn) ? " calc" : "") + '" style="width:84px" data-chg="obs-in" data-id="' + l.id + '" value="' + fr(l.obsAmount) + '" aria-label="Montant de vétusté"></td>' +
             '<td><select class="cell-inp" style="width:70px" data-chg="mode" data-id="' + l.id + '" aria-label="Mode d\'indemnisation"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + '>IP</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ">REN</option></select></td>" : "") +
-          (det ? '<td class="r"><input class="cell-inp w-amt" data-chg="line-ttc" data-id="' + l.id + '" value="' + fr(l.priceWithVAT) + '" aria-label="Montant TTC"></td>' : "") +
-          (det ? '<td class="amt">' + eur(l.base) + "</td>" : '<td class="r"><input class="cell-inp w-amt" data-chg="' + (S.ttc ? "line-ttc" : "line-ht") + '" data-id="' + l.id + '" value="' + fr(l.base) + '" aria-label="Montant ' + regime + '" title="Saisir le montant recalcule le prix unitaire"></td>') +
+          '<td class="r"><input class="cell-inp w-amt" data-chg="' + (S.ttc ? "line-ttc" : "line-ht") + '" data-id="' + l.id + '" value="' + fr(l.base) + '" aria-label="Montant ' + regime + '" title="Saisir le montant recalcule le prix unitaire"></td>' +
           '<td class="r"><input class="cell-inp w-amt hl" data-chg="line-vd" data-id="' + l.id + '" value="' + fr(l.priceWithObs) + '" aria-label="Montant après vétusté" title="Saisir le montant après vétusté recalcule la vétusté"></td>' +
-          (det ? '<td class="amt" style="color:var(--carbon)">' + fr(l.co2t, 1) + "</td>" : "") +
           '<td class="acts"><button type="button" class="open-btn" data-act="open-line" data-id="' + l.id + '" aria-label="Détail de la ligne">›</button></td></tr>';
         if (det || open) fl.forEach((f) => { rows += '<tr class="flag"><td></td><td colspan="' + (cols - 1) + '"><div class="flag-in ' + f.tone + '"><span>' + esc(f.text) + "</span>" + (f.fix ? '<button type="button" class="btn" data-act="' + f.act + '" data-id="' + l.id + '">' + esc(f.fix) + "</button>" : "") + "</div></td></tr>"; });
       });
     });
     const prestL = c.L.filter((l) => !l.kind), mbvL = c.L.filter((l) => l.kind === "mbv");
     const subtabs = '<div class="subtabs" role="tablist" aria-label="Type de chiffrage">' + [["prest", "Prestations", prestL], ["mbv", "Mobilier et biens volés", mbvL]].map((x) => '<button type="button" class="subtab" role="tab" data-act="est-view" data-v="' + x[0] + '" aria-pressed="' + (S.estView === x[0]) + '" aria-selected="' + (S.estView === x[0]) + '"><b>' + x[1] + ' <span class="count">' + x[2].length + "</span></b><span>" + eur(sum(x[2], "base")) + "</span></button>").join("") +
-      '<span class="subtab-acts"><button type="button" class="btn" data-act="import"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Importer un devis, une facture ou un Excel</button>' + (S.estView === "mbv" ? '<button type="button" class="btn primary" data-act="add-mbv">+ Ajouter un bien</button>' : "") + "</span></div>";
+      '<span class="subtab-acts">' + viewSeg() + '<div class="seg two" role="radiogroup" aria-label="Régime fiscal du règlement" title="Régime fiscal du règlement" style="min-width:96px"><button type="button" role="radio" aria-pressed="' + !S.ttc + '" aria-checked="' + !S.ttc + '" data-act="regime" data-v="ht">HT</button><button type="button" role="radio" aria-pressed="' + S.ttc + '" aria-checked="' + S.ttc + '" data-act="regime" data-v="ttc">TTC</button></div><button type="button" class="btn" data-act="import" title="Importer un devis, une facture ou un chiffrage Excel (ou glissez le fichier sur la page)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Importer</button>' + (S.estView === "mbv" ? '<button type="button" class="btn primary" data-act="add-mbv">+ Ajouter un bien</button>' : "") + "</span></div>";
     const alts = altList(c).map((a, i) => Object.assign(a, { i })).filter((x) => (S.estView === "mbv" ? x.mbv : !x.mbv)), sinIss = M.iss.filter((x) => x.tab === "estimations"), ratio = Math.min(100, Math.round(c.T.ttc / CLAIMED * 100));
     const byRoom = S.rooms.map((r) => ({ r, co2: sumf(linesOf(r.id, c), "co2t") })).filter((x) => x.co2 > 0), maxC = Math.max(1, ...byRoom.map((x) => x.co2));
     const ol = S.openLine && line(S.openLine) && !line(S.openLine).kind ? c.L.find((x) => x.id === S.openLine) : null;
-    const recap = ol ? lineDrawer(ol, c) :
+    const recap =
       '<div class="card"><span class="lbl">Montant des dommages ' + regime + '</span><span class="big">' + eur(c.T.base) + "</span>" +
       '<div class="kv"><span class="muted">Vétusté</span><b>− ' + eur(c.T.obs) + '</b></div><div class="kv"><span>Après vétusté</span><b>' + eur(c.T.vd) + "</b></div>" +
       '<div class="kv small"><span class="muted">Chiffré / réclamé (' + eur0(CLAIMED) + ")</span><b>" + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b></div><div class="meter"><i style="width:' + ratio + '%"></i></div></div>' +
@@ -1923,19 +2084,18 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
       (alts.length ? '<details class="card acc"' + (S.acc.alts ? " open" : "") + ' data-acc="alts"><summary><span class="lbl">Solutions plus sobres</span><b class="acc-meta">' + alts.length + "</b></summary><div class=\"acc-b alts\">" +
         alts.map((a) => '<div class="alt"><div style="min-width:0"><b style="font-size:13.5px">' + esc(a.title) + '</b><div class="small muted">' + esc(a.why) + '</div></div><div class="delta">' + (a.de >= 0 ? "+" : "−") + eur(Math.abs(a.de)) + '<br><span class="g">−' + kg(a.dc) + ' CO2e</span></div><button type="button" class="btn" data-act="apply-alt" data-i="' + a.i + '">Appliquer</button></div>').join("") + "</div></details>" : "") +
       '<p class="small faint">Astuce : cliquez sur une prestation pour voir tout son détail. Glissez un devis ou un Excel n\'importe où sur la page pour l\'importer.</p>';
-    return '<div class="page-head"><div><h1>Estimations</h1><p class="muted">Tapez une prestation : prix, nature Sinapps et quantité arrivent tout seuls.</p></div>' +
-      '<div class="head-acts">' + viewSeg() + '<div class="seg two" role="radiogroup" aria-label="Régime fiscal du règlement" title="Régime fiscal du règlement" style="min-width:110px"><button type="button" role="radio" aria-pressed="' + !S.ttc + '" aria-checked="' + !S.ttc + '" data-act="regime" data-v="ht">HT</button><button type="button" role="radio" aria-pressed="' + S.ttc + '" aria-checked="' + S.ttc + '" data-act="regime" data-v="ttc">TTC</button></div><span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + "</span></div></div>" +
-      '<div class="est"><div class="est-main">' + subtabs +
+    return '<h1 class="sr-only">Estimations</h1>' +
+      '<div class="est' + (det ? " det" : "") + '"><div class="est-main">' + subtabs +
       '<div class="targets"><span class="lbl">' + (S.estView === "mbv" ? "Afficher" : "Pièce") + "</span>" + chips + (S.estView === "mbv" ? "" : '<span class="small faint target-note">les ajouts vont dans : <b>' + esc(tr ? tr.name : "—") + "</b></span>") + "</div>" +
       (S.estView === "mbv" ? viewMobilier(c) : (
       '<div class="cmd"><label class="cmd-box" for="cmd"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg><input id="cmd" autocomplete="off" role="combobox" aria-expanded="' + (S.q ? "true" : "false") + '" aria-controls="cmd-res" placeholder="Ajouter une prestation : « peinture murs séjour », « parquet cuisine salon »…" value="' + esc(S.q) + '"><span class="kbd">Ctrl K</span></label><div id="cmd-res-wrap">' + resHtml(cmdResults()) + "</div></div>" +
       multiPanel() + hb +
       bulkBar("prest") + '<section class="card lines-card" aria-label="Lignes du chiffrage"><div class="tw"><table class="lines' + (det ? "" : " simple") + '"><thead><tr><th class="sel"><input type="checkbox" data-chg="sel-all"' + (c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).length && c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).every((l) => S.selLines.indexOf(l.id) >= 0) ? " checked" : "") + ' aria-label="Tout sélectionner"></th><th>Prestation</th><th>Quantité</th><th>P.U. HT</th>' +
-      (det ? "<th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class=\"r\">TTC</th><th class=\"r\">Montant " + regime + '</th><th class="r">Après vétusté</th><th class="r">kg CO2e</th>' : '<th>Vétusté</th><th class="r">Montant ' + regime + '</th><th class="r">Après vétusté</th>') +
+      (det ? "<th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class=\"r\">Montant " + regime + '</th><th class="r">Après vét.</th>' : '<th>Vétusté</th><th class="r">Montant ' + regime + '</th><th class="r">Après vétusté</th>') +
       "<th></th></tr></thead><tbody>" + (rows || '<tr><td colspan="' + cols + '"><div class="empty">Aucune ligne. Tapez une prestation ou appliquez un modèle de pièce.</div></td></tr>') + "</tbody></table></div></section>"
       )) +
       "</div>" +
-      '<aside class="recap" aria-label="' + (ol ? "Détail de la ligne" : "Récapitulatif") + '">' + recap + "</aside></div>";
+      '<aside class="recap" aria-label="Récapitulatif">' + recap + "</aside></div>" + (ol && S.estView !== "mbv" ? lineModal(ol, c) : "");
   }
 
   // ================= onglet Indemnisation =================
@@ -2000,11 +2160,11 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
     }
     const T = gs.reduce((a, g) => a + gBase(g), 0) || 1, seg = (v, col) => '<i style="width:' + (Math.max(0, v) / T * 100).toFixed(2) + "%;background:" + col + '"></i>';
     const lost = r2(T - M.imm - M.def - M.withheld - M.unassigned);
-    const flow = '<section class="card flow" aria-label="Du dommage à l\'indemnité"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>Du dommage à l\'indemnité</h3><span class="small muted">' + eur(T) + " de dommages " + (S.ttc ? "TTC" : "HT") + ", tous bénéficiaires</span></div>" +
+    const flow = '<section class="card flow strip" aria-label="Du dommage à l\'indemnité"><div class="flow-t"><h3>Du dommage à l\'indemnité</h3><span class="small muted">' + eur(T) + " " + (S.ttc ? "TTC" : "HT") + ", tous bénéficiaires</span></div>" +
       '<div class="flow-bar" role="img" aria-label="Immédiat ' + eur(M.imm) + ", différé " + eur(M.def) + '">' + seg(M.imm, "var(--accent)") + seg(M.def, "var(--tape)") + seg(M.withheld, "var(--ink-3)") + seg(lost, "var(--bad)") + seg(M.unassigned, "var(--line-2)") + "</div>" +
       '<div class="legend"><span><i style="background:var(--accent)"></i>Immédiat ' + eur(M.imm) + '</span><span><i style="background:var(--tape)"></i>Différé ' + eur(M.def) + '</span><span><i style="background:var(--ink-3)"></i>Franchises, pénalités, remises ' + eur(M.withheld) + '</span><span><i style="background:var(--bad)"></i>Vétusté non récupérable et plafonds ' + eur(Math.max(0, lost)) + '</span><span><i style="background:var(--line-2)"></i>Non ventilé ' + eur(M.unassigned) + "</span></div></section>";
     const indIss = M.iss.filter((x) => x.tab === "indemnisation");
-    return '<div class="page-head"><div><h1>Indemnisation</h1><p class="muted">Garanties, bénéficiaires et ventilation sur un seul écran.</p></div><div class="head-acts">' + viewSeg() + "</div></div>" +
+    return '<h1 class="sr-only">Indemnisation</h1>' +
       (ro ? '<div class="ro-note">Estimation « ' + esc(STATUS[S.status]) + " » : lecture seule.</div>" : "") +
       (cErr ? '<div class="alert bad" role="alert" style="margin-bottom:14px"><span>' + esc(cErr) + "</span></div>" : "") +
       (indIss.filter((x) => x.text !== cErr).length ? '<div class="alert warn" style="margin-bottom:14px"><span>' + indIss.filter((x) => x.text !== cErr).map((x) => esc(x.text)).join(" · ") + "</span></div>" : "") +
@@ -2012,7 +2172,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
       '<div class="blk-h"><span class="n">2</span><h2>Bénéficiaires</h2></div>' + bens + totCard + benForm +
       (S.benForm ? "" : '<button type="button" class="btn" data-act="ben-add"' + dis + ">+ Ajouter un bénéficiaire</button>") +
       '<div class="blk-h"><span class="n">4</span><h2>Position de l\'assuré</h2></div><div class="card cov"><label class="lbl" for="position">Position de l\'assuré sur l\'indemnisation <span style="color:var(--bad)">*</span></label><select class="inp" id="position" data-chg="position"' + dis + '><option value="">À sélectionner</option>' + POSITIONS.map((p) => "<option" + (p === S.position ? " selected" : "") + ">" + esc(p) + "</option>").join("") + "</select></div></div>" +
-      '<div class="ind-col right"><div class="blk-h"><span class="n">3</span><h2>Indemnisation</h2><span class="small muted">lignes regroupées par nature, détail, mode et bénéficiaire</span></div>' + flow + right + "</div></div>";
+      '<div class="ind-col right"><div class="blk-h"><span class="n">3</span><h2 title="Lignes regroupées par nature, détail, mode et bénéficiaire">Indemnisation</h2><span class="head-acts">' + viewSeg() + "</span></div>" + right + "</div></div>" + flow;
   }
 
   /** plafonds : formulaire (nature entière au prorata, ou une ligne) et plafonds en cours */
@@ -2053,9 +2213,9 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
       { ok: !blank(S.position), text: "Position de l'assuré sélectionnée", tab: "indemnisation" },
       { ok: !M.soft.length, text: "Plan : toutes les pièces sont fermées (contrôle du plan, non bloquant)", tab: "localisation" }
     ];
-    return '<div class="page-head"><div><h1>Synthèse</h1><p class="muted">Tout le chiffrage en un coup d\'œil, puis vérification selon les règles d\'Eureka Chiffrage.</p></div>' +
-      '<div class="head-acts">' + viewSeg() + '<span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + '</span><button type="button" class="btn' + (S.status === 1 ? " primary" : "") + '" data-act="verify">Vérifier l\'estimation</button>' + (next ? '<button type="button" class="btn primary" data-act="advance">Passer à : ' + esc(STATUS[next]) + "</button>" : "") + "</div></div>" +
-      '<div class="stepper" style="margin-bottom:14px"><span class="' + (S.status === 1 ? "now" : "done") + '">Brouillon</span>' + steps.map((x, i) => '<span class="' + (i === cur ? "now" : i < cur ? "done" : "") + '">' + x[0] + "</span>").join("") + '<span class="small faint" style="background:none;padding:5px 0">« Communiquée à l\'assureur » : envoi vers Sinapps, simulé ici</span></div>' +
+    return '<h1 class="sr-only">Synthèse</h1><div class="syn-top">' +
+      '<div class="head-acts">' + viewSeg() + '<span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + '</span><button type="button" class="btn' + (S.status === 1 ? " primary" : "") + '" data-act="verify">Vérifier l\'estimation</button>' + (next ? '<button type="button" class="btn primary" data-act="advance">Passer à : ' + esc(STATUS[next]) + "</button>" : "") + "</div>" +
+      '<div class="stepper"><span class="' + (S.status === 1 ? "now" : "done") + '">Brouillon</span>' + steps.map((x, i) => '<span class="' + (i === cur ? "now" : i < cur ? "done" : "") + '">' + x[0] + "</span>").join("") + '</div></div>' +
       (S.verifyMsg ? '<div class="alert ' + S.verifyMsg.tone + '" style="margin-bottom:14px"><span>' + S.verifyMsg.html + "</span></div>" : "") +
       '<div class="kpis' + (det ? " k6" : " k4") + '"><div class="card kpi dark"><span>Dommages ' + regime + "</span><b>" + eur(c.T.base) + "</b><small>" + c.L.length + " lignes · vétusté " + eur(c.T.obs) + '</small></div>' +
       (det ? '<div class="card kpi"><span>Indemnité immédiate</span><b>' + eur(M.imm) + "</b><small>après remises, pénalités et franchises</small></div>" +
@@ -2088,6 +2248,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
     const act = document.activeElement, focusId = act && act.id && app.contains(act) ? act.id : null, selStart = act && act.selectionStart;
     app.innerHTML = S.tab === "estimations" ? viewEstimations(M) : S.tab === "indemnisation" ? viewIndemnisation(M) : S.tab === "synthese" ? viewSynthese(M) : viewLocalisation(M);
     if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { if (selStart != null && el.setSelectionRange) el.setSelectionRange(selStart, selStart); } catch (e) { /* champ sans sélection */ } } }
+    if (mdFocus != null) { const m = document.querySelector(".modal"); if (m) { const fs = [...m.querySelectorAll("button:not([disabled]),input,select,textarea")].filter((x) => x.offsetParent), t = fs[mdFocus]; if (t) { t.focus(); if (t.select && t.tagName === "INPUT") t.select(); } } mdFocus = null; }
   }
   function setTab() { const h = (location.hash || "").replace("#", ""); S.tab = TABS.some((t) => t.id === h) ? h : "localisation"; S.q = ""; S.hb = null; render(); window.scrollTo(0, 0); }
 
@@ -2155,7 +2316,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
     const ids = S.selLines.filter((id) => { const l = line(id); return l && (kind === "mbv" ? l.kind === "mbv" : !l.kind); });
     if (!ids.length) return "";
     const n = ids.length, word = kind === "mbv" ? (n > 1 ? " biens sélectionnés" : " bien sélectionné") : (n > 1 ? " prestations sélectionnées" : " prestation sélectionnée");
-    return '<div class="bulk" role="toolbar" aria-label="Actions sur la sélection"><b>' + n + word + '</b><button type="button" class="btn" data-act="bulk-dup" data-kind="' + kind + '">⧉ Dupliquer</button>' + (kind === "mbv" ? "" : '<button type="button" class="btn" data-act="bulk-multi">Appliquer à d\'autres localisations</button>') + (S.irsi ? '<button type="button" class="btn" data-act="bulk-irsi" data-v="1" data-kind="' + kind + '">Inclure IRSI</button><button type="button" class="btn" data-act="bulk-irsi" data-v="0" data-kind="' + kind + '">Exclure IRSI</button>' : "") + '<button type="button" class="btn" data-act="bulk-del" data-kind="' + kind + '">Supprimer</button><button type="button" class="btn ghost" data-act="bulk-clear">Tout désélectionner</button></div>';
+    return '<div class="bulk" role="toolbar" aria-label="Actions sur la sélection"><b>' + n + word + '</b><button type="button" class="btn" data-act="bulk-dup" data-kind="' + kind + '">⧉ Dupliquer</button>' + (kind === "mbv" ? "" : '<button type="button" class="btn" data-act="bulk-multi">Appliquer à d\'autres localisations</button>') + (S.irsi && S.calcIrsi !== false ? '<button type="button" class="btn" data-act="bulk-irsi" data-v="1" data-kind="' + kind + '">Inclure IRSI</button><button type="button" class="btn" data-act="bulk-irsi" data-v="0" data-kind="' + kind + '">Exclure IRSI</button>' : "") + '<button type="button" class="btn" data-act="bulk-del" data-kind="' + kind + '">Supprimer</button><button type="button" class="btn ghost" data-act="bulk-clear">Tout désélectionner</button></div>';
   }
   function duplicate(ids) {
     const made = [];
@@ -2163,6 +2324,8 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
     return made;
   }
   function syncGroup(l, f) { if (!l.grp) return; S.lines.forEach((o) => { if (o !== l && o.grp === l.grp) { o[f] = l[f]; if (f === "vet") o.obsIn = null; if (f === "mode") o.beneficiaryName = l.beneficiaryName; } }); }
+  let mdFocus = null;
+  function focusModal() { const m = document.querySelector(".modal"); if (m && !m.contains(document.activeElement)) m.focus(); }
   function focusCmd() { const i = document.getElementById("cmd"); if (i) i.focus(); }
   const line = (id) => S.lines.find((x) => x.id === id);
 
@@ -2237,17 +2400,20 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
     "hb-cancel": () => { S.hb = null; render(); },
     detail: (el) => { S.detail = el.dataset.v === "1"; render(); },
     "irsi-case": (el) => { const on = el.dataset.v === "1"; if (on === !!S.irsi) return; if (mut(() => { S.irsi = on; })) toast(on ? "Dossier IRSI : l'assiette du local est calculée" : "Dossier hors IRSI : assiette non calculée"); },
+    "irsi-calc": (el) => { const on = el.dataset.v === "1"; if (on === (S.calcIrsi !== false)) return; if (mut(() => { S.calcIrsi = on; })) toast(on ? "Chiffrage inclus dans l'assiette IRSI" : "Chiffrage exclu de l'assiette IRSI : assiette à 0"); },
     "irsi-line": (el) => { const l = line(+el.dataset.id); if (!l) return; const on = el.dataset.v ? el.dataset.v === "1" : l.irsi === false; if (on === (l.irsi !== false)) return; if (mut(() => { l.irsi = on; })) toast("« " + l.name + " » " + (on ? "incluse dans" : "exclue de") + " l'assiette IRSI"); },
     "bulk-irsi": (el) => { const mbvK = el.dataset.kind === "mbv", on = el.dataset.v === "1", ids = S.selLines.filter((id) => line(id) && (line(id).kind === "mbv") === mbvK); if (!ids.length) return; if (mut(() => ids.forEach((id) => { line(id).irsi = on; }))) toast(ids.length + " ligne" + (ids.length > 1 ? "s" : "") + (on ? " incluse" : " exclue") + (ids.length > 1 ? "s" : "") + (on ? " dans" : " de") + " l'assiette IRSI"); },
     "ceil-open": () => { S.ceilForm = !S.ceilForm; render(); const i = document.getElementById("cf-amt"); if (i) i.focus(); },
     "ceil-del": (el) => { const sc = el.dataset.scope; mutateGroups((gs) => applyCeilingScope(gs, sc, null)); toast("Plafond retiré"); },
-    "mbv-open": (el) => { const id = +el.dataset.id; S.mbvOpen = S.mbvOpen === id ? null : id; render(); },
-    "open-line": (el) => { const id = +el.dataset.id; S.openLine = S.openLine === id ? null : id; render(); },
-    "close-line": () => { S.openLine = null; render(); },
+    "mbv-open": (el) => { S.mbvOpen = +el.dataset.id; render(); focusModal(); },
+    "open-line": (el) => { S.openLine = +el.dataset.id; render(); focusModal(); },
+    "close-line": () => { const id = S.openLine; S.openLine = null; render(); const b = document.querySelector('[data-act="open-line"][data-id="' + id + '"]'); if (b) b.focus(); },
+    "line-nav": (el) => { const all = calc().L.filter((x) => !x.kind).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1)), i = all.findIndex((x) => x.id === S.openLine), n = all[i + +el.dataset.d]; if (!n) return; S.openLine = n.id; render(); focusModal(); },
+    "mbv-close": () => { S.mbvOpen = null; render(); },
     "dup-line": (el) => { let made = []; if (mut(() => { made = duplicate([+el.dataset.id]); })) { S.openLine = made[0] || S.openLine; render(); toast("Prestation dupliquée : la copie est ouverte, ajustez-la si besoin"); } },
     "unlink-qty": (el) => mut(() => { const l = line(+el.dataset.id), q = qtyOf(l); l.qty = q; l.link = null; }),
     "multi-cat": (el) => { const x = cmdResults()[+el.dataset.i]; if (x) openMulti(x); },
-    "multi-line": (el) => { S.multi = { lineIds: [+el.dataset.id], sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
+    "multi-line": (el) => { S.openLine = null; S.multi = { lineIds: [+el.dataset.id], sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
     "bulk-multi": () => { const ids = S.selLines.filter((id) => line(id) && !line(id).kind); if (!ids.length) return; S.multi = { lineIds: ids, sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
     "bulk-dup": (el) => { const mbvK = el.dataset.kind === "mbv", ids = S.selLines.filter((id) => line(id) && (line(id).kind === "mbv") === mbvK); if (!ids.length) return; S.selLines = []; if (mut(() => duplicate(ids))) toast(ids.length + (mbvK ? " bien" : " prestation") + (ids.length > 1 ? "s" : "") + " dupliqué" + (mbvK ? "" : "e") + (ids.length > 1 ? "s" : "") + " : les copies sont surlignées, ajustez-les si besoin"); },
     "dup-one": (el) => { if (mut(() => duplicate([+el.dataset.id]))) toast("Bien dupliqué : ajustez la copie si besoin"); },
@@ -2422,6 +2588,12 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
       else if (e.key === "Escape") { S.q = ""; e.target.value = ""; document.getElementById("cmd-res-wrap").innerHTML = ""; }
     }
     if (e.target.id === "pending-name" && e.key === "Enter") { e.preventDefault(); ACT["create-room"](); }
+    if (document.querySelector(".modal")) {
+      if (e.key === "Escape") { e.preventDefault(); if (S.mbvOpen) ACT["mbv-close"](); else ACT["close-line"](); return; }
+      if (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp") && S.openLine) { e.preventDefault(); ACT["line-nav"]({ dataset: { d: e.key === "ArrowDown" ? "1" : "-1" } }); return; }
+      if (e.key === "Tab") { const m = document.querySelector(".modal"), fs = [...m.querySelectorAll("button:not([disabled]),input,select,textarea")].filter((x) => x.offsetParent); if (!fs.length) return; const a = fs[0], z = fs[fs.length - 1];
+        const at = fs.indexOf(document.activeElement); if (at >= 0) { mdFocus = (at + (e.shiftKey ? -1 : 1) + fs.length) % fs.length; setTimeout(() => { mdFocus = null; }, 0); } if (e.shiftKey && (document.activeElement === a || document.activeElement === m)) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+    }
   });
 
   // ================= interactions du plan =================
@@ -2626,6 +2798,7 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
         '<div class="mbv-foot"><span class="tag nat">TypeBien ' + esc(MBV_CATS[l.d] ? MBV_CATS[l.d].type : "?") + '</span><span class="tag co2">' + kg(l.co2) + ' CO2e</span><span style="margin-left:auto;display:flex;gap:2px"><button type="button" class="btn ghost" data-act="dup-one" data-id="' + l.id + '">Dupliquer</button><button type="button" class="btn ghost" data-act="edit-mbv" data-id="' + l.id + '">Modifier</button></span></div></article>';
     };
     const cards = items.map(cardOf).join("");
+    mbvCardOf = cardOf;
     const regime = S.ttc ? "TTC" : "HT";
     const list = items.map((l) => {
       const age = yearsBetween(l.purchaseDate, EVENT_DATE), fl = flags(l), rm = room(l.room), picked = S.selLines.indexOf(l.id) >= 0, open = S.mbvOpen === l.id;
@@ -2636,10 +2809,11 @@ button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
         '<label class="mb-f"><span>Valeur à neuf ' + regime + "</span>" + ci(S.ttc ? "mbv-ttc" : "mbv-ht", fr(S.ttc ? l.priceWithVAT : l.ht), "Valeur à neuf " + regime) + "</label>" +
         '<label class="mb-f s"><span>Vétusté</span><span class="pc">' + ci("mbv-pct", frp(pct), "Vétusté en %", blank(l.obsIn) ? "" : "calc") + "<i>%</i></span></label>" +
         '<label class="mb-f"><span>Après vétusté</span>' + ci("mbv-vd", fr(l.priceWithObs), "Après vétusté " + regime, "hl") + "</label>" +
-        '<button type="button" class="open-btn" data-act="mbv-open" data-id="' + l.id + '" aria-label="Détail du bien" aria-expanded="' + open + '">' + (open ? "‹" : "›") + "</button></div>" +
-        (open ? '<div class="mb-detail">' + cardOf(l) + "</div>" : "");
+        '<button type="button" class="open-btn" data-act="mbv-open" data-id="' + l.id + '" aria-label="Détail du bien" aria-expanded="' + open + '">' + "›</button></div>" +
+        "";
     }).join("");
-    return (S.mbvForm ? mbvForm() : "") + bulkBar("mbv") +
+    const om = S.mbvOpen ? items.find((x) => x.id === S.mbvOpen) : null;
+    return (S.mbvForm ? mbvForm() : "") + bulkBar("mbv") + (om ? mbvModal(om) : "") +
       '<div class="gallery">' + (items.length ? (S.detail ? '<div class="mbv-grid">' + cards + "</div>" : '<div class="card mb-list">' + list + '<div class="mb-tot"><span>' + items.length + " bien" + (items.length > 1 ? "s" : "") + '</span><span>Valeur à neuf <b>' + eur(sum(items, "base")) + '</b></span><span>Après vétusté <b>' + eur(sum(items, "priceWithObs")) + "</b></span></div></div>") : '<div class="empty">Aucun bien mobilier' + (S.estFilter ? " dans cette pièce" : "") + ". Ajoutez-en un, ou importez un chiffrage Excel qui en contient.</div>") +
       '<p class="small faint" style="margin-top:12px">Valeur à neuf saisie HT ; vétusté selon le barème de la catégorie à la date du sinistre (02/10/2026), modifiable, ou montant saisi. Correspondance des catégories avec les TypeBien Sinapps proposée, à valider. Barèmes et facteurs carbone fictifs.</p></div>';
   }
