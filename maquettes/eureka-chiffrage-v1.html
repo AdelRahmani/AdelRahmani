@@ -407,7 +407,8 @@ body.dragging .drop-ov { display: grid; }
 .ring strong { white-space: nowrap; }
 .ring small { white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1680px) { .brand .bt { display: none; } }
-.lines td:first-child { min-width: 320px; }
+.lines td.sel + td { min-width: 320px; }
+.lines td.sel, .lines th.sel { min-width: 0; }
 .lines .sub { gap: 4px; }
 .lines td { padding-block: 7px; }
 .flag-in .btn { margin-left: 12px; }
@@ -434,6 +435,25 @@ body.dragging .drop-ov { display: grid; }
 :root[data-theme="dark"] .o-lawn, :root[data-theme="dark"] .o-water, :root[data-theme="dark"] .o-deck, :root[data-theme="dark"] .o-edge, :root[data-theme="dark"] .o-path { fill-opacity: .3; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .o-lawn, :root:not([data-theme="light"]) .o-water, :root:not([data-theme="light"]) .o-deck, :root:not([data-theme="light"]) .o-edge, :root:not([data-theme="light"]) .o-path { fill-opacity: .3; } }
 
+/* sélection, duplication, saisie dans les deux sens */
+.lines th.sel, .lines td.sel { width: 34px; padding-right: 0; }
+.lines td.sel input, .lines th.sel input, .mbv-pick { accent-color: var(--accent); width: 16px; height: 16px; }
+.lines tr.picked td { background: var(--accent-soft); }
+.cell-inp.calc { font-style: italic; color: var(--ink-3); background: var(--surface-2); }
+.lines .cell-inp.w-amt { width: 96px; }
+.lines .cell-inp.hl { font-weight: 700; border-color: var(--line-2); }
+.bulk { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px 8px 14px; border-radius: 12px; background: var(--ink); color: var(--surface); }
+.bulk b { margin-right: 6px; font-size: 13.5px; }
+.bulk .btn { background: transparent; color: var(--surface); border-color: rgba(255, 255, 255, .3); padding: 6px 11px; }
+.bulk .btn:hover { border-color: var(--surface); }
+.bulk .btn.ghost { border-color: transparent; color: var(--surface); opacity: .8; margin-left: auto; }
+.mbv-card.picked { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mbv-edit { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+.mi { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.mi .cell-inp { width: 100%; border: 1px solid var(--line-2); border-radius: 7px; padding: 3px 6px; text-align: right; font: 500 12.5px var(--mono); background: var(--surface); color: var(--ink); }
+.mi .cell-inp.calc { color: var(--ink-3); background: var(--surface-2); }
+.mi.hl { grid-column: 1 / -1; }
+.mi.hl .cell-inp { font-weight: 700; font-size: 14px; }
 /* plusieurs localisations */
 .res-wrap { display: flex; gap: 4px; align-items: stretch; }
 .res-wrap .res { flex: 1; min-width: 0; }
@@ -763,7 +783,7 @@ dialog { overflow: auto; }
     return st;
   }
   const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "position", "status", "co2Saved", "nextId", "nextObj"];
-  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null });
+  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null });
   let S = Object.assign(initial(), UI0());
   const undo = [];
 
@@ -778,6 +798,7 @@ dialog { overflow: auto; }
   const num = (t) => { if (t === null || t === undefined) return NaN; const v = parseFloat(String(t).replace(/[\s  €%]/g, "").replace(",", ".")); return isFinite(v) ? v : NaN; };
   const fr = (n, d) => r2(n).toLocaleString("fr-FR", { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d });
   const frx = (n) => (blank(n) ? "" : fr(n));
+  const fr4 = (n) => (Math.round(numv(n) * 1e4) / 1e4).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
   const frp = (n) => (blank(n) ? "" : String(r1(n)).replace(".", ","));
   const eur = (n) => fr(n) + " €";
   const eur0 = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
@@ -801,7 +822,7 @@ dialog { overflow: auto; }
     S.flash = [];
     return true;
   }
-  function doUndo() { const s = undo.pop(); if (!s) return; Object.assign(S, s); if (!room(S.sel)) S.sel = S.rooms[0] && S.rooms[0].id; if (!room(S.estRoom)) S.estRoom = S.sel; S.selWall = null; render(); toast("Dernière action annulée"); }
+  function doUndo() { const s = undo.pop(); if (!s) return; Object.assign(S, s); S.selLines = S.selLines.filter((id) => S.lines.some((l) => l.id === id)); if (!room(S.sel)) S.sel = S.rooms[0] && S.rooms[0].id; if (!room(S.estRoom)) S.estRoom = S.sel; S.selWall = null; render(); toast("Dernière action annulée"); }
   let tt;
   function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 3200); }
 
@@ -1588,19 +1609,21 @@ dialog { overflow: auto; }
     S.rooms.concat([{ id: null, name: "Sans pièce" }]).forEach((r) => {
       if (S.estFilter && r.id !== S.estFilter) return;
       const rl = c.L.filter((l) => !l.kind && (l.room || null) === r.id).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1)); if (!rl.length) return;
-      rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td colspan="8">' + esc(r.name) + (r.id ? ' <span class="small faint" style="font-weight:500">· ' + fr(measures(r).floor) + " m² au sol</span>" : "") + '</td><td class="amt">' + eur(sum(rl, "base")) + '</td><td class="amt">' + eur(sum(rl, "priceWithObs")) + '</td><td class="amt" style="color:var(--carbon)">' + kg(sumf(rl, "co2t")) + "</td><td></td></tr>";
+      const allSel = rl.every((l) => S.selLines.indexOf(l.id) >= 0);
+      rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-room" data-room="' + (r.id || "") + '"' + (allSel ? " checked" : "") + ' aria-label="Sélectionner les lignes de ' + esc(r.name) + '"></td><td colspan="8">' + esc(r.name) + (r.id ? ' <span class="small faint" style="font-weight:500">· ' + fr(measures(r).floor) + " m² au sol</span>" : "") + '</td><td class="amt">' + eur(sum(rl, "base")) + '</td><td class="amt">' + eur(sum(rl, "priceWithObs")) + '</td><td class="amt" style="color:var(--carbon)">' + kg(sumf(rl, "co2t")) + "</td><td></td></tr>";
       rl.forEach((l) => {
-        rows += '<tr' + (S.flash.indexOf(l.id) >= 0 ? ' class="flash"' : "") + '><td><div class="name">' + esc(l.name) + '</div><div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + "</span>" + (l.grp ? (function () { const sib = c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)); return sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Prix, TVA, vétusté et mode identiques sur les lignes liées. Cliquer pour délier cette ligne.">lié · ' + esc(sib.join(", ")) + "</button>" : ""; })() : "") + "</div></td>" +
+        const picked = S.selLines.indexOf(l.id) >= 0;
+        rows += '<tr class="' + (S.flash.indexOf(l.id) >= 0 ? "flash" : "") + (picked ? " picked" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »"></td><td><div class="name">' + esc(l.name) + '</div><div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + "</span>" + (l.grp ? (function () { const sib = c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)); return sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Prix, TVA, vétusté et mode identiques sur les lignes liées. Cliquer pour délier cette ligne.">lié · ' + esc(sib.join(", ")) + "</button>" : ""; })() : "") + "</div></td>" +
           "<td>" + (l.link ? '<span class="q">' + fr(l.q) + " " + l.unit + '</span><div class="sub"><span class="tag plan">plan · ' + LINK[l.link] + "</span></div>" : '<input class="cell-inp" data-chg="qty" data-id="' + l.id + '" value="' + fr(l.q) + '" aria-label="Quantité"> <span class="small faint">' + l.unit + "</span>") + "</td>" +
-          '<td><input class="cell-inp" data-chg="pu" data-id="' + l.id + '" value="' + fr(l.pu) + '" aria-label="Prix unitaire HT"></td>' +
+          '<td><input class="cell-inp" data-chg="pu" data-id="' + l.id + '" value="' + fr4(l.pu) + '" aria-label="Prix unitaire HT"></td>' +
           '<td><select class="cell-inp" data-chg="vat" data-id="' + l.id + '" aria-label="TVA">' + vatOpts(l.vat) + "</select></td>" +
-          '<td><input class="cell-inp" style="width:56px" data-chg="vet" data-id="' + l.id + '" value="' + (blank(l.obsIn) ? fr(l.obsPct, 0) : "") + '" placeholder="—" aria-label="Vétusté en %"></td>' +
-          '<td><input class="cell-inp" style="width:84px" data-chg="obs-in" data-id="' + l.id + '" value="' + fr(l.obsAmount) + '" aria-label="Montant de vétusté"></td>' +
+          '<td><input class="cell-inp' + (blank(l.obsIn) ? "" : " calc") + '" style="width:58px" data-chg="vet" data-id="' + l.id + '" value="' + (blank(l.obsIn) ? frp(l.obsPct) : frp(l.base ? l.obsAmount / l.base * 100 : 0)) + '" aria-label="Vétusté en %"' + (blank(l.obsIn) ? "" : ' title="Calculé depuis le montant de vétusté saisi"') + "></td>" +
+          '<td><input class="cell-inp' + (blank(l.obsIn) ? " calc" : "") + '" style="width:84px" data-chg="obs-in" data-id="' + l.id + '" value="' + fr(l.obsAmount) + '" aria-label="Montant de vétusté"' + (blank(l.obsIn) ? ' title="Calculé depuis le pourcentage"' : "") + "></td>" +
           '<td><select class="cell-inp" style="width:70px" data-chg="mode" data-id="' + l.id + '" aria-label="Mode d\'indemnisation"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + '>IP</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ">REN</option></select>" + (l.beneficiaryName ? '<div class="small faint" style="margin-top:3px">' + esc(l.beneficiaryName) + "</div>" : "") + "</td>" +
-          '<td class="amt">' + eur(l.priceWithVAT) + '</td><td class="amt">' + eur(l.base) + '</td><td class="amt">' + eur(l.priceWithObs) + '</td>' +
+          '<td class="r"><input class="cell-inp w-amt" data-chg="line-ttc" data-id="' + l.id + '" value="' + fr(l.priceWithVAT) + '" aria-label="Montant TTC" title="Saisir le TTC recalcule le prix unitaire HT"></td><td class="amt">' + eur(l.base) + '</td><td class="r"><input class="cell-inp w-amt hl" data-chg="line-vd" data-id="' + l.id + '" value="' + fr(l.priceWithObs) + '" aria-label="Montant vétusté déduite" title="Saisir le montant vétusté déduite recalcule la vétusté"></td>' +
           '<td class="amt" style="color:var(--carbon)">' + fr(l.co2t, 1) + "</td>" +
           '<td class="acts"><button type="button" class="x" data-act="multi-line" data-id="' + l.id + '" title="Appliquer aussi à d\'autres localisations" aria-label="Appliquer aussi à d\'autres localisations">⧉</button><button type="button" class="x" data-act="del-line" data-id="' + l.id + '" aria-label="Supprimer la ligne">×</button></td></tr>';
-        flags(l).forEach((f) => { rows += '<tr class="flag"><td colspan="12"><div class="flag-in ' + f.tone + '"><span>' + esc(f.text) + "</span>" + (f.fix ? '<button type="button" class="btn" data-act="' + f.act + '" data-id="' + l.id + '">' + esc(f.fix) + "</button>" : "") + "</div></td></tr>"; });
+        flags(l).forEach((f) => { rows += '<tr class="flag"><td></td><td colspan="12"><div class="flag-in ' + f.tone + '"><span>' + esc(f.text) + "</span>" + (f.fix ? '<button type="button" class="btn" data-act="' + f.act + '" data-id="' + l.id + '">' + esc(f.fix) + "</button>" : "") + "</div></td></tr>"; });
       });
     });
     const prestL = c.L.filter((l) => !l.kind), mbvL = c.L.filter((l) => l.kind === "mbv");
@@ -1617,7 +1640,7 @@ dialog { overflow: auto; }
       (S.estView === "mbv" ? viewMobilier(c) : (
       '<div class="cmd"><label class="cmd-box" for="cmd"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg><input id="cmd" autocomplete="off" role="combobox" aria-expanded="' + (S.q ? "true" : "false") + '" aria-controls="cmd-res" placeholder="Tapez une prestation, une pièce ou un modèle : « peinture murs séjour »" value="' + esc(S.q) + '"><span class="kbd">Ctrl K</span></label><div id="cmd-res-wrap">' + resHtml(cmdResults()) + "</div></div>" +
       multiPanel() + hb +
-      '<section class="card lines-card" aria-label="Lignes du chiffrage"><div class="tw"><table class="lines"><thead><tr><th>Prestation</th><th>Quantité</th><th>P.U. HT</th><th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class="r">TTC</th><th class="r">Montant ' + regime + '</th><th class="r">Vét. déduite ' + regime + '</th><th class="r">kg CO2e</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="12"><div class="empty">Aucune ligne. Tapez une prestation ou appliquez un modèle.</div></td></tr>') + "</tbody></table></div></section>"
+      bulkBar("prest") + '<section class="card lines-card" aria-label="Lignes du chiffrage"><div class="tw"><table class="lines"><thead><tr><th class="sel"><input type="checkbox" data-chg="sel-all"' + (c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).length && c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).every((l) => S.selLines.indexOf(l.id) >= 0) ? " checked" : "") + ' aria-label="Tout sélectionner"></th><th>Prestation</th><th>Quantité</th><th>P.U. HT</th><th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class="r">TTC</th><th class="r">Montant ' + regime + '</th><th class="r">Vét. déduite ' + regime + '</th><th class="r">kg CO2e</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="13"><div class="empty">Aucune ligne. Tapez une prestation ou appliquez un modèle.</div></td></tr>') + "</tbody></table></div></section>"
       )) +
       "</div>" +
       '<aside class="recap" aria-label="Récapitulatif"><div class="card"><span class="lbl">Montant vétusté déduite ' + regime + '</span><span class="big">' + eur(c.T.vd) + "</span>" +
@@ -1796,25 +1819,43 @@ dialog { overflow: auto; }
     if (x.kind === "hb") { const g = guess(x.text); S.hb = { name: x.text.charAt(0).toUpperCase() + x.text.slice(1), qty: "1", unit: "U", pu: "", co2: "0", n: g ? g.n : "", d: g ? g.d : "", kw: g ? g.kw : "" }; S.q = ""; render(); const p = document.getElementById("hb-pu"); if (p) p.focus(); }
   }
   function openMulti(x) { const sel = {}; (x.rooms || []).forEach((r) => { sel[r.id] = true; }); S.multi = { catId: x.c.id, sel, qty: {}, linked: true }; S.q = ""; render(); }
-  function multiProto() {
-    const mm = S.multi; if (!mm) return null;
-    if (mm.lineId) { const l = line(mm.lineId); return l ? { name: l.name, n: l.n, d: l.d, unit: l.unit, link: l.link, pu: l.pu, vat: l.vat, vet: l.vet, co2: l.co2, cat: l.cat, source: l.source, mode: l.mode, beneficiaryName: l.beneficiaryName, qty: l.qty, from: l } : null; }
-    const c = catById(mm.catId); return c ? Object.assign({ vat: 10, vet: 0, mode: "IP", beneficiaryName: "", source: "Bordereau", qty: 1 }, c, { cat: c.id }) : null;
+  function multiProtos() {
+    const mm = S.multi; if (!mm) return [];
+    if (mm.lineIds) return mm.lineIds.map(line).filter(Boolean).map((l) => ({ name: l.name, n: l.n, d: l.d, unit: l.unit, link: l.link, pu: l.pu, vat: l.vat, vet: l.vet, co2: l.co2, cat: l.cat, source: l.source, mode: l.mode, beneficiaryName: l.beneficiaryName, qty: l.qty, from: l }));
+    const c = catById(mm.catId); return c ? [Object.assign({ vat: 10, vet: 0, mode: "IP", beneficiaryName: "", source: "Bordereau", qty: 1 }, c, { cat: c.id })] : [];
   }
   function multiPanel() {
-    const pr = multiProto(); if (!pr) return "";
-    const k = S.ttc ? 1 + pr.vat / 100 : 1, locs = S.rooms.filter((r) => !pr.from || r.id !== pr.from.room);
+    const prs = multiProtos(); if (!prs.length) return "";
+    const one = prs.length === 1, pr = prs[0], locs = S.rooms.filter((r) => !(one && pr.from && r.id === pr.from.room));
+    const qOf = (p, r) => (p.link ? numv(measures(r)[p.link]) : numv(one && S.multi.qty[r.id] != null ? S.multi.qty[r.id] : p.qty || 1)), kOf = (p) => (S.ttc ? 1 + p.vat / 100 : 1);
     let n = 0, tot = 0, qt = 0;
     const rows = locs.map((r) => {
-      const m = measures(r), has = !pr.link || m[pr.link] != null, q = pr.link ? numv(m[pr.link]) : numv(S.multi.qty[r.id] != null ? S.multi.qty[r.id] : pr.qty || 1), on = has && !!S.multi.sel[r.id], a = r2(q * pr.pu * k);
+      const m = measures(r), app = prs.filter((p) => !p.link || m[p.link] != null), has = app.length > 0, on = has && !!S.multi.sel[r.id];
+      const a = r2(app.reduce((x, p) => x + qOf(p, r) * p.pu * kOf(p), 0)), q = one ? qOf(pr, r) : 0;
+      const dup = prs.some((p) => S.lines.some((l) => l.room === r.id && (p.cat ? l.cat === p.cat : l.name === p.name)));
       if (on) { n++; tot += a; qt += q; }
-      return '<label class="mrow' + (has ? "" : " na") + '"><input type="checkbox" data-chg="multi-sel" data-room="' + r.id + '"' + (on ? " checked" : "") + (has ? "" : " disabled") + ' aria-label="' + esc(r.name) + '">' + kindIcon(r.kind) + '<span class="mname">' + esc(r.name) + (S.lines.some((l) => l.room === r.id && (pr.cat ? l.cat === pr.cat : l.name === pr.name) && (!pr.from || l.id !== pr.from.id)) ? ' <span class="tag warn">déjà chiffré</span>' : "") + "</span>" +
-        (has ? (pr.link ? '<span class="mono">' + fr(q) + " " + pr.unit + '</span><span class="tag plan">' + LINK[pr.link] + "</span>" : '<input class="cell-inp" data-chg="multi-qty" data-room="' + r.id + '" value="' + fr(q) + '" aria-label="Quantité pour ' + esc(r.name) + '"><span class="small faint">' + pr.unit + "</span>") + '<b class="mono">' + eur(a) + "</b>" : '<span class="small faint">pas de ' + (LINK[pr.link] || "mesure") + " ici</span>") + "</label>";
+      const detail = one ? (pr.link ? '<span class="mono">' + fr(q) + " " + pr.unit + '</span><span class="tag plan">' + LINK[pr.link] + "</span>" : '<input class="cell-inp" data-chg="multi-qty" data-room="' + r.id + '" value="' + fr(q) + '" aria-label="Quantité pour ' + esc(r.name) + '"><span class="small faint">' + pr.unit + "</span>")
+        : '<span class="small">' + app.length + " / " + prs.length + " ligne" + (prs.length > 1 ? "s" : "") + "</span><span></span>";
+      return '<label class="mrow' + (has ? "" : " na") + '"><input type="checkbox" data-chg="multi-sel" data-room="' + r.id + '"' + (on ? " checked" : "") + (has ? "" : " disabled") + ' aria-label="' + esc(r.name) + '">' + kindIcon(r.kind) + '<span class="mname">' + esc(r.name) + (dup ? ' <span class="tag warn">déjà chiffré</span>' : "") + "</span>" +
+        (has ? detail + '<b class="mono">' + eur(a) + "</b>" : '<span class="small faint">' + (one ? "pas de " + (LINK[pr.link] || "mesure") + " ici" : "aucune ligne applicable") + "</span>") + "</label>";
     }).join("");
-    return '<section class="card multi" aria-label="Appliquer à plusieurs localisations"><div class="multi-h"><div><h3>' + (pr.from ? "Appliquer aussi à d'autres localisations" : "Appliquer à plusieurs localisations") + '</h3><div class="small muted"><b>' + esc(pr.name) + "</b> · " + esc(pr.n) + " › " + esc(pr.d) + " · " + eur(pr.pu) + " HT / " + pr.unit + (pr.link ? " · quantité tirée de chaque localisation" : "") + '</div></div><button type="button" class="x" data-act="multi-cancel" aria-label="Fermer">×</button></div>' +
+    const title = one ? (pr.from ? "Appliquer aussi à d'autres localisations" : "Appliquer à plusieurs localisations") : "Appliquer " + prs.length + " prestations à d'autres localisations";
+    const desc = one ? "<b>" + esc(pr.name) + "</b> · " + esc(pr.n) + " › " + esc(pr.d) + " · " + eur(pr.pu) + " HT / " + pr.unit + (pr.link ? " · quantité tirée de chaque localisation" : "") : prs.map((p) => esc(p.name)).join(" · ") + " · quantités tirées de chaque localisation quand elles viennent du plan";
+    return '<section class="card multi" aria-label="Appliquer à plusieurs localisations"><div class="multi-h"><div><h3>' + title + '</h3><div class="small muted">' + desc + '</div></div><button type="button" class="x" data-act="multi-cancel" aria-label="Fermer">×</button></div>' +
       '<div class="mlist">' + rows + "</div>" +
       '<div class="multi-f"><label class="vck small"><input type="checkbox" data-chg="multi-link"' + (S.multi.linked ? " checked" : "") + "> Lier les lignes : même prix unitaire, TVA, vétusté et mode, modifiés ensemble</label>" +
-      '<span class="mono small">' + (n ? fr(qt) + " " + pr.unit + " · " + eur(tot) + (S.ttc ? " TTC" : " HT") : "aucune localisation cochée") + '</span><button type="button" class="btn primary" data-act="multi-apply"' + (n ? "" : " disabled") + ">Ajouter à " + n + " localisation" + (n > 1 ? "s" : "") + "</button></div></section>";
+      '<span class="mono small">' + (n ? (one ? fr(qt) + " " + pr.unit + " · " : "") + eur(tot) + (S.ttc ? " TTC" : " HT") : "aucune localisation cochée") + '</span><button type="button" class="btn primary" data-act="multi-apply"' + (n ? "" : " disabled") + ">Ajouter à " + n + " localisation" + (n > 1 ? "s" : "") + "</button></div></section>";
+  }
+  function bulkBar(kind) {
+    const ids = S.selLines.filter((id) => { const l = line(id); return l && (kind === "mbv" ? l.kind === "mbv" : !l.kind); });
+    if (!ids.length) return "";
+    const n = ids.length, word = kind === "mbv" ? (n > 1 ? " biens sélectionnés" : " bien sélectionné") : (n > 1 ? " prestations sélectionnées" : " prestation sélectionnée");
+    return '<div class="bulk" role="toolbar" aria-label="Actions sur la sélection"><b>' + n + word + '</b><button type="button" class="btn" data-act="bulk-dup" data-kind="' + kind + '">⧉ Dupliquer</button>' + (kind === "mbv" ? "" : '<button type="button" class="btn" data-act="bulk-multi">Appliquer à d\'autres localisations</button>') + '<button type="button" class="btn" data-act="bulk-del" data-kind="' + kind + '">Supprimer</button><button type="button" class="btn ghost" data-act="bulk-clear">Tout désélectionner</button></div>';
+  }
+  function duplicate(ids) {
+    const made = [];
+    ids.forEach((id) => { const l = line(id); if (!l) return; const cp = JSON.parse(JSON.stringify(l)); cp.id = S.nextId++; cp.grp = null; cp.lineIndex = nextLineIndex(S.lines, l.n, l.d); S.lines.push(cp); made.push(cp.id); });
+    return made;
   }
   function syncGroup(l, f) { if (!l.grp) return; S.lines.forEach((o) => { if (o !== l && o.grp === l.grp) { o[f] = l[f]; if (f === "vet") o.obsIn = null; if (f === "mode") o.beneficiaryName = l.beneficiaryName; } }); }
   function focusCmd() { const i = document.getElementById("cmd"); if (i) i.focus(); }
@@ -1890,15 +1931,26 @@ dialog { overflow: auto; }
     res: (el) => activate(cmdResults()[+el.dataset.i]),
     "hb-cancel": () => { S.hb = null; render(); },
     "multi-cat": (el) => { const x = cmdResults()[+el.dataset.i]; if (x) openMulti(x); },
-    "multi-line": (el) => { S.multi = { lineId: +el.dataset.id, sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
+    "multi-line": (el) => { S.multi = { lineIds: [+el.dataset.id], sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
+    "bulk-multi": () => { const ids = S.selLines.filter((id) => line(id) && !line(id).kind); if (!ids.length) return; S.multi = { lineIds: ids, sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
+    "bulk-dup": (el) => { const mbvK = el.dataset.kind === "mbv", ids = S.selLines.filter((id) => line(id) && (line(id).kind === "mbv") === mbvK); if (!ids.length) return; S.selLines = []; if (mut(() => duplicate(ids))) toast(ids.length + (mbvK ? " bien" : " prestation") + (ids.length > 1 ? "s" : "") + " dupliqué" + (mbvK ? "" : "e") + (ids.length > 1 ? "s" : "") + " : les copies sont surlignées, ajustez-les si besoin"); },
+    "dup-one": (el) => { if (mut(() => duplicate([+el.dataset.id]))) toast("Bien dupliqué : ajustez la copie si besoin"); },
+    "bulk-del": (el) => { const mbvK = el.dataset.kind === "mbv", ids = S.selLines.filter((id) => line(id) && (line(id).kind === "mbv") === mbvK); if (!ids.length) return; S.selLines = []; if (mut(() => { S.lines = S.lines.filter((l) => ids.indexOf(l.id) < 0); })) toast(ids.length + " ligne" + (ids.length > 1 ? "s" : "") + " supprimée" + (ids.length > 1 ? "s" : "") + ". Ctrl+Z pour annuler."); },
+    "bulk-clear": () => { S.selLines = []; render(); },
     "multi-cancel": () => { S.multi = null; render(); },
     "multi-apply": () => {
-      const pr = multiProto(); if (!pr) return; const mm = S.multi, ids = Object.keys(mm.sel).filter((id) => mm.sel[id] && room(id) && (!pr.link || measures(room(id))[pr.link] != null)); if (!ids.length) return;
-      S.multi = null;
+      const prs = multiProtos(), mm = S.multi, ids = Object.keys(mm.sel).filter((id) => mm.sel[id] && room(id)); if (!ids.length || !prs.length) return;
+      S.multi = null; S.selLines = []; let made = 0;
       if (mut(() => {
-        const grp = mm.linked ? (pr.from && pr.from.grp) || "g" + (S.nextObj++) : null; if (pr.from && grp) line(pr.from.id).grp = grp;
-        ids.forEach((id) => { S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, pr.n, pr.d), room: id, cat: pr.cat || null, name: pr.name, n: pr.n, d: pr.d, unit: pr.unit, link: pr.link || null, qty: pr.link ? null : numv(mm.qty[id] != null ? mm.qty[id] : pr.qty || 1), pu: pr.pu, vat: pr.vat, vet: pr.vet, obsIn: null, mode: pr.mode || "IP", beneficiaryName: pr.beneficiaryName || "", co2: pr.co2, source: pr.from ? pr.source : "Bordereau", bordereau: pr.from ? pr.from.bordereau : undefined, proposed: pr.from ? pr.from.proposed : undefined, kw: pr.from ? pr.from.kw : undefined, grp }); });
-      })) toast(pr.name + " : ajouté à " + ids.map((id) => nameOfRoom(id)).join(", ") + (mm.linked ? ", lignes liées" : ""));
+        prs.forEach((pr) => {
+          const grp = mm.linked ? (pr.from && pr.from.grp) || "g" + (S.nextObj++) : null; if (pr.from && grp) line(pr.from.id).grp = grp;
+          ids.forEach((id) => {
+            if (pr.link && measures(room(id))[pr.link] == null) return;
+            S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, pr.n, pr.d), room: id, cat: pr.cat || null, name: pr.name, n: pr.n, d: pr.d, unit: pr.unit, link: pr.link || null, qty: pr.link ? null : numv(prs.length === 1 && mm.qty[id] != null ? mm.qty[id] : pr.qty || 1), pu: pr.pu, vat: pr.vat, vet: pr.vet, obsIn: null, mode: pr.mode || "IP", beneficiaryName: pr.beneficiaryName || "", co2: pr.co2, source: pr.from ? pr.source : "Bordereau", bordereau: pr.from ? pr.from.bordereau : undefined, proposed: pr.from ? pr.from.proposed : undefined, kw: pr.from ? pr.from.kw : undefined, grp });
+            made++;
+          });
+        });
+      })) toast(made + " ligne" + (made > 1 ? "s" : "") + " ajoutée" + (made > 1 ? "s" : "") + " à " + ids.map((id) => nameOfRoom(id)).join(", ") + (mm.linked ? ", liées aux lignes d'origine" : ""));
     },
     unlink: (el) => { if (mut(() => { line(+el.dataset.id).grp = null; })) toast("Ligne déliée : ses prix se modifient seuls"); },
     "del-line": (el) => { const l = line(+el.dataset.id); if (mut(() => { S.lines = S.lines.filter((x) => x.id !== +el.dataset.id); })) toast("Ligne supprimée : " + (l ? l.name : "") + ". Ctrl+Z pour annuler."); },
@@ -1969,6 +2021,17 @@ dialog { overflow: auto; }
     if (k === "pu") { if (!(v >= 0)) { render(); return; } mut(() => { const l = line(id); l.pu = v; syncGroup(l, "pu"); }); return; }
     if (k === "vat") { mut(() => { const l = line(id); l.vat = parseFloat(el.value); syncGroup(l, "vat"); }); return; }
     if (k === "vet") { const x = numIn(el, 100); if (x === undefined) return; mut(() => { const l = line(id); l.vet = r1(numv(x)); l.obsIn = null; syncGroup(l, "vet"); }); return; }
+    if (k === "sel-line") { const i = S.selLines.indexOf(id); if (el.checked && i < 0) S.selLines.push(id); if (!el.checked && i >= 0) S.selLines.splice(i, 1); render(); return; }
+    if (k === "sel-room" || k === "sel-all") { const ids = S.lines.filter((l) => !l.kind && (k === "sel-all" ? !S.estFilter || l.room === S.estFilter : (l.room || "") === el.dataset.room)).map((l) => l.id); if (el.checked) ids.forEach((x) => { if (S.selLines.indexOf(x) < 0) S.selLines.push(x); }); else S.selLines = S.selLines.filter((x) => ids.indexOf(x) < 0); render(); return; }
+    if (k === "line-ttc") { const l = line(id), q = qtyOf(l); if (!(v >= 0)) { render(); return; } if (!(q > 0)) { toast("Quantité nulle : saisissez d'abord la quantité"); render(); return; } mut(() => { l.pu = v / (q * (1 + l.vat / 100)); syncGroup(l, "pu"); }); return; }
+    if (k === "line-vd") { const l = line(id), a = amt(l); if (!(v >= 0 && v <= a.base)) { toast("La vétusté déduite doit être comprise entre 0 et " + eur(a.base)); render(); return; } mut(() => { l.obsIn = r2(a.base - v); }); return; }
+    if (k === "mbv-ht" || k === "mbv-ttc" || k === "mbv-pct" || k === "mbv-amt" || k === "mbv-vd") {
+      const l = line(id), a = amt(l); if (!(v >= 0)) { render(); return; }
+      if (k === "mbv-pct" && v > 100) { toast("Vétusté entre 0 et 100 %"); render(); return; }
+      if ((k === "mbv-amt" || k === "mbv-vd") && v > a.base) { toast("Le montant ne peut pas dépasser la valeur du bien (" + eur(a.base) + ")"); render(); return; }
+      mut(() => { if (k === "mbv-ht") l.ht = r2(v); if (k === "mbv-ttc") l.ht = r2(v / (1 + l.vat / 100)); if (k === "mbv-pct") { l.vet = r1(v); l.obsIn = null; } if (k === "mbv-amt") l.obsIn = r2(v); if (k === "mbv-vd") l.obsIn = r2(a.base - v); });
+      return;
+    }
     if (k === "multi-sel") { S.multi.sel[el.dataset.room] = el.checked; render(); return; }
     if (k === "multi-qty") { if (!(v >= 0)) { render(); return; } S.multi.qty[el.dataset.room] = v; render(); return; }
     if (k === "multi-link") { S.multi.linked = el.checked; return; }
@@ -2169,6 +2232,7 @@ dialog { overflow: auto; }
       '<div class="field"><label for="mf-ht">Valeur à neuf HT € *</label><input class="inp num" id="mf-ht" inputmode="decimal" value="' + esc(f.ht) + '"></div>' +
       '<div class="field"><label for="mf-ttc">Valeur à neuf TTC €</label><input class="inp num" id="mf-ttc" inputmode="decimal" value="' + esc(f.ttc) + '" title="Saisir le TTC recalcule le HT"></div>' +
       '<div class="field"><label for="mf-pct">Vétusté %</label><input class="inp num" id="mf-pct" inputmode="decimal" value="' + esc(f.pct) + '"></div>' +
+      '<div class="field"><label for="mf-vd">Vétusté déduite €</label><input class="inp num" id="mf-vd" inputmode="decimal" title="Saisir la vétusté déduite recalcule la vétusté"></div>' +
       '<div class="field"><label for="mf-amt">Vétusté €</label><input class="inp num" id="mf-amt" inputmode="decimal" value="' + esc(f.amt) + '" title="Un montant saisi remplace le pourcentage"></div>' +
       '<div class="field"><label for="mf-eqb">Marque équivalente</label><input class="inp" id="mf-eqb" value="' + esc(f.eqb) + '"></div>' +
       '<div class="field"><label for="mf-eqr">Référence équivalente</label><input class="inp" id="mf-eqr" value="' + esc(f.eqr) + '"></div>' +
@@ -2178,28 +2242,33 @@ dialog { overflow: auto; }
   const mfVal = (id) => { const el = document.getElementById("mf-" + id); return el ? el.value : ""; };
   const mfNum = (id) => { const t = mfVal(id).trim(); return t === "" ? null : num(t); };
   /** Saisie du bien : barème à la date d'achat, TTC → HT, vétusté % ou € (formulaire Edit MBV) */
+  /** Saisie du bien : barème à la date d'achat ; HT ↔ TTC ; vétusté % ↔ € ↔ vétusté déduite (la dernière saisie fait foi) */
   function mfUpdate(changed) {
-    const set = (id, v) => { const el = document.getElementById("mf-" + id); if (el) el.value = v; };
+    const f = S.mbvForm, set = (id, v) => { const el = document.getElementById("mf-" + id); if (el && document.activeElement !== el) el.value = v; };
+    if (changed === "pct") f.src = "pct"; if (changed === "amt" || changed === "vd") f.src = "amt";
     const cat = mfVal("cat"), age = yearsBetween(mfVal("date"), EVENT_DATE), vat = numv(parseFloat(mfVal("vat")));
     const bar = document.getElementById("mf-bar"); if (bar) bar.textContent = cat ? ruleText(cat) + (age != null ? " · âge au jour du sinistre : " + age + " an" + (age > 1 ? "s" : "") : "") : "";
-    if ((changed === "date" || changed === "cat") && cat && age != null) { const s = scaleObs(cat, age); if (s != null) { set("pct", frp(s)); set("amt", ""); } }
-    if (changed === "ttc" && mfNum("ttc") != null) set("ht", fr(numv(mfNum("ttc")) / (1 + vat / 100)).replace(/\s| /g, ""));
-    else if ((changed === "ht" || changed === "vat") && mfNum("ht") != null) set("ttc", fr(r2(numv(mfNum("ht")) * (1 + vat / 100))).replace(/\s| /g, ""));
-    if (changed === "amt" && mfNum("amt") != null) set("pct", "");
-    if (changed === "pct") set("amt", "");
-    const a = amt({ kind: "mbv", ht: numv(mfNum("ht")), vat, vet: numv(mfNum("pct")), obsIn: mfNum("amt"), co2: 0 });
+    if ((changed === "date" || changed === "cat") && cat && age != null) { const sc = scaleObs(cat, age); if (sc != null) { const el = document.getElementById("mf-pct"); if (el) el.value = frp(sc); f.src = "pct"; } }
+    if (changed === "ttc" && mfNum("ttc") != null) set("ht", fr(numv(mfNum("ttc")) / (1 + vat / 100)));
+    else if ((changed === "ht" || changed === "vat") && mfNum("ht") != null) set("ttc", fr(r2(numv(mfNum("ht")) * (1 + vat / 100))));
+    const ht = changed === "ttc" && mfNum("ttc") != null ? r2(numv(mfNum("ttc")) / (1 + vat / 100)) : numv(mfNum("ht")), base = S.ttc ? r2(ht * (1 + vat / 100)) : ht;
+    if (changed === "vd" && mfNum("vd") != null) { const el = document.getElementById("mf-amt"); if (el) el.value = fr(Math.max(0, r2(base - numv(mfNum("vd"))))); }
+    const a = amt({ kind: "mbv", ht, vat, vet: f.src === "amt" ? 0 : numv(mfNum("pct")), obsIn: f.src === "amt" ? numv(mfNum("amt")) : null, co2: 0 });
+    if (f.src === "amt") set("pct", a.base ? frp(a.obsAmount / a.base * 100) : ""); else set("amt", fr(a.obsAmount));
+    set("vd", fr(a.priceWithObs));
+    ["pct", "amt"].forEach((k) => { const el = document.getElementById("mf-" + k); if (el) el.classList.toggle("calc", (k === "pct") === (f.src === "amt")); });
     const pv = document.getElementById("mf-pv");
-    if (pv) pv.innerHTML = [["Valeur à neuf HT", a.priceNoVAT], ["Valeur à neuf TTC", a.priceWithVAT], ["Vétusté" + (blank(mfNum("amt")) ? " (" + fr(a.obsPct, 1).replace(",0", "") + " %)" : ""), a.obsAmount], ["Vétusté déduite " + (S.ttc ? "TTC" : "HT"), a.priceWithObs]].map((x, i) => '<div class="' + (i === 3 ? "hl" : "") + '"><span>' + x[0] + "</span><b>" + eur(x[1]) + "</b></div>").join("") + (a.obsAmount > a.base ? '<div class="bad"><span>La vétusté dépasse la valeur du bien</span></div>' : "");
+    if (pv) pv.innerHTML = [["Valeur à neuf HT", a.priceNoVAT], ["Valeur à neuf TTC", a.priceWithVAT], ["Vétusté (" + frp(a.base ? a.obsAmount / a.base * 100 : 0) + " %)", a.obsAmount], ["Vétusté déduite " + (S.ttc ? "TTC" : "HT"), a.priceWithObs]].map((x, i) => '<div class="' + (i === 3 ? "hl" : "") + '"><span>' + x[0] + "</span><b>" + eur(x[1]) + "</b></div>").join("") + (a.obsAmount > a.base ? '<div class="bad"><span>La vétusté dépasse la valeur du bien</span></div>' : "");
   }
   function openMbv(l) {
     const tr = room(S.estRoom) || S.rooms[0];
-    S.mbvForm = l ? { id: l.id, cat: l.d, name: l.name, status: l.goodStatus, proof: l.proof, brand: l.brand, ref: l.reference, date: l.purchaseDate, room: l.room, claimed: frx(l.claimedAmount).replace(/\s| /g, ""), vat: l.vat, ht: frx(l.ht).replace(/\s| /g, ""), ttc: frx(r2(l.ht * (1 + l.vat / 100))).replace(/\s| /g, ""), pct: blank(l.obsIn) ? frp(l.vet) : "", amt: blank(l.obsIn) ? "" : frx(l.obsIn).replace(/\s| /g, ""), eqb: l.eqBrand, eqr: l.eqReference }
-      : { cat: "", name: "", status: "", proof: "", brand: "", ref: "", date: "", room: tr ? tr.id : null, claimed: "", vat: 20, ht: "", ttc: "", pct: "", amt: "", eqb: "", eqr: "" };
+    S.mbvForm = l ? { id: l.id, cat: l.d, name: l.name, status: l.goodStatus, proof: l.proof, brand: l.brand, ref: l.reference, date: l.purchaseDate, room: l.room, claimed: frx(l.claimedAmount).replace(/\s| /g, ""), vat: l.vat, ht: frx(l.ht).replace(/\s| /g, ""), ttc: frx(r2(l.ht * (1 + l.vat / 100))).replace(/\s| /g, ""), pct: blank(l.obsIn) ? frp(l.vet) : "", amt: blank(l.obsIn) ? "" : fr(l.obsIn), eqb: l.eqBrand, eqr: l.eqReference, src: blank(l.obsIn) ? "pct" : "amt" }
+      : { cat: "", name: "", status: "", proof: "", brand: "", ref: "", date: "", room: tr ? tr.id : null, claimed: "", vat: 20, ht: "", ttc: "", pct: "", amt: "", eqb: "", eqr: "", src: "pct" };
     S.estView = "mbv"; render(); mfUpdate(null); const i = document.getElementById(l ? "mf-ht" : "mf-cat"); if (i) i.focus();
   }
   function submitMbv() {
     const err = document.getElementById("mf-err"), f = S.mbvForm;
-    const cat = mfVal("cat"), name = mfVal("name").trim(), status = mfVal("status"), proof = mfVal("proof"), ht = mfNum("ht"), vat = parseFloat(mfVal("vat")), pct = mfNum("pct"), amtIn = mfNum("amt");
+    const cat = mfVal("cat"), name = mfVal("name").trim(), status = mfVal("status"), proof = mfVal("proof"), ht = mfNum("ht"), vat = parseFloat(mfVal("vat")), pct = f.src === "amt" ? null : mfNum("pct"), amtIn = f.src === "amt" ? mfNum("amt") : null;
     let msg = !cat ? "Choisissez la catégorie." : !name ? "Écrivez le bien." : !status ? "Choisissez l'état du bien." : !proof ? "Choisissez le justificatif." : !(ht >= 0) ? "Indiquez la valeur à neuf HT." : pct != null && !(pct >= 0 && pct <= 100) ? "Vétusté entre 0 et 100 %." : "";
     const a = amt({ kind: "mbv", ht: numv(ht), vat, vet: numv(pct), obsIn: amtIn, co2: 0 });
     if (!msg && a.obsAmount > a.base) msg = "La vétusté ne peut pas dépasser la valeur du bien";
@@ -2216,16 +2285,18 @@ dialog { overflow: auto; }
     const stTone = (s) => (s === "Bien volé" ? "bad" : s === "Réparable" ? "ok" : "warn");
     const cards = items.map((l) => {
       const age = yearsBetween(l.purchaseDate, EVENT_DATE), fl = flags(l), rm = room(l.room);
-      return '<article class="card mbv-card' + (S.flash.indexOf(l.id) >= 0 ? " flash" : "") + '"><div class="mbv-top"><span class="mbv-ic">' + mbvIcon(l.d) + '</span><div style="min-width:0;flex:1"><div class="small muted">' + esc(l.d) + ' <span class="mono faint">· ' + l.lineIndex + '</span></div><div class="mbv-name">' + esc(l.name) + "</div></div>" +
+      const picked = S.selLines.indexOf(l.id) >= 0, calcPct = !blank(l.obsIn);
+      const mi = (k, lab, v, calc, hl) => '<label class="mi' + (hl ? " hl" : "") + '"><span>' + lab + '</span><input class="cell-inp' + (calc ? " calc" : "") + '" data-chg="' + k + '" data-id="' + l.id + '" value="' + v + '" inputmode="decimal"></label>';
+      return '<article class="card mbv-card' + (S.flash.indexOf(l.id) >= 0 ? " flash" : "") + (picked ? " picked" : "") + '"><div class="mbv-top"><input type="checkbox" class="mbv-pick" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »"><span class="mbv-ic">' + mbvIcon(l.d) + '</span><div style="min-width:0;flex:1"><div class="small muted">' + esc(l.d) + ' <span class="mono faint">· ' + l.lineIndex + '</span></div><div class="mbv-name">' + esc(l.name) + "</div></div>" +
         '<button type="button" class="x" data-act="del-line" data-id="' + l.id + '" aria-label="Supprimer le bien">×</button></div>' +
         '<div class="mbv-meta"><span class="tag ' + stTone(l.goodStatus) + '">' + esc(l.goodStatus) + '</span><span class="tag src">' + esc(l.proof) + "</span>" + (rm ? '<span class="tag plan">' + esc(rm.name) + "</span>" : "") + "</div>" +
-        '<div class="mbv-val">' + gauge(l.obsPct || (l.base ? l.obsAmount / l.base * 100 : 0)) + '<div style="flex:1;min-width:0"><div class="kv small"><span class="muted">Valeur à neuf ' + (S.ttc ? "TTC" : "HT") + '</span><b>' + eur(l.base) + '</b></div><div class="kv small"><span class="muted">Vétusté</span><b>− ' + eur(l.obsAmount) + '</b></div><div class="kv"><span>Vétusté déduite</span><b class="mbv-vd">' + eur(l.priceWithObs) + "</b></div></div></div>" +
+        '<div class="mbv-val">' + gauge(l.obsPct || (l.base ? l.obsAmount / l.base * 100 : 0)) + '<div class="mbv-edit">' + mi("mbv-ht", "Valeur à neuf HT", fr(l.ht), false) + mi("mbv-ttc", "Valeur à neuf TTC", fr(l.priceWithVAT), false) + mi("mbv-pct", "Vétusté %", frp(calcPct ? (l.base ? l.obsAmount / l.base * 100 : 0) : l.obsPct), calcPct) + mi("mbv-amt", "Vétusté €", fr(l.obsAmount), !calcPct) + mi("mbv-vd", "Vétusté déduite " + (S.ttc ? "TTC" : "HT"), fr(l.priceWithObs), false, true) + "</div></div>" +
         '<div class="small muted">' + [l.brand, l.reference].filter(Boolean).map(esc).join(" · ") + (l.purchaseDate ? (l.brand || l.reference ? " · " : "") + "acheté en " + l.purchaseDate.slice(5, 7) + "/" + l.purchaseDate.slice(0, 4) + (age != null ? " (" + age + " an" + (age > 1 ? "s" : "") + ")" : "") : "") + (l.eqBrand ? " · équivalent : " + esc([l.eqBrand, l.eqReference].filter(Boolean).join(" ")) : "") + "</div>" +
         (l.claimedAmount ? '<div class="kv small"><span class="muted">Réclamé</span><b>' + eur(l.claimedAmount) + "</b></div>" : "") +
         fl.map((f) => '<div class="flag-in ' + f.tone + '"><span>' + esc(f.text) + "</span>" + (f.fix ? '<button type="button" class="btn" data-act="' + f.act + '" data-id="' + l.id + '">' + esc(f.fix) + "</button>" : "") + "</div>").join("") +
-        '<div class="mbv-foot"><span class="tag nat">TypeBien ' + esc(MBV_CATS[l.d] ? MBV_CATS[l.d].type : "?") + '</span><span class="tag co2">' + kg(l.co2) + ' CO2e</span><button type="button" class="btn ghost" style="margin-left:auto" data-act="edit-mbv" data-id="' + l.id + '">Modifier</button></div></article>';
+        '<div class="mbv-foot"><span class="tag nat">TypeBien ' + esc(MBV_CATS[l.d] ? MBV_CATS[l.d].type : "?") + '</span><span class="tag co2">' + kg(l.co2) + ' CO2e</span><span style="margin-left:auto;display:flex;gap:2px"><button type="button" class="btn ghost" data-act="dup-one" data-id="' + l.id + '">Dupliquer</button><button type="button" class="btn ghost" data-act="edit-mbv" data-id="' + l.id + '">Modifier</button></span></div></article>';
     }).join("");
-    return (S.mbvForm ? mbvForm() : "") +
+    return (S.mbvForm ? mbvForm() : "") + bulkBar("mbv") +
       '<div class="gallery">' + (items.length ? '<div class="mbv-grid">' + cards + "</div>" : '<div class="empty">Aucun bien mobilier' + (S.estFilter ? " dans cette pièce" : "") + ". Ajoutez-en un, ou importez un chiffrage Excel qui en contient.</div>") +
       '<p class="small faint" style="margin-top:12px">Valeur à neuf saisie HT ; vétusté selon le barème de la catégorie à la date du sinistre (02/10/2026), modifiable, ou montant saisi. Correspondance des catégories avec les TypeBien Sinapps proposée, à valider. Barèmes et facteurs carbone fictifs.</p></div>';
   }
