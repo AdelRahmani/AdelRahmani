@@ -881,7 +881,7 @@ table.lines:not(.simple) select.cell-inp { width: 58px; }
   .est.det { grid-template-columns: minmax(0, 1fr); }
   .est.det > .recap { display: none; }
 }
-@media (max-width: 1199.98px) {
+@media (min-width: 900px) and (max-width: 1199.98px) {
   table.lines.simple td.sel + td { min-width: 150px; }
   .ind { grid-template-columns: 290px minmax(0, 1fr); }
 }
@@ -891,7 +891,7 @@ table.lines td.sel + td { white-space: normal; }
 table.lines:not(.simple) select.cell-inp { width: 64px; }
 table.lines:not(.simple) td .small.faint { margin-left: 1px; }
 .vent .cell-inp { width: 74px; }
-@media (max-width: 1379.98px) {
+@media (min-width: 1100px) and (max-width: 1599.98px) {
   .bar-in { flex-wrap: nowrap; gap: 8px 12px; }
   .case span { display: none; }
   .tabs a { padding: 7px 9px; gap: 6px; }
@@ -905,7 +905,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
   .fig.co2 { display: none; }
 }
 
-@media (max-width: 1099.98px) {
+@media (min-width: 900px) and (max-width: 1099.98px) {
   .est { grid-template-columns: minmax(0, 1fr) 250px; }
   table.lines td.sel + td, table.lines.simple td.sel + td { min-width: 130px; }
   table.lines .cell-inp { width: 58px; }
@@ -920,6 +920,33 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
 }
 .md-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); }
 .mbv-m .mbv-pick { display: none; }
+
+/* logo et menu de démonstration */
+.brand { gap: 9px; }
+.brand .logo { filter: drop-shadow(0 4px 10px rgba(90, 70, 255, .35)); }
+.brand .logo .spark { transform-origin: 26.2px 8.2px; animation: spark 3.6s ease-in-out infinite; }
+@keyframes spark { 0%, 70%, 100% { transform: scale(1) rotate(0); opacity: 1; } 80% { transform: scale(1.35) rotate(45deg); opacity: .85; } 90% { transform: scale(.9) rotate(90deg); } }
+.brand .bt { display: inline-flex !important; flex-direction: column; line-height: 1.02; font: 700 14px var(--display); letter-spacing: -.01em; }
+.brand .bt b { font-weight: 600; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 1199.98px) { .brand .bt { display: none !important; } }
+.menu-wrap { position: relative; }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 290px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 50px -12px rgba(10, 16, 60, .35); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.menu button { border: 0; background: transparent; text-align: left; border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 1px; color: var(--ink); }
+.menu button:hover, .menu button:focus-visible { background: var(--accent-soft); }
+.menu button b { font-size: 13.5px; }
+.menu button span { font-size: 12px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .brand .logo .spark { animation: none; } }
+
+.opt-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.opt-card .btn { text-decoration: none; }
+.fig span, .fig b { white-space: nowrap; }
+@media (max-width: 1399.98px) { .fig.co2 { display: none; } }
+@media (min-width: 1100px) and (max-width: 1199.98px) { .ring > span { display: none; } }
+@media (min-width: 1100px) { .tabs { flex: none; } }
+.case { min-width: 0; overflow: hidden; }
+.case b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .dock { flex-wrap: wrap; max-width: 100%; } .fig span { white-space: normal; } .blk-h .head-acts { margin-left: 0; flex-basis: 100%; } .blk-h .view-seg { min-width: 0; width: 100%; } }
+@media (max-width: 640px) { .dock { gap: 10px; } .ring > span { display: none; } }
 </style>
 
 <header class="bar" id="bar"></header>
@@ -1108,7 +1135,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     return st;
   }
   const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "irsi", "calcIrsi", "position", "status", "co2Saved", "nextId", "nextObj"];
-  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null, ceilForm: false, mbvOpen: null });
+  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null, ceilForm: false, mbvOpen: null, menu: false });
   let S = Object.assign(initial(), UI0());
   const undo = [];
 
@@ -1500,7 +1527,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
 
   // ================= rendu : barre du dossier =================
   const TABS = [
-    { id: "localisation", label: "Localisation", desc: "Tracez les pièces au stylet, écrivez les cotes ; ajoutez toit, façades et éléments : les quantités du chiffrage suivent.", icon: '<path d="M3 3h10v10H3zM3 8h5M8 8v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
+    { id: "localisation", label: "Localisation", desc: "Facultatif : tracez les pièces au stylet pour que les quantités du chiffrage suivent. Vous pouvez aussi chiffrer directement dans Estimations.", icon: '<path d="M3 3h10v10H3zM3 8h5M8 8v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
     { id: "estimations", label: "Estimations", desc: "Tapez une prestation : prix, nature Sinapps et quantité arrivent tout seuls.", icon: '<path d="M3 4h10M3 8h10M3 12h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' },
     { id: "indemnisation", label: "Indemnisation", desc: "Garanties, bénéficiaires et ventilation sur un seul écran.", icon: '<path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
     { id: "synthese", label: "Synthèse", desc: "Tout le chiffrage en un coup d'œil, puis vérification selon les règles d'Eureka Chiffrage.", icon: '<path d="M3 13V8M8 13V3M13 13V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
@@ -1516,7 +1543,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     const n = iss.length, total = Math.max(1, M.c.L.length + 4), pct = n ? Math.max(0.08, 1 - n / total) : 1, C = 2 * Math.PI * 15;
     document.getElementById("bar").innerHTML =
       '<div class="wrap gutter bar-in">' +
-      '<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2E59E8"/><path d="M8 9h14M8 15h9M8 21h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="15" r="2.4" fill="#F4B400"/></svg><span class="bt">Eureka Chiffrage</span></div>' +
+      '<div class="brand" title="Eureka Chiffrage"><svg class="logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3355FF"/><stop offset=".6" stop-color="#6A4BFF"/><stop offset="1" stop-color="#A04DF2"/></linearGradient></defs><rect width="34" height="34" rx="10" fill="url(#lg-a)"/><path d="M8 17.2 17 9.6l9 7.6V25.5H8z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.2 25.5v-4.8h4.6v4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/><path d="M8 28.6h18M8 27.4v2.4M26 27.4v2.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/><path class="spark" d="M26.2 4.6l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#FFD23F"/></svg><span class="bt">Eureka<b>Chiffrage</b></span></div>' +
       '<div class="case"><b>27FP260071606A01</b><span>Dégât des eaux · Camille Exemple</span></div>' +
       '<nav class="tabs" aria-label="Étapes du chiffrage">' + TABS.map((t, i) => '<a href="#' + t.id + '" title="' + esc(t.desc) + '"' + (S.tab === t.id ? ' aria-current="page"' : "") + '><span class="num' + (tabOk[t.id] ? " ok" : "") + '" aria-hidden="true">' + (tabOk[t.id] && S.tab !== t.id ? "✓" : i + 1) + "</span>" + t.label + '<span class="sr-only">' + (tabOk[t.id] ? " : terminé" : " : à compléter") + "</span></a>").join("") + "</nav>" +
       '<div class="dock">' +
@@ -1524,7 +1551,8 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       '<div class="fig co2"><span>Empreinte</span><b id="fig-co2">' + kg(shown.co2 == null ? M.c.T.co2 : shown.co2) + " CO2e</b></div>" +
       '<a class="ring" href="#synthese" title="Points à régler avant de vérifier l\'estimation"><svg width="34" height="34" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--sunken)" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="' + (n ? "var(--tape)" : "var(--ok)") + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 19 19)"/>' + (n ? '<text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" font-family="Inter, sans-serif">' + n + "</text>" : '<path d="M13 19.5l4 4 8-8" fill="none" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>') + "</svg><span><small>" + esc(STATUS[S.status]) + "</small><strong>" + (n ? n + " à régler" : "Prêt à vérifier") + "</strong></span></a>" +
       '<button type="button" class="bar-btn" data-act="undo"' + (undo.length ? "" : " disabled") + ' title="Annuler la dernière action (Ctrl+Z)" aria-label="Annuler">↶</button>' +
-      '<button type="button" class="bar-btn" data-act="reset" title="Remettre la démonstration à zéro" aria-label="Recommencer la démonstration">↺</button>' +
+      '<div class="menu-wrap"><button type="button" class="bar-btn" data-act="menu" aria-haspopup="menu" aria-expanded="' + !!S.menu + '" title="Démonstration : repartir de l\'exemple ou d\'un dossier vide" aria-label="Menu de démonstration">↺</button>' +
+      (S.menu ? '<div class="menu" role="menu"><button type="button" role="menuitem" data-act="reset"><b>Repartir de l\'exemple</b><span>Dossier dégât des eaux pré-rempli</span></button><button type="button" role="menuitem" data-act="empty"><b>Démarrer un dossier vide</b><span>Aucune pièce, aucune ligne : chiffrez directement</span></button></div>' : "") + "</div>" +
       "</div></div>";
     animateFig("dmg", M.c.T.base, eur, "fig-dmg", "");
     animateFig("co2", M.c.T.co2, kg, "fig-co2", " CO2e");
@@ -1859,7 +1887,8 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
         (rl.length ? "" : '<p class="small muted">Rien n\'est encore chiffré ici. Un modèle crée les lignes avec les quantités du plan.</p>') +
         '<div class="model"><div style="flex:1;min-width:0"><b>' + esc(sm.name) + '</b><div class="small muted">' + sm.items.length + ' prestations · quantités tirées du plan</div></div><button type="button" class="btn primary" data-act="apply-model" data-model="' + sm.id + '">Appliquer</button></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="go-est" data-room="' + r.id + '">Chiffrer dans Estimations</button><button type="button" class="btn ghost" data-act="del-room">Supprimer la pièce</button></div>' + ACC_END;
-    } else side = '<div class="card"><p class="muted">Touchez une pièce pour voir ses mesures, ou tracez-en une nouvelle.</p></div>';
+    } else side = S.rooms.length ? '<div class="card"><p class="muted">Touchez une pièce pour voir ses mesures, ou tracez-en une nouvelle.</p></div>' :
+      '<div class="card opt-card"><span class="tag ok">Étape facultative</span><h3>Aucune localisation</h3><p class="muted">Tracez une pièce ou ajoutez une localisation si vous voulez que les quantités viennent du plan. Sinon, chiffrez directement : les lignes iront « sans localisation » et pourront être rattachées plus tard.</p><a class="btn primary" href="#estimations">Chiffrer directement</a></div>';
     let naming = "";
     if (S.pending) {
       naming = '<div class="card naming" role="dialog" aria-label="Nommer la pièce"><div><h3>' + (S.pendingDep ? "Quelle dépendance ajoutez-vous ?" : "Quelle pièce venez-vous de tracer ?") + '</h3><p class="small muted">' + (S.pendingDep ? "Rectangle de " + fr(S.pending.walls[0].len) + " × " + fr(S.pending.walls[1].len) + " m, posé à côté du logement : cotes, ouvertures et éléments modifiables ensuite" : fr(Math.abs(sArea(S.pending))) + " m² · " + S.pending.walls.length + " murs redressés · cotes modifiables ensuite") + '</p></div>' +
@@ -1933,7 +1962,8 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     });
     return out.filter((a) => a.dc > 0.5);
   }
-  function nameOfRoom(id) { const r = room(id); return r ? r.name : "sans pièce"; }
+  function nameOfRoom(id) { const r = room(id); return r ? r.name : "sans localisation"; }
+  const tgtRoom = () => (room(S.estRoom) ? S.estRoom : null);
   function vatOpts(v) { return VAT.map((x) => '<option value="' + x + '"' + (x === v ? " selected" : "") + ">" + fr(x, 1).replace(",0", "") + " %</option>").join(""); }
   const viewSeg = () => '<div class="seg two view-seg" role="radiogroup" aria-label="Affichage"><button type="button" role="radio" aria-pressed="' + !S.detail + '" aria-checked="' + !S.detail + '" data-act="detail" data-v="0">Vue simple</button><button type="button" role="radio" aria-pressed="' + !!S.detail + '" aria-checked="' + !!S.detail + '" data-act="detail" data-v="1">Vue détaillée</button></div>';
   /** Panneau de détail d'une ligne : tous les champs, sans encombrer le tableau */
@@ -1972,7 +2002,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       flags(l).map((x) => '<div class="flag-in ' + x.tone + '"><span>' + esc(x.text) + "</span>" + (x.fix ? '<button type="button" class="btn" data-act="' + x.act + '" data-id="' + l.id + '">' + esc(x.fix) + "</button>" : "") + "</div>").join("") +
       '<div class="md-grid">' +
       '<section><h4>Où et quoi</h4>' +
-        f("Localisation", '<select class="inp" id="md-room" data-chg="line-room" data-id="' + l.id + '">' + S.rooms.map((r) => '<option value="' + r.id + '"' + (r.id === l.room ? " selected" : "") + ">" + esc(r.name) + "</option>").join("") + "</select>") +
+        f("Localisation", '<select class="inp" id="md-room" data-chg="line-room" data-id="' + l.id + '"><option value=""' + (room(l.room) ? "" : " selected") + ">Sans localisation</option>" + S.rooms.map((r) => '<option value="' + r.id + '"' + (r.id === l.room ? " selected" : "") + ">" + esc(r.name) + "</option>").join("") + "</select>") +
         f("Nature Sinapps", '<select class="inp" id="md-n" data-chg="line-n" data-id="' + l.id + '"><option value="">Choisir…</option>' + opts(Object.keys(NATURES), l.n) + "</select>") +
         f("Détail", '<select class="inp" id="md-d" data-chg="line-d" data-id="' + l.id + '"><option value="">Choisir…</option>' + (l.n ? opts(NATURES[l.n] || [], l.d) : "") + "</select>") +
         '<div class="mf2">' + f("Mode", '<select class="inp" id="md-mode" data-chg="mode" data-id="' + l.id + '"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + ' title="Indemnité pécuniaire">IP · indemnité</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ' title="Réparation en nature">REN · réparation</option></select>' + (l.beneficiaryName ? '<span class="small faint">' + esc(l.beneficiaryName) + "</span>" : "")) +
@@ -2021,7 +2051,8 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
   }
   function viewEstimations(M) {
     const c = M.c, tr = room(S.estRoom), regime = S.ttc ? "TTC" : "HT", det = !!S.detail;
-    const chips = '<button type="button" class="chip" data-act="est-all" aria-pressed="' + !S.estFilter + '">Toutes <small>' + eur0(sum(c.L, "base")) + "</small></button>" + S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estFilter === r.id) + '"' + (S.estRoom === r.id ? ' data-target="1"' : "") + ">" + kindIcon(r.kind) + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "base")) : "à chiffrer") + "</small></button>"; }).join("");
+    const chips = '<button type="button" class="chip" data-act="est-all" aria-pressed="' + !S.estFilter + '">Toutes <small>' + eur0(sum(c.L, "base")) + "</small></button>" + S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estFilter === r.id) + '"' + (S.estRoom === r.id ? ' data-target="1"' : "") + ">" + kindIcon(r.kind) + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "base")) : "à chiffrer") + "</small></button>"; }).join("") +
+      (function () { const nl = c.L.filter((l) => !room(l.room)); return '<button type="button" class="chip" data-act="est-room" data-room="none" aria-pressed="' + (S.estFilter === "none") + '"' + (S.estRoom === "none" || !room(S.estRoom) ? ' data-target="1"' : "") + ' title="Chiffrer sans passer par Localisation">Sans localisation <small>' + (nl.length ? eur0(sum(nl, "base")) : "facultatif") + "</small></button>"; })();
     let hb = "";
     if (S.hb) {
       const n = S.hb.n, opts = (o, v) => o.map((x) => "<option" + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
@@ -2035,13 +2066,13 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
         '<div class="field wide"><label for="hb-d">Détail de la nature</label><select class="inp" id="hb-d"><option value="">Choisir…</option>' + (n ? opts(NATURES[n], S.hb.d) : "") + "</select></div>" +
         '<div class="field"><label for="hb-vat">TVA</label><select class="inp" id="hb-vat">' + vatOpts(10) + "</select></div>" +
         '<div class="field"><label for="hb-co2">kg CO2e / unité</label><input class="inp num" id="hb-co2" inputmode="decimal" value="' + esc(S.hb.co2) + '"></div>' +
-        '<div class="full" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">Pièce : <b>' + esc(tr ? tr.name : "—") + '</b>. La ligne ne part pas vers Sinapps sans nature ni détail.</span><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn" data-act="hb-cancel">Annuler</button><button type="submit" class="btn primary">Ajouter la ligne</button></span></div>' +
+        '<div class="full" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">Localisation : <b>' + esc(tr ? tr.name : "aucune (facultatif)") + '</b>. La ligne ne part pas vers Sinapps sans nature ni détail.</span><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn" data-act="hb-cancel">Annuler</button><button type="submit" class="btn primary">Ajouter la ligne</button></span></div>' +
         '<p class="full small" id="hb-err" style="color:var(--bad)" hidden></p></form>';
     }
     const cols = det ? 11 : 8;
     let rows = "";
-    S.rooms.concat([{ id: null, name: "Sans pièce" }]).forEach((r) => {
-      if (S.estFilter && r.id !== S.estFilter) return;
+    S.rooms.concat([{ id: null, name: "Sans localisation" }]).forEach((r) => {
+      if (S.estFilter && (r.id || "none") !== S.estFilter) return;
       const rl = c.L.filter((l) => !l.kind && (l.room || null) === r.id).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1)); if (!rl.length) return;
       const allSel = rl.every((l) => S.selLines.indexOf(l.id) >= 0);
       rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-room" data-room="' + (r.id || "") + '"' + (allSel ? " checked" : "") + ' aria-label="Sélectionner les lignes de ' + esc(r.name) + '"></td><td colspan="' + (det ? 6 : 4) + '">' + (r.id ? kindIcon(room(r.id).kind) + " " : "") + esc(r.name) + ' <span class="small faint" style="font-weight:500">· ' + rl.length + " ligne" + (rl.length > 1 ? "s" : "") + "</span></td>" + (det ? "<td></td>" : "") + '<td class="amt">' + eur(sum(rl, "base")) + '</td><td class="amt">' + eur(sum(rl, "priceWithObs")) + "</td><td></td></tr>";
@@ -2086,7 +2117,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       '<p class="small faint">Astuce : cliquez sur une prestation pour voir tout son détail. Glissez un devis ou un Excel n\'importe où sur la page pour l\'importer.</p>';
     return '<h1 class="sr-only">Estimations</h1>' +
       '<div class="est' + (det ? " det" : "") + '"><div class="est-main">' + subtabs +
-      '<div class="targets"><span class="lbl">' + (S.estView === "mbv" ? "Afficher" : "Pièce") + "</span>" + chips + (S.estView === "mbv" ? "" : '<span class="small faint target-note">les ajouts vont dans : <b>' + esc(tr ? tr.name : "—") + "</b></span>") + "</div>" +
+      '<div class="targets"><span class="lbl">' + (S.estView === "mbv" ? "Afficher" : "Pièce") + "</span>" + chips + (S.estView === "mbv" ? "" : '<span class="small faint target-note">les ajouts vont : <b>' + esc(tr ? "dans " + tr.name : "sans localisation") + "</b></span>") + "</div>" +
       (S.estView === "mbv" ? viewMobilier(c) : (
       '<div class="cmd"><label class="cmd-box" for="cmd"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg><input id="cmd" autocomplete="off" role="combobox" aria-expanded="' + (S.q ? "true" : "false") + '" aria-controls="cmd-res" placeholder="Ajouter une prestation : « peinture murs séjour », « parquet cuisine salon »…" value="' + esc(S.q) + '"><span class="kbd">Ctrl K</span></label><div id="cmd-res-wrap">' + resHtml(cmdResults()) + "</div></div>" +
       multiPanel() + hb +
@@ -2279,8 +2310,8 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       focusCmd(); return;
     }
     if (x.kind === "cat") {
-      if (x.c.link && !x.room) { toast("Choisissez une pièce pour tirer la quantité du plan"); return; }
-      S.q = ""; if (mut(() => addLine(x.c, x.room ? x.room.id : null))) toast("Ajouté à " + (x.room ? x.room.name : "sans pièce") + " : " + x.c.name); focusCmd(); return;
+      const fromPlan = x.c.link && x.room && measures(x.room)[x.c.link] != null;
+      S.q = ""; if (mut(() => addLine(x.c, x.room ? x.room.id : null, null, fromPlan ? null : { link: null, qty: 1 }))) toast("Ajouté " + (x.room ? "à " + x.room.name : "sans localisation") + " : " + x.c.name + (x.c.link && !fromPlan ? ". Saisissez la quantité (" + x.c.unit + ")" : "")); focusCmd(); return;
     }
     if (x.kind === "hb") { const g = guess(x.text); S.hb = { name: x.text.charAt(0).toUpperCase() + x.text.slice(1), qty: "1", unit: "U", pu: "", co2: "0", n: g ? g.n : "", d: g ? g.d : "", kw: g ? g.kw : "" }; S.q = ""; render(); const p = document.getElementById("hb-pu"); if (p) p.focus(); }
   }
@@ -2331,7 +2362,20 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
 
   const ACT = {
     undo: doUndo,
-    reset: () => { const tab = S.tab; undo.length = 0; S = Object.assign(initial(), UI0(), { tab }); initComps(); shown.dmg = shown.co2 = null; render(); toast("Démonstration remise à zéro"); },
+    reset: () => { const tab = S.tab; undo.length = 0; S = Object.assign(initial(), UI0(), { tab }); initComps(); shown.dmg = shown.co2 = null; if (!S.view) fitView(); render(); toast("Démonstration remise à zéro"); },
+    menu: () => { S.menu = !S.menu; render(); const b = document.querySelector('.menu [role="menuitem"]'); if (b) b.focus(); },
+    empty: () => {
+      undo.length = 0;
+      const st = initial();
+      st.rooms = []; st.lines = []; st.comps = {}; st.position = null; st.status = 1; st.co2Saved = 0; st.nextId = 1; st.nextObj = 1;
+      st.coverages.forEach((cv) => { cv.stance = null; cv.comment = ""; });
+      st.beneficiaries = [Object.assign({}, st.beneficiaries[0])];
+      S = Object.assign(st, UI0(), { tab: "estimations", sel: null, selWall: null, estRoom: "none", view: null, empty: true });
+      shown.dmg = shown.co2 = null; fitView();
+      if (location.hash !== "#estimations") location.hash = "estimations"; else render();
+      toast("Dossier vide : tapez une prestation, la localisation est facultative");
+      setTimeout(focusCmd, 60);
+    },
     todo: (el) => toast(el.dataset.msg || "Simulé dans ce prototype"),
     tool: (el) => { S.tool = el.dataset.tool; render(); },
     zoom: (el) => zoomAt(parseFloat(el.dataset.k), null),
@@ -2480,7 +2524,9 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
   };
 
   document.addEventListener("click", (e) => {
+    if (S.menu && !e.target.closest(".menu-wrap")) { S.menu = false; render(); }
     const el = e.target.closest("[data-act]"); if (!el || el.closest("#dlg")) return;
+    if (el.closest(".menu")) S.menu = false;
     const f = ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el); }
   });
   /** saisie numérique : vide = null ; undefined = refusée */
@@ -2506,7 +2552,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     if (k === "sel-line") { const i = S.selLines.indexOf(id); if (el.checked && i < 0) S.selLines.push(id); if (!el.checked && i >= 0) S.selLines.splice(i, 1); render(); return; }
     if (k === "sel-room" || k === "sel-all") { const ids = S.lines.filter((l) => !l.kind && (k === "sel-all" ? !S.estFilter || l.room === S.estFilter : (l.room || "") === el.dataset.room)).map((l) => l.id); if (el.checked) ids.forEach((x) => { if (S.selLines.indexOf(x) < 0) S.selLines.push(x); }); else S.selLines = S.selLines.filter((x) => ids.indexOf(x) < 0); render(); return; }
     if (k === "line-name") { const t = el.value.trim(); if (!t) { render(); return; } mut(() => { line(id).name = t; }); return; }
-    if (k === "line-room") { mut(() => { line(id).room = el.value; }); toast("Ligne déplacée vers " + nameOfRoom(el.value)); return; }
+    if (k === "line-room") { mut(() => { const l = line(id), r = room(el.value); if (l.link && (!r || measures(r)[l.link] == null)) { l.qty = r2(qtyOf(l)) || 1; l.link = null; } l.room = el.value || null; }); toast("Ligne déplacée vers " + nameOfRoom(el.value)); return; }
     if (k === "line-n") { mut(() => { const l = line(id); l.n = el.value; l.d = ""; l.proposed = false; }); return; }
     if (k === "line-d") { mut(() => { const l = line(id); l.d = el.value; l.proposed = false; l.lineIndex = nextLineIndex(S.lines.filter((x) => x.id !== l.id), l.n, l.d); }); return; }
     if (k === "line-ht") { const l = line(id), q = qtyOf(l); if (!(v >= 0)) { render(); return; } if (!(q > 0)) { toast("Quantité nulle : saisissez d'abord la quantité"); render(); return; } mut(() => { l.pu = v / q; syncGroup(l, "pu"); }); return; }
@@ -2568,7 +2614,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     const msg = !name ? "Écrivez la désignation." : !(qty > 0) ? "Indiquez une quantité." : !(pu >= 0) ? "Indiquez le prix unitaire HT." : !n || !d ? "Choisissez la nature et le détail : Sinapps les exige." : "";
     if (msg) { err.hidden = false; err.textContent = msg; return; }
     S.hb = null;
-    if (mut(() => { S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, n, d), room: S.estRoom, cat: null, name, n, d, unit: g("unit"), link: null, qty, pu, vat: parseFloat(g("vat")), vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: co2 >= 0 ? co2 : 0, source: "Hors bordereau" }); }))
+    if (mut(() => { S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, n, d), room: tgtRoom(), cat: null, name, n, d, unit: g("unit"), link: null, qty, pu, vat: parseFloat(g("vat")), vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: co2 >= 0 ? co2 : 0, source: "Hors bordereau" }); }))
       toast("Ligne hors bordereau ajoutée : " + n + " › " + d);
   });
   document.addEventListener("input", (e) => {
@@ -2762,7 +2808,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     if (pv) pv.innerHTML = [["Valeur à neuf HT", a.priceNoVAT], ["Valeur à neuf TTC", a.priceWithVAT], ["Vétusté (" + frp(a.base ? a.obsAmount / a.base * 100 : 0) + " %)", a.obsAmount], ["Vétusté déduite " + (S.ttc ? "TTC" : "HT"), a.priceWithObs]].map((x, i) => '<div class="' + (i === 3 ? "hl" : "") + '"><span>' + x[0] + "</span><b>" + eur(x[1]) + "</b></div>").join("") + (a.obsAmount > a.base ? '<div class="bad"><span>La vétusté dépasse la valeur du bien</span></div>' : "");
   }
   function openMbv(l) {
-    const tr = room(S.estRoom) || S.rooms[0];
+    const tr = S.estRoom === "none" ? null : room(S.estRoom) || S.rooms[0];
     S.mbvForm = l ? { id: l.id, cat: l.d, name: l.name, status: l.goodStatus, proof: l.proof, brand: l.brand, ref: l.reference, date: l.purchaseDate, room: l.room, claimed: frx(l.claimedAmount).replace(/\s| /g, ""), vat: l.vat, ht: frx(l.ht).replace(/\s| /g, ""), ttc: frx(r2(l.ht * (1 + l.vat / 100))).replace(/\s| /g, ""), pct: blank(l.obsIn) ? frp(l.vet) : "", amt: blank(l.obsIn) ? "" : fr(l.obsIn), eqb: l.eqBrand, eqr: l.eqReference, src: blank(l.obsIn) ? "pct" : "amt" }
       : { cat: "", name: "", status: "", proof: "", brand: "", ref: "", date: "", room: tr ? tr.id : null, claimed: "", vat: 20, ht: "", ttc: "", pct: "", amt: "", eqb: "", eqr: "", src: "pct" };
     S.estView = "mbv"; render(); mfUpdate(null); const i = document.getElementById(l ? "mf-ht" : "mf-cat"); if (i) i.focus();
@@ -2953,7 +2999,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
   }
   function textToItems(text) {
     const q = QX.parseQuoteText(text);
-    const items = q.lines.map((l) => { const g = guess(l.name); return { on: true, name: l.name, qty: l.qty || 1, unit: l.unit || "U", pu: l.unitPrice, total: l.total, vat: l.vat, vet: null, n: g ? g.n : "", d: g ? g.d : "", kw: g ? g.kw : "", room: S.estRoom, check: l.check }; });
+    const items = q.lines.map((l) => { const g = guess(l.name); return { on: true, name: l.name, qty: l.qty || 1, unit: l.unit || "U", pu: l.unitPrice, total: l.total, vat: l.vat, vet: null, n: g ? g.n : "", d: g ? g.d : "", kw: g ? g.kw : "", room: tgtRoom(), check: l.check }; });
     return { items, totalHT: q.totals.ht, label: [q.kind ? q.kind.charAt(0).toUpperCase() + q.kind.slice(1) : "Document", q.number, q.supplier].filter(Boolean).join(" · ") };
   }
   function sampleSheet() {
@@ -3028,7 +3074,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       body += '<div class="alert ' + (items.length ? (ok ? "ok" : "warn") : "warn") + '"><span>' + esc(im.label || "Document") + " · " + items.length + " lignes · somme " + eur(sumL) + " HT" + (im.totalHT != null ? (ok ? " = total du document ✓" : " ≠ total du document " + eur(im.totalHT)) : " · total du document non trouvé") + "</span></div>" +
         (items.length ? '<div class="tw"><table class="imp"><thead><tr><th><input type="checkbox" data-imp="all"' + (nOn === items.length ? " checked" : "") + ' aria-label="Tout cocher"></th><th>Désignation</th><th>Pièce</th><th class="r">Qté</th><th class="r">P.U. HT</th><th class="r">TVA</th><th>Nature</th><th>Détail</th></tr></thead><tbody>' +
           items.map((x, i) => '<tr class="' + (x.on ? "" : "off") + '"><td><input type="checkbox" data-imp="on" data-i="' + i + '"' + (x.on ? " checked" : "") + ' aria-label="Intégrer la ligne"></td><td><b style="font-weight:600">' + esc(x.name) + "</b>" + (x.n === MBV ? '<div><span class="tag tape">mobilier</span></div>' : "") + (x.fromDoc ? '<div class="small faint">nature reprise du classeur</div>' : x.kw ? '<div class="small faint">proposé d\'après « ' + esc(x.kw) + " »</div>" : '<div class="small" style="color:var(--bad)">nature à choisir</div>') + (x.check ? '<div class="small" style="color:var(--warn)">quantité × prix ≠ total : à vérifier</div>' : "") + "</td>" +
-            '<td><select data-imp="room" data-i="' + i + '" aria-label="Pièce">' + S.rooms.map((r) => '<option value="' + r.id + '"' + (r.id === x.room ? " selected" : "") + ">" + esc(r.name) + "</option>").join("") + "</select></td>" +
+            '<td><select data-imp="room" data-i="' + i + '" aria-label="Localisation"><option value=""' + (room(x.room) ? "" : " selected") + ">Sans localisation</option>" + S.rooms.map((r) => '<option value="' + r.id + '"' + (r.id === x.room ? " selected" : "") + ">" + esc(r.name) + "</option>").join("") + "</select></td>" +
             '<td class="r mono">' + fr(x.qty) + " " + esc(x.unit) + '</td><td class="r mono">' + eur(x.pu) + '</td><td class="r mono">' + (x.vat == null ? "—" : fr(x.vat, 1).replace(",0", "") + " %") + "</td>" +
             '<td><select data-imp="n" data-i="' + i + '" aria-label="Nature"><option value="">Choisir…</option>' + opts(NAT_OPTS(), x.n, (v) => (v === MBV ? "Mobilier et biens volés" : v)) + '</select></td><td><select data-imp="d" data-i="' + i + '" aria-label="Détail"><option value="">Choisir…</option>' + (x.n ? opts(DET_OPTS(x.n), x.d) : "") + "</select></td></tr>").join("") + "</tbody></table></div>"
           : '<div class="alert warn"><span>Aucune ligne chiffrée reconnue. Chaque ligne doit porter une désignation et un prix (unitaire ou total).</span></div>') +
@@ -3045,11 +3091,11 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       items.forEach((x) => {
         if (x.n === MBV) {
           const cat = MBV_CATS[x.d] ? x.d : "Mobilier", ht = r2(x.total || x.pu * x.qty);
-          S.lines.push({ id: S.nextId++, kind: "mbv", lineIndex: nextLineIndex(S.lines, MBV, cat), room: x.room, n: MBV, d: cat, name: x.name, goodStatus: "Non réparable", proof: "Justifiés en existence", brand: "", reference: "", purchaseDate: "", claimedAmount: ht, eqBrand: "", eqReference: "", ht, vat: x.vat == null ? 20 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: MBV_CATS[cat].co2, source: im.source, toCheck: true });
+          S.lines.push({ id: S.nextId++, kind: "mbv", lineIndex: nextLineIndex(S.lines, MBV, cat), room: x.room || null, n: MBV, d: cat, name: x.name, goodStatus: "Non réparable", proof: "Justifiés en existence", brand: "", reference: "", purchaseDate: "", claimedAmount: ht, eqBrand: "", eqReference: "", ht, vat: x.vat == null ? 20 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: MBV_CATS[cat].co2, source: im.source, toCheck: true });
           nM++;
         } else {
           const cat = CAT.find((c) => norm(x.name).indexOf(norm(c.name.split(",")[0])) === 0);
-          S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, x.n, x.d), room: x.room, cat: null, name: x.name, n: x.n, d: x.d, unit: x.unit, link: null, qty: x.qty, pu: x.pu, vat: x.vat == null ? 10 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: cat ? cat.co2 : (x.n === "Immobilier" ? 2 : 4), source: im.source, bordereau: cat ? cat.pu : undefined });
+          S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, x.n, x.d), room: x.room || null, cat: null, name: x.name, n: x.n, d: x.d, unit: x.unit, link: null, qty: x.qty, pu: x.pu, vat: x.vat == null ? 10 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: cat ? cat.co2 : (x.n === "Immobilier" ? 2 : 4), source: im.source, bordereau: cat ? cat.pu : undefined });
           nP++;
         }
       });
