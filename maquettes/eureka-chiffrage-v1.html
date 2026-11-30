@@ -510,7 +510,7 @@ details.acc[open] > summary::after { transform: rotate(-135deg); }
 .mi.hl .cell-inp { font-weight: 700; font-size: 14px; }
 
 /* indemnisation : vue simple sans le détail contractuel */
-table.vent.simple tr > :nth-child(4), table.vent.simple tr > :nth-child(5), table.vent.simple tr > :nth-child(6), table.vent.simple tr > :nth-child(9), table.vent.simple tr > :nth-child(10) { display: none; }
+table.vent.simple tr > :nth-child(4), table.vent.simple tr > :nth-child(5), table.vent.simple tr > :nth-child(9), table.vent.simple tr > :nth-child(10) { display: none; }
 table.vent.simple { min-width: 640px; }
 .lines.simple { min-width: 760px; }
 /* plusieurs localisations */
@@ -654,6 +654,148 @@ dialog { overflow: auto; }
   .page-head h1 { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .toast, .meter i, .flow-bar i { transition: none; } }
+/* ===== v3 : style « 2027 » — fond aurore, verre dépoli, accent dégradé, pastilles IRSI, plafonds, vues simples ===== */
+:root {
+  --grad: linear-gradient(135deg, #3355FF 0%, #6A4BFF 55%, #A04DF2 100%);
+  --grad-soft: linear-gradient(135deg, rgba(51, 85, 255, .10), rgba(160, 77, 242, .10));
+  --glow: 0 6px 18px rgba(70, 80, 255, .28);
+  --aurora-a: rgba(83, 109, 255, .14); --aurora-b: rgba(46, 196, 150, .10); --aurora-c: rgba(160, 77, 242, .08);
+  --glass: rgba(255, 255, 255, .72);
+  --irsi: #5B3FD9; --irsi-bg: #EEEAFE;
+  --shadow: 0 1px 1px rgba(13, 23, 38, .04), 0 2px 6px rgba(13, 23, 38, .04), 0 12px 32px -8px rgba(30, 40, 90, .10);
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grad: linear-gradient(135deg, #6E86FF 0%, #8B6CFF 55%, #B77BFF 100%);
+    --glow: 0 6px 20px rgba(120, 110, 255, .30);
+    --aurora-a: rgba(110, 134, 255, .16); --aurora-b: rgba(82, 211, 162, .08); --aurora-c: rgba(183, 123, 255, .10);
+    --glass: rgba(17, 26, 42, .72); --irsi: #C2B2FF; --irsi-bg: #2A2150;
+  }
+}
+:root[data-theme="dark"] {
+  --grad: linear-gradient(135deg, #6E86FF 0%, #8B6CFF 55%, #B77BFF 100%);
+  --glow: 0 6px 20px rgba(120, 110, 255, .30);
+  --aurora-a: rgba(110, 134, 255, .16); --aurora-b: rgba(82, 211, 162, .08); --aurora-c: rgba(183, 123, 255, .10);
+  --glass: rgba(17, 26, 42, .72); --irsi: #C2B2FF; --irsi-bg: #2A2150;
+}
+body {
+  background:
+    radial-gradient(900px 520px at 6% -8%, var(--aurora-a), transparent 62%),
+    radial-gradient(760px 480px at 104% 4%, var(--aurora-b), transparent 60%),
+    radial-gradient(900px 600px at 70% 120%, var(--aurora-c), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+/* barre du dossier en verre dépoli, liseré dégradé */
+.bar { background: var(--glass); -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); border-bottom: 0; }
+.bar::after { display: block; content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(106, 75, 255, .45), rgba(46, 196, 150, .35), transparent); }
+.brand .bt { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+.tabs { background: var(--sunken); border-radius: 14px; padding: 4px; gap: 2px; }
+.tabs a { border-radius: 10px; transition: background .18s, color .18s; }
+.tabs a[aria-current="page"] { background: var(--grad); color: #fff; box-shadow: var(--glow); }
+.tabs a[aria-current="page"] .num { background: rgba(255, 255, 255, .22); color: #fff; }
+.fig b { font: 700 20px var(--display); letter-spacing: -.02em; }
+.fig:first-child b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bar-btn { border-radius: 10px; }
+/* surfaces */
+.card { border-radius: var(--radius); border-color: color-mix(in srgb, var(--line) 80%, transparent); box-shadow: var(--shadow); }
+.btn { border-radius: 11px; transition: border-color .15s, box-shadow .15s, transform .15s, background .15s; }
+.btn:hover { box-shadow: 0 2px 8px rgba(13, 23, 38, .08); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--grad); border-color: transparent; color: #fff; box-shadow: var(--glow); }
+.btn.primary:hover { filter: brightness(1.06) saturate(1.05); }
+.btn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.page-head h1 { font-weight: 700; letter-spacing: -.03em; }
+.chip { transition: background .15s, border-color .15s; }
+.chip[aria-pressed="true"] { background: var(--ink); }
+.seg { border-radius: 12px; }
+.seg button { border-radius: 9px; transition: background .15s, color .15s; }
+.seg.mini { min-width: 0; }
+.seg.mini button { padding: 4px 12px; }
+/* barre de commande « intelligente » : anneau dégradé */
+.cmd-box { border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box; box-shadow: 0 10px 30px -12px rgba(80, 80, 255, .35); border-radius: 18px; }
+.cmd-box:focus-within { box-shadow: 0 0 0 5px var(--accent-soft), 0 14px 34px -12px rgba(80, 80, 255, .45); }
+.subtab { border-radius: 16px; transition: box-shadow .15s, border-color .15s; }
+.subtab[aria-pressed="true"] { border-color: transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box; border: 1.5px solid transparent; box-shadow: var(--shadow); }
+/* tableaux plus aérés */
+.lines th, .vent th { background: color-mix(in srgb, var(--surface-2) 92%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.lines tbody tr:not(.room-h):not(.flag):hover td, .vent tbody tr:not(.l1):hover td { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+.lines tr.room-h td { background: transparent; border-bottom-color: var(--line-2); font-family: var(--display); font-size: 14.5px; padding-top: 14px; }
+.lines td, .vent td { border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent); }
+.cell-inp { border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
+.cell-inp:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+/* KPI de la synthèse */
+.kpi { position: relative; overflow: hidden; }
+.kpi.dark { background: radial-gradient(420px 180px at 100% 0%, rgba(160, 77, 242, .55), transparent 60%), linear-gradient(135deg, #18245A, #23188A); border-color: transparent; color: #fff; }
+.kpi.dark span, .kpi.dark small { color: #fff; }
+.kpi.irsi b { color: var(--irsi); }
+.kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpis.k6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.kpis.k6 .kpi b { font-size: 20px; }
+.syn-more { align-self: flex-start; }
+/* pastille IRSI */
+.irsi-pill { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; border: 1px dashed var(--line-2); background: transparent; color: var(--ink-3); border-radius: 999px; padding: 0 8px; font: 700 10.5px/18px var(--font); letter-spacing: .06em; vertical-align: 1px; }
+.irsi-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+.irsi-pill.on { border: 1px solid transparent; background: var(--irsi-bg); color: var(--irsi); }
+.irsi-pill.on::before { opacity: 1; }
+.irsi-pill.na { border-style: solid; opacity: .7; text-transform: none; letter-spacing: 0; font-weight: 600; }
+button.irsi-pill:hover { border-color: var(--irsi); color: var(--irsi); }
+.irsi-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, rgba(91, 63, 217, .45), rgba(46, 196, 150, .25)) border-box; border: 1px solid transparent; }
+.irsi-h { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.irsi-v { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.irsi-v b { font: 700 20px var(--display); color: var(--irsi); font-variant-numeric: tabular-nums; }
+.irsi-v b small { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.irsi-scale { position: relative; height: 8px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
+.irsi-scale i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, #6A4BFF, #A04DF2); transition: width .4s; }
+.irsi-scale span { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--surface); }
+.irsi-tr { font-weight: 600; }
+.irsi-tr.t1 { color: var(--ok); } .irsi-tr.t2 { color: var(--irsi); } .irsi-tr.t3 { color: var(--warn); }
+/* plafonds */
+.ceil-form { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--grad-soft); }
+.ceil-form .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ceil-form .field:first-child { flex: 1 1 280px; }
+.cf-amt { position: relative; display: block; width: 150px; }
+.cf-amt .inp { padding-right: 24px; }
+.cf-amt i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--ink-3); }
+.cf-note { flex-basis: 100%; }
+.ceil-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.ceil-chips .lbl { margin-right: 4px; }
+.ceil-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 4px 3px 11px; background: var(--tape-soft); color: var(--tape-ink); font-size: 12.5px; font-weight: 600; }
+.ceil-chip b { font-family: var(--mono); font-weight: 600; }
+.ceil-chip button { border: 0; background: rgba(0, 0, 0, .08); color: inherit; width: 20px; height: 20px; border-radius: 50%; line-height: 1; font-size: 14px; }
+:root[data-theme="dark"] .ceil-chip { color: var(--tape); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ceil-chip { color: var(--tape); } }
+.vent-ctl { flex-wrap: wrap; }
+/* mobilier : vue simple en liste */
+.mb-list { padding: 4px 0 0; overflow: hidden; }
+.mb-row { display: grid; grid-template-columns: auto 38px minmax(0, 1fr) 130px 96px 130px 30px; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.mb-row:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+.mb-row.picked, .mb-row.open { background: var(--accent-soft); }
+.mb-row.open { box-shadow: inset 3px 0 0 var(--accent); }
+.mb-row input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+.mb-row .mbv-ic { width: 38px; height: 38px; }
+.mb-name { min-width: 0; }
+.mb-name .name-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.mb-f { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; min-width: 0; }
+.mb-f .cell-inp { width: 100%; height: 32px; padding: 4px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--ink); text-align: right; font: 500 13px var(--mono); text-transform: none; letter-spacing: 0; box-shadow: none; }
+.mb-f .cell-inp.calc { color: var(--ink-3); background: var(--surface-2); }
+.mb-f .cell-inp:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+.mb-f .cell-inp.hl { font-weight: 700; }
+.mb-f .pc { display: flex; align-items: center; gap: 4px; }
+.mb-f .pc i { font-style: normal; color: var(--ink-3); font-size: 12px; }
+.mb-detail { padding: 12px 14px 14px 64px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.mb-detail .mbv-card { box-shadow: none; }
+.mb-tot { display: flex; gap: 22px; justify-content: flex-end; flex-wrap: wrap; padding: 10px 16px; font-size: 13px; color: var(--ink-2); background: var(--surface-2); }
+.mb-tot b { font-family: var(--mono); color: var(--ink); margin-left: 6px; }
+@media (max-width: 760px) {
+  .mb-row { grid-template-columns: auto 34px minmax(0, 1fr) 30px; }
+  .mb-row .mb-f { grid-column: 3 / 4; }
+  .mb-detail { padding-left: 14px; }
+  .kpis.k4, .kpis.k6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) and (max-width: 1280px) { .kpis.k6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tabs a, .btn, .seg button, .irsi-scale i, .chip, .subtab { transition: none; } }
 </style>
 
 <header class="bar" id="bar"></header>
@@ -796,8 +938,8 @@ dialog { overflow: auto; }
   const ROOM_TYPES = ["Chambre", "Séjour", "Cuisine", "Salle de bains", "Salle d'eau", "WC", "Bureau", "Dégagement", "Buanderie", "Cellier", "Cave", "Garage", "Abri de jardin", "Atelier", "Véranda", "Combles"];
 
   function initial() {
-    const M = (o) => Object.assign({ kind: "mbv", n: MBV, unit: "U", brand: "", reference: "", eqBrand: "", eqReference: "", vat: 20, obsIn: null, mode: "IP", beneficiaryName: "", source: "Saisie", toCheck: false }, o, { co2: MBV_CATS[o.d].co2 });
-    const L = (o) => Object.assign({ cat: null, link: null, qty: null, vat: 10, vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", source: "Bordereau" }, o);
+    const M = (o) => Object.assign({ kind: "mbv", n: MBV, unit: "U", brand: "", reference: "", eqBrand: "", eqReference: "", vat: 20, obsIn: null, mode: "IP", beneficiaryName: "", source: "Saisie", toCheck: false, irsi: true }, o, { co2: MBV_CATS[o.d].co2 });
+    const L = (o) => Object.assign({ cat: null, link: null, qty: null, vat: 10, vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", source: "Bordereau", irsi: true }, o);
     const st = {
       rooms: [
         { id: "r1", name: "Cuisine", type: "Cuisine", x: 0, y: 0, H: 2.5,
@@ -820,7 +962,7 @@ dialog { overflow: auto; }
         L({ id: 2, lineIndex: "A01B01C02", room: "r1", cat: "peint-murs", name: "Peinture acrylique murs, 2 couches", n: "Embellissement", d: "Peinture / P. peints", unit: "m²", link: "walls", pu: 24.9, vet: 20, co2: 1.9, source: "Devis D-2026-0142", bordereau: 20.01, mode: "REN", beneficiaryName: "Réno Services" }),
         L({ id: 3, lineIndex: "A01B01C03", room: "r1", cat: "peint-plafond", name: "Peinture acrylique plafond, 2 couches", n: "Embellissement", d: "Peinture / P. peints", unit: "m²", link: "ceiling", pu: 21.84, vet: 20, co2: 2.0, source: "Modèle" }),
         L({ id: 4, lineIndex: "A02B01C01", room: "r1", cat: "deshum", name: "Déshumidificateur, pose et location 7 jours", n: "Immobilier", d: "Assèchement", unit: "U", qty: 2, pu: 218.4, co2: 14, source: "Modèle" }),
-        L({ id: 5, lineIndex: "A02B02C01", room: "r1", cat: "fuite", name: "Recherche de fuite non destructive", n: "Immobilier", d: "Recherche de fuite", unit: "FFT", qty: 1, pu: 332.8, co2: 3 }),
+        L({ id: 5, lineIndex: "A02B02C01", room: "r1", cat: "fuite", name: "Recherche de fuite non destructive", n: "Immobilier", d: "Recherche de fuite", unit: "FFT", qty: 1, pu: 332.8, co2: 3, irsi: false }),
         L({ id: 6, lineIndex: "A01B02C01", room: "r2", cat: "parquet-strat", name: "Parquet stratifié, fourniture et pose", n: "Embellissement", d: "Parquets flottants", unit: "m²", link: "floor", pu: 43.68, co2: 6.8, age: 8, scale: 56 }),
         L({ id: 7, lineIndex: "A01B03C01", room: "r2", cat: "plinthes", name: "Plinthes médium à peindre", n: "Embellissement", d: "Revêtements de sol", unit: "ml", link: "skirting", pu: 11.65, vet: 25, co2: 0.9 }),
         L({ id: 8, lineIndex: "A02B01C02", room: "r2", name: "Traitement anti-moisissures des murs", n: "Immobilier", d: "Assèchement", unit: "m²", link: "walls", pu: 9.8, co2: 0.6, source: "Hors bordereau", proposed: true, kw: "moisissures" }),
@@ -837,12 +979,12 @@ dialog { overflow: auto; }
         { id: "b1", type: "ASSURE", name: "Camille Exemple", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 150, deferredDeductible: 0 },
         { id: "b2", type: "EDP", name: "Réno Services", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 0, deferredDeductible: 0 }
       ],
-      comps: {}, ttc: true, position: null, status: 1, co2Saved: 0, nextId: 13, nextObj: 10
+      comps: {}, ttc: true, irsi: true, position: null, status: 1, co2Saved: 0, nextId: 13, nextObj: 10
     };
     return st;
   }
-  const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "position", "status", "co2Saved", "nextId", "nextObj"];
-  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null });
+  const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "irsi", "position", "status", "co2Saved", "nextId", "nextObj"];
+  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null, ceilForm: false, mbvOpen: null });
   let S = Object.assign(initial(), UI0());
   const undo = [];
 
@@ -1021,9 +1163,23 @@ dialog { overflow: auto; }
     const obsAmount = entered ? numv(l.obsIn) : r2(base * obsPct / 100);
     return { q, priceNoVAT, priceWithVAT, base, obsPct, obsAmount, priceWithObs: r2(base - obsAmount), co2t: q * l.co2 };
   }
+  /** Assiette IRSI (règles Eureka Chiffrage) : montant HT des dommages matériels ; le contenu (mobilier) est pris vétusté déduite ;
+   *  les dommages immatériels (Autres préjudices) n'entrent jamais. L'assiette ne se calcule que si le dossier relève de la convention IRSI,
+   *  et ne reprend que les chiffrages « Inclus dans l'assiette IRSI ». */
+  const isImmat = (l) => !l.kind && l.n === "Autres préjudices";
+  function irsiAmt(l) {
+    if (isImmat(l)) return null;
+    const ht = numv(l.priceNoVAT);
+    if (l.kind === "mbv") { const pct = l.base ? numv(l.obsAmount) / l.base : 0; return r2(ht * (1 - pct)); }
+    return ht;
+  }
+  const inIrsi = (l) => l.irsi !== false && l.irsiA != null;
+  const IRSI_T1 = 1600, IRSI_T2 = 5000;
+  const irsiTranche = (v) => (v <= IRSI_T1 ? { n: 1, text: "Tranche 1 · jusqu'à 1 600 € HT" } : v <= IRSI_T2 ? { n: 2, text: "Tranche 2 · de 1 600 à 5 000 € HT" } : { n: 3, text: "Au-delà de 5 000 € HT · hors IRSI (droit commun)" });
   function calc() {
-    const L = S.lines.map((l) => Object.assign({}, l, amt(l)));
-    return { L, T: { ht: sum(L, "priceNoVAT"), ttc: sum(L, "priceWithVAT"), base: sum(L, "base"), obs: sum(L, "obsAmount"), vd: sum(L, "priceWithObs"), co2: sumf(L, "co2t") } };
+    const L = S.lines.map((l) => { const x = Object.assign({}, l, amt(l)); x.irsiA = irsiAmt(x); return x; });
+    return { L, T: { ht: sum(L, "priceNoVAT"), ttc: sum(L, "priceWithVAT"), base: sum(L, "base"), obs: sum(L, "obsAmount"), vd: sum(L, "priceWithObs"), co2: sumf(L, "co2t"),
+      irsi: S.irsi ? sum(L.filter(inIrsi), "irsiA") : null, irsiOut: L.filter((l) => l.irsiA != null && l.irsi === false).length } };
   }
   function guess(text) {
     const t = norm(text);
@@ -1126,6 +1282,11 @@ dialog { overflow: auto; }
       capToCeiling(g, g.ceiling);
     });
   }
+  function applyCeilingScope(gs, sc, v) {
+    if (sc.indexOf("l1:") === 0) { setLevel1Ceiling(gs, sc.slice(3), S.benId, v, S.option); return; }
+    const g = gs.find((x) => x.key === sc.slice(2)); if (!g) return;
+    if (g.beneficiaryId) setCeiling(g, v, blank(g.cPct) ? S.genericPct : g.cPct, S.option); else g.ceiling = v;
+  }
   const ceilingOverrun = (g) => (blank(g.ceiling) ? 0 : Math.max(0, r2(gBase(g) - g.ceiling)));
   const obsOverdraft = (g) => Math.max(0, r2(g.obsTotal - numv(g.cAmt)));
   /** Totaux d'un bénéficiaire : remise, pénalités, franchise, plancher à zéro */
@@ -1159,6 +1320,8 @@ dialog { overflow: auto; }
   function stale(g) {
     if (!g.beneficiaryId) return false;
     const t = Object.assign({}, g); setContractPct(t, numv(g.cPct), S.option);
+    // un plafond de nature réduit volontairement l'indemnité : ce n'est pas un changement des dommages
+    if (!blank(g.level1Ceiling) && r2(g.immediate + g.deferred) <= r2(t.immediate + t.deferred)) return false;
     return Math.abs(t.immediate - g.immediate) > 0.009 || Math.abs(t.deferred - g.deferred) > 0.009;
   }
   const compensable = () => S.coverages.filter((c) => c.stance === 1 || c.stance === 2);
@@ -1649,6 +1812,23 @@ dialog { overflow: auto; }
   function vatOpts(v) { return VAT.map((x) => '<option value="' + x + '"' + (x === v ? " selected" : "") + ">" + fr(x, 1).replace(",0", "") + " %</option>").join(""); }
   const viewSeg = () => '<div class="seg two view-seg" role="radiogroup" aria-label="Affichage"><button type="button" role="radio" aria-pressed="' + !S.detail + '" aria-checked="' + !S.detail + '" data-act="detail" data-v="0">Vue simple</button><button type="button" role="radio" aria-pressed="' + !!S.detail + '" aria-checked="' + !!S.detail + '" data-act="detail" data-v="1">Vue détaillée</button></div>';
   /** Panneau de détail d'une ligne : tous les champs, sans encombrer le tableau */
+  /** pastille IRSI d'une ligne : clic = inclure / exclure de l'assiette */
+  function irsiPill(l) {
+    if (!S.irsi) return "";
+    if (l.irsiA == null) return '<span class="irsi-pill na" title="Dommage immatériel : jamais dans l\'assiette IRSI">hors IRSI</span>';
+    const on = l.irsi !== false;
+    return '<button type="button" class="irsi-pill' + (on ? " on" : "") + '" data-act="irsi-line" data-id="' + l.id + '" aria-pressed="' + on + '" title="' + (on ? "Incluse dans l'assiette IRSI (" + eur(l.irsiA) + " HT) : cliquer pour l'exclure" : "Exclue de l'assiette IRSI : cliquer pour l'inclure") + '">IRSI</button>';
+  }
+  function irsiCard(c) {
+    const v = c.T.irsi, tr = v == null ? null : irsiTranche(v), pct = v == null ? 0 : Math.min(100, v / IRSI_T2 * 100);
+    return '<section class="card irsi-card" aria-label="Convention IRSI"><div class="irsi-h"><div><span class="lbl">Convention IRSI</span><div class="small muted">Dossier relevant de la convention</div></div>' +
+      '<div class="seg two mini" role="radiogroup" aria-label="Dossier IRSI"><button type="button" role="radio" aria-pressed="' + !S.irsi + '" aria-checked="' + !S.irsi + '" data-act="irsi-case" data-v="0">Non</button><button type="button" role="radio" aria-pressed="' + !!S.irsi + '" aria-checked="' + !!S.irsi + '" data-act="irsi-case" data-v="1">Oui</button></div></div>' +
+      (v == null ? '<p class="small faint">Assiette du local : non calculée.</p>' :
+        '<div class="irsi-v"><span class="small muted">Assiette du local</span><b>' + eur(v) + ' <small>HT</small></b></div>' +
+        '<div class="irsi-scale" role="img" aria-label="' + esc(tr.text) + '"><i style="width:' + pct.toFixed(1) + '%"></i><span style="left:' + (IRSI_T1 / IRSI_T2 * 100) + '%"></span></div>' +
+        '<div class="small irsi-tr t' + tr.n + '">' + esc(tr.text) + "</div>" +
+        '<p class="small faint">' + (c.T.irsiOut ? c.T.irsiOut + " ligne" + (c.T.irsiOut > 1 ? "s exclues" : " exclue") + " · " : "") + "Matériel HT, contenu vétusté déduite, immatériel exclu. Cliquez sur la pastille IRSI d'une ligne pour l'inclure ou l'exclure.</p>") + "</section>";
+  }
   function lineDrawer(l, c) {
     const regime = S.ttc ? "TTC" : "HT", opts = (o, v) => o.map((x) => '<option value="' + esc(x) + '"' + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
     const sib = l.grp ? c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)) : [];
@@ -1669,6 +1849,7 @@ dialog { overflow: auto; }
       f("Vétusté €", inp("obs-in", fr(l.obsAmount), { calc: blank(l.obsIn) })) +
       f("Après vétusté " + regime, inp("line-vd", fr(l.priceWithObs), { hl: true, title: "Saisir le montant après vétusté recalcule la vétusté" }), true) +
       f("Mode d'indemnisation", '<select class="inp" data-chg="mode" data-id="' + l.id + '"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + '>Indemnité pécuniaire (IP)</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ">Réparation en nature (REN)</option></select>" + (l.beneficiaryName ? '<span class="small faint">Réparateur : ' + esc(l.beneficiaryName) + "</span>" : ""), true) +
+      (S.irsi ? f("Inclus dans l'assiette IRSI", l.irsiA == null ? '<div class="dr-v small muted">Non : dommage immatériel</div>' : '<div class="dr-q"><div class="seg two mini" role="radiogroup" aria-label="Inclus dans l\'assiette IRSI"><button type="button" role="radio" aria-pressed="' + (l.irsi === false) + '" aria-checked="' + (l.irsi === false) + '" data-act="irsi-line" data-id="' + l.id + '" data-v="0">Non</button><button type="button" role="radio" aria-pressed="' + (l.irsi !== false) + '" aria-checked="' + (l.irsi !== false) + '" data-act="irsi-line" data-id="' + l.id + '" data-v="1">Oui</button></div><span class="small faint">' + eur(l.irsiA) + " HT retenus</span></div>", true) : "") +
       f("Empreinte carbone", '<div class="dr-v"><b class="mono" style="color:var(--carbon)">' + fr(l.co2t, 1) + ' kg CO2e</b> <span class="small faint">' + fr(l.co2, 1) + " kg/" + esc(l.unit) + "</span></div>", true) +
       "</div>" +
       (sib.length ? '<div class="alert info"><span>Ligne liée à : ' + esc(sib.join(", ")) + ". Prix, TVA, vétusté et mode se modifient ensemble.</span><button type=\"button\" class=\"btn\" data-act=\"unlink\" data-id=\"" + l.id + '">Délier</button></div>' : "") +
@@ -1706,8 +1887,8 @@ dialog { overflow: auto; }
         const sib = l.grp ? c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)) : [];
         const qty = l.link ? '<span class="q">' + fr(l.q) + " " + l.unit + "</span>" + (det ? '<div class="sub"><span class="tag plan">plan · ' + LINK[l.link] + "</span></div>" : "") : '<input class="cell-inp" data-chg="qty" data-id="' + l.id + '" value="' + fr(l.q) + '" aria-label="Quantité"> <span class="small faint">' + l.unit + "</span>";
         const sub = det
-          ? '<div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + "</span>" + (sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Cliquer pour délier cette ligne">lié · ' + esc(sib.join(", ")) + "</button>" : "") + "</div>"
-          : '<div class="line-meta">' + (l.n && l.d ? esc(l.d) : '<span style="color:var(--bad)">Nature à choisir</span>') + (l.link ? " · plan " + LINK[l.link] : "") + (sib.length ? ' · <span class="linked">lié à ' + esc(sib.join(", ")) + "</span>" : "") + (fl.length ? ' · <span class="fl-' + fl[0].tone + '">' + fl.length + " point" + (fl.length > 1 ? "s" : "") + " à voir</span>" : "") + "</div>";
+          ? '<div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + "</span>" + (sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Cliquer pour délier cette ligne">lié · ' + esc(sib.join(", ")) + "</button>" : "") + irsiPill(l) + "</div>"
+          : '<div class="line-meta">' + (l.n && l.d ? esc(l.d) : '<span style="color:var(--bad)">Nature à choisir</span>') + (l.link ? " · plan " + LINK[l.link] : "") + (sib.length ? ' · <span class="linked">lié à ' + esc(sib.join(", ")) + "</span>" : "") + (fl.length ? ' · <span class="fl-' + fl[0].tone + '">' + fl.length + " point" + (fl.length > 1 ? "s" : "") + " à voir</span>" : "") + irsiPill(l) + "</div>";
         rows += '<tr class="' + (S.flash.indexOf(l.id) >= 0 ? "flash" : "") + (picked ? " picked" : "") + (open ? " open" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »"></td>' +
           '<td><button type="button" class="name-btn" data-act="open-line" data-id="' + l.id + '" title="Voir et modifier le détail">' + esc(l.name) + "</button>" + sub + "</td>" +
           "<td>" + qty + "</td>" +
@@ -1734,6 +1915,7 @@ dialog { overflow: auto; }
       '<div class="card"><span class="lbl">Montant des dommages ' + regime + '</span><span class="big">' + eur(c.T.base) + "</span>" +
       '<div class="kv"><span class="muted">Vétusté</span><b>− ' + eur(c.T.obs) + '</b></div><div class="kv"><span>Après vétusté</span><b>' + eur(c.T.vd) + "</b></div>" +
       '<div class="kv small"><span class="muted">Chiffré / réclamé (' + eur0(CLAIMED) + ")</span><b>" + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b></div><div class="meter"><i style="width:' + ratio + '%"></i></div></div>' +
+      irsiCard(c) +
       '<div class="card"><span class="lbl">Avant l\'envoi à Sinapps</span>' + (sinIss.length ? '<ul class="issues">' + sinIss.map((x) => '<li><span class="dot"></span><span>' + esc(x.text) + "</span></li>").join("") + "</ul>" : '<div class="alert ok">Toutes les lignes sont prêtes.</div>') + "</div>" +
       '<details class="card acc"' + (S.acc.co2 ? " open" : "") + ' data-acc="co2"><summary><span class="lbl">Empreinte carbone</span><b class="acc-meta" style="color:var(--carbon)">' + kg(c.T.co2) + " CO2e</b></summary><div class=\"acc-b\">" +
       byRoom.map((x) => '<div class="kv small"><span class="muted">' + esc(x.r.name) + "</span><b>" + kg(x.co2) + '</b></div><div class="meter c"><i style="width:' + Math.round(x.co2 / maxC * 100) + '%"></i></div>').join("") +
@@ -1804,8 +1986,10 @@ dialog { overflow: auto; }
       right = '<section class="card vent-card" style="overflow:hidden"><div class="vent-ctl"><div><span class="lbl">Ventilation vers</span><div style="font:600 17px var(--display)">' + esc(ben.name) + "</div></div>" +
         '<div class="field"><span class="lbl">Assiette de la vétusté contractuelle</span><div class="seg two" role="radiogroup" aria-label="Assiette de la vétusté contractuelle"><button type="button" role="radio" aria-pressed="' + (S.option === 1) + '" aria-checked="' + (S.option === 1) + '" data-act="option" data-v="1"' + dis + '>Valeur à neuf</button><button type="button" role="radio" aria-pressed="' + (S.option === 2) + '" aria-checked="' + (S.option === 2) + '" data-act="option" data-v="2"' + dis + ">Vétusté déduite</button></div></div>" +
         '<div class="field"><label class="lbl" for="gen-pct">Vétusté contractuelle récupérable %</label><span style="display:flex;gap:6px"><input class="inp mono" style="width:80px" id="gen-pct" inputmode="decimal" data-chg="gen-pct" value="' + frp(S.genericPct) + '"' + dis + '><button type="button" class="btn" data-act="apply-gen"' + dis + ">Appliquer aux lignes ventilées</button></span></div>" +
-        '<label class="vck small" style="margin-left:auto"><input type="checkbox" id="only-mine" data-chg="only-mine"' + (S.onlyMine ? " checked" : "") + "> Lignes de ce bénéficiaire seulement</label></div>" +
-        '<div class="tw"><table class="vent' + (S.detail ? "" : " simple") + '"><thead><tr><th>Nature › détail (mode)</th><th>Dommages</th><th>Vétusté</th><th>Vét. récup. %</th><th>Vét. récup. €</th><th>Plafond</th><th>Immédiat</th><th>Différé</th><th>Vét. non récup.</th><th>Dépassement plafond</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
+        '<label class="vck small" style="margin-left:auto"><input type="checkbox" id="only-mine" data-chg="only-mine"' + (S.onlyMine ? " checked" : "") + "> Lignes de ce bénéficiaire seulement</label>" +
+        '<button type="button" class="btn' + (S.ceilForm ? " on" : "") + '" data-act="ceil-open" aria-expanded="' + !!S.ceilForm + '"' + dis + '><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M5 8l3-3 3 3M8 5v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Appliquer un plafond</button></div>' +
+        ceilingBar(gs, ben, ro) +
+        '<div class="tw"><table class="vent' + (S.detail ? "" : " simple") + '"><thead><tr><th>Nature › détail (mode)</th><th>Dommages</th><th>Vétusté</th><th>Vét. récup. %</th><th>Vét. récup. €</th><th>Plafond €</th><th>Immédiat</th><th>Différé</th><th>Vét. non récup.</th><th>Dépassement plafond</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
       totCard = '<section class="card pad tot-card" style="display:flex;flex-direction:column;gap:10px"><h3>Total pour ' + esc(ben.name) + '</h3><div class="tw"><table class="tot"><thead><tr><th style="text-align:left"></th><th>Indemnité immédiate</th><th>Indemnité différée</th></tr></thead><tbody>' +
         '<tr><td>Total des lignes ventilées</td><td class="amt">' + eur(t.subImmediate) + '</td><td class="amt">' + eur(t.subDeferred) + "</td></tr>" +
         '<tr><td>Remise % <input class="cell-inp" style="width:70px;margin-left:6px" inputmode="decimal" data-chg="ben" data-k="discount" value="' + frp(ben.discount) + '"' + dis + ' aria-label="Remise en %"></td><td class="amt">' + eur(t.discountedImmediate) + '</td><td class="amt">' + eur(t.discountedDeferred) + "</td></tr>" +
@@ -1831,9 +2015,27 @@ dialog { overflow: auto; }
       '<div class="ind-col right"><div class="blk-h"><span class="n">3</span><h2>Indemnisation</h2><span class="small muted">lignes regroupées par nature, détail, mode et bénéficiaire</span></div>' + flow + right + "</div></div>";
   }
 
+  /** plafonds : formulaire (nature entière au prorata, ou une ligne) et plafonds en cours */
+  function ceilingBar(gs, ben, ro) {
+    const mine = gs.filter((g) => g.beneficiaryId === ben.id), l1s = Array.from(new Set(mine.map((g) => g.l1)));
+    const active = [];
+    l1s.forEach((l1) => { const g = mine.find((x) => x.l1 === l1 && !blank(x.level1Ceiling)); if (g) active.push({ sc: "l1:" + l1, label: (l1 || "Sans nature") + " (nature)", v: g.level1Ceiling }); });
+    gs.forEach((g) => { if (!blank(g.ceiling)) active.push({ sc: "g:" + g.key, label: (g.l2 || "Détail à choisir") + " (" + g.mode + ")", v: g.ceiling }); });
+    let form = "";
+    if (S.ceilForm && !ro) {
+      form = '<form class="ceil-form" id="ceil-form" aria-label="Appliquer un plafond"><label class="field"><span class="lbl">Plafonner</span><select class="inp" id="cf-scope"><option value="">Choisir…</option>' +
+        (l1s.length ? '<optgroup label="Une nature entière (réparti au prorata)">' + l1s.map((l1) => '<option value="l1:' + esc(l1) + '">' + esc(l1 || "Sans nature") + "</option>").join("") + "</optgroup>" : "") +
+        '<optgroup label="Une ligne">' + gs.filter((g) => !g.beneficiaryId || g.beneficiaryId === ben.id).map((g) => '<option value="g:' + esc(g.key) + '">' + esc((g.l1 || "") + " › " + (g.l2 || "Détail à choisir") + " (" + g.mode + ")") + "</option>").join("") + "</optgroup></select></label>" +
+        '<label class="field"><span class="lbl">Montant du plafond</span><span class="cf-amt"><input class="inp mono" id="cf-amt" inputmode="decimal" placeholder="0,00"><i>€</i></span></label>' +
+        '<button type="submit" class="btn primary">Appliquer</button><button type="button" class="btn ghost" data-act="ceil-open">Annuler</button>' +
+        '<p class="small faint cf-note">Le plafond limite l\'indemnité immédiate puis la différée ; celui d\'une nature est réparti entre ses lignes au prorata, arrondi au centime inférieur (règle Eureka Chiffrage).</p><p class="small" id="cf-err" style="color:var(--bad)" hidden></p></form>';
+    }
+    return form + (active.length ? '<div class="ceil-chips"><span class="lbl">Plafonds</span>' + active.map((a) => '<span class="ceil-chip">' + esc(a.label) + " <b>" + eur(a.v) + "</b>" + (ro ? "" : '<button type="button" data-act="ceil-del" data-scope="' + esc(a.sc) + '" aria-label="Retirer le plafond ' + esc(a.label) + '">×</button>') + "</span>").join("") + "</div>" : "");
+  }
+
   // ================= onglet Synthèse =================
   function viewSynthese(M) {
-    const c = M.c, regime = S.ttc ? "TTC" : "HT";
+    const c = M.c, regime = S.ttc ? "TTC" : "HT", det = !!S.detail;
     const byRoom = S.rooms.map((r) => ({ r, vd: sum(linesOf(r.id, c), "priceWithObs"), co2: sumf(linesOf(r.id, c), "co2t") }));
     const maxR = Math.max(1, ...byRoom.map((x) => x.vd)), maxC = Math.max(1, ...byRoom.map((x) => x.co2)), heat = {}, heatLabel = {};
     byRoom.forEach((x) => { heat[x.r.id] = x.vd / maxR; heatLabel[x.r.id] = x.vd ? eur0(x.vd) : "—"; });
@@ -1852,27 +2054,29 @@ dialog { overflow: auto; }
       { ok: !M.soft.length, text: "Plan : toutes les pièces sont fermées (contrôle du plan, non bloquant)", tab: "localisation" }
     ];
     return '<div class="page-head"><div><h1>Synthèse</h1><p class="muted">Tout le chiffrage en un coup d\'œil, puis vérification selon les règles d\'Eureka Chiffrage.</p></div>' +
-      '<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + '</span><button type="button" class="btn' + (S.status === 1 ? " primary" : "") + '" data-act="verify">Vérifier l\'estimation</button>' + (next ? '<button type="button" class="btn primary" data-act="advance">Passer à : ' + esc(STATUS[next]) + "</button>" : "") + "</div></div>" +
+      '<div class="head-acts">' + viewSeg() + '<span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + '</span><button type="button" class="btn' + (S.status === 1 ? " primary" : "") + '" data-act="verify">Vérifier l\'estimation</button>' + (next ? '<button type="button" class="btn primary" data-act="advance">Passer à : ' + esc(STATUS[next]) + "</button>" : "") + "</div></div>" +
       '<div class="stepper" style="margin-bottom:14px"><span class="' + (S.status === 1 ? "now" : "done") + '">Brouillon</span>' + steps.map((x, i) => '<span class="' + (i === cur ? "now" : i < cur ? "done" : "") + '">' + x[0] + "</span>").join("") + '<span class="small faint" style="background:none;padding:5px 0">« Communiquée à l\'assureur » : envoi vers Sinapps, simulé ici</span></div>' +
       (S.verifyMsg ? '<div class="alert ' + S.verifyMsg.tone + '" style="margin-bottom:14px"><span>' + S.verifyMsg.html + "</span></div>" : "") +
-      '<div class="kpis"><div class="card kpi dark"><span>Dommages ' + regime + "</span><b>" + eur(c.T.base) + "</b><small>" + c.L.length + " lignes · vétusté " + eur(c.T.obs) + '</small></div>' +
-      '<div class="card kpi"><span>Indemnité immédiate</span><b>' + eur(M.imm) + "</b><small>après remises, pénalités et franchises</small></div>" +
-      '<div class="card kpi"><span>Indemnité différée</span><b>' + eur(M.def) + "</b><small>vétusté contractuelle récupérable</small></div>" +
-      '<div class="card kpi"><span>Part du réclamé</span><b>' + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b><small>TTC chiffré sur ' + eur(CLAIMED) + " réclamés</small></div>" +
+      '<div class="kpis' + (det ? " k6" : " k4") + '"><div class="card kpi dark"><span>Dommages ' + regime + "</span><b>" + eur(c.T.base) + "</b><small>" + c.L.length + " lignes · vétusté " + eur(c.T.obs) + '</small></div>' +
+      (det ? '<div class="card kpi"><span>Indemnité immédiate</span><b>' + eur(M.imm) + "</b><small>après remises, pénalités et franchises</small></div>" +
+        '<div class="card kpi"><span>Indemnité différée</span><b>' + eur(M.def) + "</b><small>vétusté contractuelle récupérable</small></div>"
+        : '<div class="card kpi"><span>Indemnité</span><b>' + eur(r2(M.imm + M.def)) + "</b><small>" + eur(M.imm) + " immédiat · " + eur(M.def) + " différé</small></div>") +
+      '<div class="card kpi irsi"><span>IRSI · assiette du local</span><b>' + (c.T.irsi == null ? "Non calculée" : eur(c.T.irsi)) + "</b><small>" + (c.T.irsi == null ? "dossier hors convention IRSI" : esc(irsiTranche(c.T.irsi).text)) + "</small></div>" +
+      (det ? '<div class="card kpi"><span>Part du réclamé</span><b>' + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b><small>TTC chiffré sur ' + eur(CLAIMED) + " réclamés</small></div>" : "") +
       '<div class="card kpi"><span>Empreinte carbone</span><b style="color:var(--carbon)">' + kg(c.T.co2) + "</b><small>" + (S.co2Saved > 0 ? kg(S.co2Saved) + " évités par vos choix" : "CO2e, facteurs fictifs") + "</small></div></div>" +
       '<div class="syn"><div class="syn-col"><section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>Où se concentre le chiffrage</h3><span class="small muted">vétusté déduite ' + regime + ' par pièce</span></div><div class="mini-plan">' + planSvg({ mini: true, view, heat, heatLabel, sfx: "m" }) + "</div>" +
-      '<div class="bars">' + byRoom.map((x) => '<div class="bar-row"><span>' + esc(x.r.name) + '</span><span class="track"><i style="width:' + (x.vd / maxR * 100).toFixed(1) + '%"></i></span><b>' + eur(x.vd) + "</b></div>").join("") + "</div></section>" +
+      '<div class="bars">' + byRoom.map((x) => '<div class="bar-row"><span>' + esc(x.r.name) + '</span><span class="track"><i style="width:' + (x.vd / maxR * 100).toFixed(1) + '%"></i></span><b>' + eur(x.vd) + "</b></div>").join("") + "</div></section>" + (det ?
       '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Par détail de nature Sinapps</h3><div class="bars">' + nat.map((x) => '<div class="bar-row"><span>' + esc(x.k) + '</span><span class="track"><i style="width:' + (x.v / maxN * 100).toFixed(1) + '%"></i></span><b>' + eur(x.v) + "</b></div>").join("") + "</div></section>" +
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Empreinte carbone par pièce</h3><div class="bars">' + byRoom.map((x) => '<div class="bar-row"><span>' + esc(x.r.name) + '</span><span class="track c"><i style="width:' + (x.co2 / maxC * 100).toFixed(1) + '%"></i></span><b>' + kg(x.co2) + "</b></div>").join("") + "</div></section></div>" +
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Empreinte carbone par pièce</h3><div class="bars">' + byRoom.map((x) => '<div class="bar-row"><span>' + esc(x.r.name) + '</span><span class="track c"><i style="width:' + (x.co2 / maxC * 100).toFixed(1) + '%"></i></span><b>' + kg(x.co2) + "</b></div>").join("") + "</div></section>" : "") + "</div>" +
       '<div class="syn-col"><section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Contrôles de vérification</h3><ul class="checks">' + checks.map((k) => '<li><span class="ck ' + (k.ok ? "ok" : "ko") + '" style="display:grid">' + (k.ok ? "✓" : "!") + "</span><span>" + esc(k.text) + (k.ok ? "" : ' · <a href="#' + k.tab + '">régler</a>') + "</span></li>").join("") + "</ul>" +
       (M.iss.length ? '<ul class="issues">' + M.iss.map((x) => '<li><span class="dot"></span><span>' + (x.rule ? '<span class="mono small faint">' + esc(x.rule) + "</span> " : "") + esc(x.text) + "</span></li>").join("") + "</ul>" : "") + "</section>" +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Par bénéficiaire</h3>' + M.tots.map((x) => '<div class="kv"><span>' + esc(x.b.name) + ' <span class="small faint">· ' + esc(BEN_TYPES[x.b.type]) + '</span></span><b>' + eur(x.t.totalImmediate) + " + " + eur(x.t.totalDeferred) + "</b></div>").join("") + '<p class="small faint">Immédiat + différé, après remise, pénalités et franchise.</p></section>' +
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><h3>Rapport de chiffrage</h3><span class="small faint">aperçu</span></div><div class="report">' +
+      (det ? '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><h3>Rapport de chiffrage</h3><span class="small faint">aperçu</span></div><div class="report">' +
       '<div class="rl"><b style="font:700 15px var(--display)">Rapport de chiffrage</b><span class="faint">27FP260071606A01 · Estimation 1</span></div><span class="muted">Dégât des eaux du 02/10/2026 · Camille Exemple · 12 rue des Tilleuls, Lyon 3e</span>' +
       '<div style="height:150px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)">' + planSvg({ mini: true, view, heat, heatLabel, sfx: "r" }) + "</div>" +
       S.rooms.map((r) => { const rl = linesOf(r.id, c); if (!rl.length) return ""; return '<div class="rl rh"><span>' + esc(r.name) + "</span><span>" + eur(sum(rl, "priceWithObs")) + "</span></div>" + rl.map((l) => '<div class="rl"><span class="muted">' + esc(l.name) + " · " + fr(l.q) + " " + l.unit + "</span><span>" + eur(l.priceWithObs) + "</span></div>").join(""); }).join("") +
-      '<div class="rl rh"><span>Total vétusté déduite ' + regime + "</span><span>" + eur(c.T.vd) + '</span></div><div class="rl"><span class="muted">Empreinte estimée</span><span>' + kg(c.T.co2) + " CO2e</span></div></div>" +
-      '<button type="button" class="btn" data-act="todo" data-msg="Génération du PDF : simulée dans ce prototype">Télécharger le rapport PDF</button></section></div></div>';
+      '<div class="rl rh"><span>Total vétusté déduite ' + regime + "</span><span>" + eur(c.T.vd) + '</span></div><div class="rl"><span class="muted">IRSI / assiette du local</span><span>' + (c.T.irsi == null ? "Non calculée" : eur(c.T.irsi)) + '</span></div><div class="rl"><span class="muted">Empreinte estimée</span><span>' + kg(c.T.co2) + " CO2e</span></div></div>" +
+      '<button type="button" class="btn" data-act="todo" data-msg="Génération du PDF : simulée dans ce prototype">Télécharger le rapport PDF</button></section>' : '<button type="button" class="btn syn-more" data-act="detail" data-v="1">Voir le rapport, les natures et l\'empreinte par pièce</button>') + "</div></div>";
   }
 
   // ================= rendu global =================
@@ -1951,7 +2155,7 @@ dialog { overflow: auto; }
     const ids = S.selLines.filter((id) => { const l = line(id); return l && (kind === "mbv" ? l.kind === "mbv" : !l.kind); });
     if (!ids.length) return "";
     const n = ids.length, word = kind === "mbv" ? (n > 1 ? " biens sélectionnés" : " bien sélectionné") : (n > 1 ? " prestations sélectionnées" : " prestation sélectionnée");
-    return '<div class="bulk" role="toolbar" aria-label="Actions sur la sélection"><b>' + n + word + '</b><button type="button" class="btn" data-act="bulk-dup" data-kind="' + kind + '">⧉ Dupliquer</button>' + (kind === "mbv" ? "" : '<button type="button" class="btn" data-act="bulk-multi">Appliquer à d\'autres localisations</button>') + '<button type="button" class="btn" data-act="bulk-del" data-kind="' + kind + '">Supprimer</button><button type="button" class="btn ghost" data-act="bulk-clear">Tout désélectionner</button></div>';
+    return '<div class="bulk" role="toolbar" aria-label="Actions sur la sélection"><b>' + n + word + '</b><button type="button" class="btn" data-act="bulk-dup" data-kind="' + kind + '">⧉ Dupliquer</button>' + (kind === "mbv" ? "" : '<button type="button" class="btn" data-act="bulk-multi">Appliquer à d\'autres localisations</button>') + (S.irsi ? '<button type="button" class="btn" data-act="bulk-irsi" data-v="1" data-kind="' + kind + '">Inclure IRSI</button><button type="button" class="btn" data-act="bulk-irsi" data-v="0" data-kind="' + kind + '">Exclure IRSI</button>' : "") + '<button type="button" class="btn" data-act="bulk-del" data-kind="' + kind + '">Supprimer</button><button type="button" class="btn ghost" data-act="bulk-clear">Tout désélectionner</button></div>';
   }
   function duplicate(ids) {
     const made = [];
@@ -2032,6 +2236,12 @@ dialog { overflow: auto; }
     res: (el) => activate(cmdResults()[+el.dataset.i]),
     "hb-cancel": () => { S.hb = null; render(); },
     detail: (el) => { S.detail = el.dataset.v === "1"; render(); },
+    "irsi-case": (el) => { const on = el.dataset.v === "1"; if (on === !!S.irsi) return; if (mut(() => { S.irsi = on; })) toast(on ? "Dossier IRSI : l'assiette du local est calculée" : "Dossier hors IRSI : assiette non calculée"); },
+    "irsi-line": (el) => { const l = line(+el.dataset.id); if (!l) return; const on = el.dataset.v ? el.dataset.v === "1" : l.irsi === false; if (on === (l.irsi !== false)) return; if (mut(() => { l.irsi = on; })) toast("« " + l.name + " » " + (on ? "incluse dans" : "exclue de") + " l'assiette IRSI"); },
+    "bulk-irsi": (el) => { const mbvK = el.dataset.kind === "mbv", on = el.dataset.v === "1", ids = S.selLines.filter((id) => line(id) && (line(id).kind === "mbv") === mbvK); if (!ids.length) return; if (mut(() => ids.forEach((id) => { line(id).irsi = on; }))) toast(ids.length + " ligne" + (ids.length > 1 ? "s" : "") + (on ? " incluse" : " exclue") + (ids.length > 1 ? "s" : "") + (on ? " dans" : " de") + " l'assiette IRSI"); },
+    "ceil-open": () => { S.ceilForm = !S.ceilForm; render(); const i = document.getElementById("cf-amt"); if (i) i.focus(); },
+    "ceil-del": (el) => { const sc = el.dataset.scope; mutateGroups((gs) => applyCeilingScope(gs, sc, null)); toast("Plafond retiré"); },
+    "mbv-open": (el) => { const id = +el.dataset.id; S.mbvOpen = S.mbvOpen === id ? null : id; render(); },
     "open-line": (el) => { const id = +el.dataset.id; S.openLine = S.openLine === id ? null : id; render(); },
     "close-line": () => { S.openLine = null; render(); },
     "dup-line": (el) => { let made = []; if (mut(() => { made = duplicate([+el.dataset.id]); })) { S.openLine = made[0] || S.openLine; render(); toast("Prestation dupliquée : la copie est ouverte, ajustez-la si besoin"); } },
@@ -2169,6 +2379,13 @@ dialog { overflow: auto; }
   document.addEventListener("toggle", (e) => { const d = e.target; if (d && d.dataset && d.dataset.acc) S.acc[d.dataset.acc] = d.open; }, true);
   document.addEventListener("submit", (e) => {
     if (e.target.id === "mbv-form") { e.preventDefault(); submitMbv(); return; }
+    if (e.target.id === "ceil-form") {
+      e.preventDefault();
+      const sc = document.getElementById("cf-scope").value, raw = document.getElementById("cf-amt").value, v = num(raw), err = document.getElementById("cf-err");
+      if (!sc || !(v >= 0)) { err.hidden = false; err.textContent = !sc ? "Choisissez une nature ou une ligne." : "Saisissez un montant de plafond positif."; return; }
+      S.ceilForm = false; mutateGroups((gs) => applyCeilingScope(gs, sc, r2(v))); toast("Plafond de " + eur(v) + " appliqué");
+      return;
+    }
     if (e.target.id === "ben-form") {
       e.preventDefault();
       const type = document.getElementById("bf-type").value, name = document.getElementById("bf-name").value.trim(), cov = document.getElementById("bf-cov").value, err = document.getElementById("bf-err");
@@ -2395,21 +2612,35 @@ dialog { overflow: auto; }
   function viewMobilier(c) {
     const items = c.L.filter((l) => l.kind === "mbv" && (!S.estFilter || l.room === S.estFilter)).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1));
     const stTone = (s) => (s === "Bien volé" ? "bad" : s === "Réparable" ? "ok" : "warn");
-    const cards = items.map((l) => {
+    const cardOf = (l) => {
       const age = yearsBetween(l.purchaseDate, EVENT_DATE), fl = flags(l), rm = room(l.room);
       const picked = S.selLines.indexOf(l.id) >= 0, calcPct = !blank(l.obsIn);
       const mi = (k, lab, v, calc, hl) => '<label class="mi' + (hl ? " hl" : "") + '"><span>' + lab + '</span><input class="cell-inp' + (calc ? " calc" : "") + '" data-chg="' + k + '" data-id="' + l.id + '" value="' + v + '" inputmode="decimal"></label>';
       return '<article class="card mbv-card' + (S.flash.indexOf(l.id) >= 0 ? " flash" : "") + (picked ? " picked" : "") + '"><div class="mbv-top"><input type="checkbox" class="mbv-pick" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »"><span class="mbv-ic">' + mbvIcon(l.d) + '</span><div style="min-width:0;flex:1"><div class="small muted">' + esc(l.d) + ' <span class="mono faint">· ' + l.lineIndex + '</span></div><div class="mbv-name">' + esc(l.name) + "</div></div>" +
         '<button type="button" class="x" data-act="del-line" data-id="' + l.id + '" aria-label="Supprimer le bien">×</button></div>' +
-        '<div class="mbv-meta"><span class="tag ' + stTone(l.goodStatus) + '">' + esc(l.goodStatus) + '</span><span class="tag src">' + esc(l.proof) + "</span>" + (rm ? '<span class="tag plan">' + esc(rm.name) + "</span>" : "") + "</div>" +
+        '<div class="mbv-meta"><span class="tag ' + stTone(l.goodStatus) + '">' + esc(l.goodStatus) + '</span><span class="tag src">' + esc(l.proof) + "</span>" + (rm ? '<span class="tag plan">' + esc(rm.name) + "</span>" : "") + irsiPill(l) + "</div>" +
         '<div class="mbv-val">' + gauge(l.obsPct || (l.base ? l.obsAmount / l.base * 100 : 0)) + '<div class="mbv-edit">' + mi("mbv-ht", "Valeur à neuf HT", fr(l.ht), false) + mi("mbv-ttc", "Valeur à neuf TTC", fr(l.priceWithVAT), false) + mi("mbv-pct", "Vétusté %", frp(calcPct ? (l.base ? l.obsAmount / l.base * 100 : 0) : l.obsPct), calcPct) + mi("mbv-amt", "Vétusté €", fr(l.obsAmount), !calcPct) + mi("mbv-vd", "Vétusté déduite " + (S.ttc ? "TTC" : "HT"), fr(l.priceWithObs), false, true) + "</div></div>" +
         '<div class="small muted">' + [l.brand, l.reference].filter(Boolean).map(esc).join(" · ") + (l.purchaseDate ? (l.brand || l.reference ? " · " : "") + "acheté en " + l.purchaseDate.slice(5, 7) + "/" + l.purchaseDate.slice(0, 4) + (age != null ? " (" + age + " an" + (age > 1 ? "s" : "") + ")" : "") : "") + (l.eqBrand ? " · équivalent : " + esc([l.eqBrand, l.eqReference].filter(Boolean).join(" ")) : "") + "</div>" +
         (l.claimedAmount ? '<div class="kv small"><span class="muted">Réclamé</span><b>' + eur(l.claimedAmount) + "</b></div>" : "") +
         fl.map((f) => '<div class="flag-in ' + f.tone + '"><span>' + esc(f.text) + "</span>" + (f.fix ? '<button type="button" class="btn" data-act="' + f.act + '" data-id="' + l.id + '">' + esc(f.fix) + "</button>" : "") + "</div>").join("") +
         '<div class="mbv-foot"><span class="tag nat">TypeBien ' + esc(MBV_CATS[l.d] ? MBV_CATS[l.d].type : "?") + '</span><span class="tag co2">' + kg(l.co2) + ' CO2e</span><span style="margin-left:auto;display:flex;gap:2px"><button type="button" class="btn ghost" data-act="dup-one" data-id="' + l.id + '">Dupliquer</button><button type="button" class="btn ghost" data-act="edit-mbv" data-id="' + l.id + '">Modifier</button></span></div></article>';
+    };
+    const cards = items.map(cardOf).join("");
+    const regime = S.ttc ? "TTC" : "HT";
+    const list = items.map((l) => {
+      const age = yearsBetween(l.purchaseDate, EVENT_DATE), fl = flags(l), rm = room(l.room), picked = S.selLines.indexOf(l.id) >= 0, open = S.mbvOpen === l.id;
+      const pct = blank(l.obsIn) ? l.obsPct : (l.base ? l.obsAmount / l.base * 100 : 0);
+      const ci = (k, v, lab, cls) => '<input class="cell-inp' + (cls ? " " + cls : "") + '" data-chg="' + k + '" data-id="' + l.id + '" value="' + v + '" inputmode="decimal" aria-label="' + lab + '">';
+      return '<div class="mb-row' + (picked ? " picked" : "") + (open ? " open" : "") + (S.flash.indexOf(l.id) >= 0 ? " flash" : "") + '"><input type="checkbox" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »">' +
+        '<span class="mbv-ic">' + mbvIcon(l.d) + '</span><div class="mb-name"><button type="button" class="name-btn" data-act="mbv-open" data-id="' + l.id + '" aria-expanded="' + open + '">' + esc(l.name) + '</button><div class="line-meta">' + esc(l.d) + (rm ? " · " + esc(rm.name) : "") + " · " + esc(l.goodStatus) + (age != null ? " · " + age + " an" + (age > 1 ? "s" : "") : "") + (fl.length ? ' · <span class="fl-' + fl[0].tone + '">' + fl.length + " point" + (fl.length > 1 ? "s" : "") + " à voir</span>" : "") + irsiPill(l) + "</div></div>" +
+        '<label class="mb-f"><span>Valeur à neuf ' + regime + "</span>" + ci(S.ttc ? "mbv-ttc" : "mbv-ht", fr(S.ttc ? l.priceWithVAT : l.ht), "Valeur à neuf " + regime) + "</label>" +
+        '<label class="mb-f s"><span>Vétusté</span><span class="pc">' + ci("mbv-pct", frp(pct), "Vétusté en %", blank(l.obsIn) ? "" : "calc") + "<i>%</i></span></label>" +
+        '<label class="mb-f"><span>Après vétusté</span>' + ci("mbv-vd", fr(l.priceWithObs), "Après vétusté " + regime, "hl") + "</label>" +
+        '<button type="button" class="open-btn" data-act="mbv-open" data-id="' + l.id + '" aria-label="Détail du bien" aria-expanded="' + open + '">' + (open ? "‹" : "›") + "</button></div>" +
+        (open ? '<div class="mb-detail">' + cardOf(l) + "</div>" : "");
     }).join("");
     return (S.mbvForm ? mbvForm() : "") + bulkBar("mbv") +
-      '<div class="gallery">' + (items.length ? '<div class="mbv-grid">' + cards + "</div>" : '<div class="empty">Aucun bien mobilier' + (S.estFilter ? " dans cette pièce" : "") + ". Ajoutez-en un, ou importez un chiffrage Excel qui en contient.</div>") +
+      '<div class="gallery">' + (items.length ? (S.detail ? '<div class="mbv-grid">' + cards + "</div>" : '<div class="card mb-list">' + list + '<div class="mb-tot"><span>' + items.length + " bien" + (items.length > 1 ? "s" : "") + '</span><span>Valeur à neuf <b>' + eur(sum(items, "base")) + '</b></span><span>Après vétusté <b>' + eur(sum(items, "priceWithObs")) + "</b></span></div></div>") : '<div class="empty">Aucun bien mobilier' + (S.estFilter ? " dans cette pièce" : "") + ". Ajoutez-en un, ou importez un chiffrage Excel qui en contient.</div>") +
       '<p class="small faint" style="margin-top:12px">Valeur à neuf saisie HT ; vétusté selon le barème de la catégorie à la date du sinistre (02/10/2026), modifiable, ou montant saisi. Correspondance des catégories avec les TypeBien Sinapps proposée, à valider. Barèmes et facteurs carbone fictifs.</p></div>';
   }
 
