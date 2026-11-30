@@ -902,7 +902,6 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
 }
 @media (max-width: 1099.98px) {
   .bar-in { flex-wrap: wrap; }
-  .fig.co2 { display: none; }
 }
 
 @media (min-width: 900px) and (max-width: 1099.98px) {
@@ -940,13 +939,30 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
 .opt-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .opt-card .btn { text-decoration: none; }
 .fig span, .fig b { white-space: nowrap; }
-@media (max-width: 1399.98px) { .fig.co2 { display: none; } }
 @media (min-width: 1100px) and (max-width: 1199.98px) { .ring > span { display: none; } }
 @media (min-width: 1100px) { .tabs { flex: none; } }
 .case { min-width: 0; overflow: hidden; }
 .case b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) { .dock { flex-wrap: wrap; max-width: 100%; } .fig span { white-space: normal; } .blk-h .head-acts { margin-left: 0; flex-basis: 100%; } .blk-h .view-seg { min-width: 0; width: 100%; } }
 @media (max-width: 640px) { .dock { gap: 10px; } .ring > span { display: none; } }
+
+/* logo seul ; empreinte carbone facultative */
+.brand .bt { display: none !important; }
+.brand .logo { filter: drop-shadow(0 6px 14px rgba(90, 70, 255, .35)); transition: transform .2s; }
+.brand:hover .logo { transform: rotate(-4deg) scale(1.04); }
+.brand .logo .spark { transform-origin: 23.4px 17px; animation: spark2 4s ease-in-out infinite; }
+@keyframes spark2 { 0%, 72%, 100% { transform: scale(1); } 82% { transform: scale(1.45); } 90% { transform: scale(.85); } }
+.co2-off .fig.co2, .co2-off .co2x, .co2-off .tag.co2, .co2-off .mk.co2 { display: none !important; }
+.co2-off .kpis.k4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.co2-off .kpis.k6 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+.menu .menu-sw { flex-direction: row; align-items: center; gap: 12px; }
+.menu .mtxt { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.sw { flex: none; width: 34px; height: 20px; border-radius: 99px; background: var(--line-2); position: relative; transition: background .15s; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
+[aria-checked="true"] > .sw { background: var(--carbon); }
+[aria-checked="true"] > .sw::after { transform: translateX(14px); }
+@media (prefers-reduced-motion: reduce) { .brand .logo .spark { animation: none; } .sw, .sw::after, .brand .logo { transition: none; } }
 </style>
 
 <header class="bar" id="bar"></header>
@@ -1533,6 +1549,9 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     { id: "synthese", label: "Synthèse", desc: "Tout le chiffrage en un coup d'œil, puis vérification selon les règles d'Eureka Chiffrage.", icon: '<path d="M3 13V8M8 13V3M13 13V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
   ];
   const shown = { dmg: null, co2: null };
+  /** Empreinte carbone : module activable, tous les donneurs d'ordre ne la demandent pas (réglage conservé dans ce navigateur) */
+  let CO2_ON = true;
+  try { CO2_ON = localStorage.getItem("ec-co2") !== "off"; } catch (e) { /* stockage indisponible */ }
   function renderBar(M) {
     const iss = M.iss, tabOk = {
       localisation: !M.soft.length,
@@ -1543,7 +1562,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     const n = iss.length, total = Math.max(1, M.c.L.length + 4), pct = n ? Math.max(0.08, 1 - n / total) : 1, C = 2 * Math.PI * 15;
     document.getElementById("bar").innerHTML =
       '<div class="wrap gutter bar-in">' +
-      '<div class="brand" title="Eureka Chiffrage"><svg class="logo" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3355FF"/><stop offset=".6" stop-color="#6A4BFF"/><stop offset="1" stop-color="#A04DF2"/></linearGradient></defs><rect width="34" height="34" rx="10" fill="url(#lg-a)"/><path d="M8 17.2 17 9.6l9 7.6V25.5H8z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.2 25.5v-4.8h4.6v4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/><path d="M8 28.6h18M8 27.4v2.4M26 27.4v2.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/><path class="spark" d="M26.2 4.6l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#FFD23F"/></svg><span class="bt">Eureka<b>Chiffrage</b></span></div>' +
+      '<div class="brand" title="Eureka Chiffrage"><svg class="logo" width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="Eureka Chiffrage"><defs><linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3355FF"/><stop offset=".55" stop-color="#6A4BFF"/><stop offset="1" stop-color="#A04DF2"/></linearGradient><linearGradient id="lg-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="34" height="34" rx="11" fill="url(#lg-a)"/><rect width="34" height="34" rx="11" fill="url(#lg-g)"/><rect x=".5" y=".5" width="33" height="33" rx="10.5" fill="none" stroke="#fff" stroke-opacity=".25"/><rect x="9" y="9" width="3.2" height="16" rx="1.6" fill="#fff"/><rect x="9" y="9" width="16" height="3.2" rx="1.6" fill="#fff"/><rect x="9" y="15.4" width="9.5" height="3.2" rx="1.6" fill="#fff" opacity=".85"/><rect x="9" y="21.8" width="13" height="3.2" rx="1.6" fill="#fff"/><circle class="spark" cx="23.4" cy="17" r="2.6" fill="#4FE3B0"/></svg></div>' +
       '<div class="case"><b>27FP260071606A01</b><span>Dégât des eaux · Camille Exemple</span></div>' +
       '<nav class="tabs" aria-label="Étapes du chiffrage">' + TABS.map((t, i) => '<a href="#' + t.id + '" title="' + esc(t.desc) + '"' + (S.tab === t.id ? ' aria-current="page"' : "") + '><span class="num' + (tabOk[t.id] ? " ok" : "") + '" aria-hidden="true">' + (tabOk[t.id] && S.tab !== t.id ? "✓" : i + 1) + "</span>" + t.label + '<span class="sr-only">' + (tabOk[t.id] ? " : terminé" : " : à compléter") + "</span></a>").join("") + "</nav>" +
       '<div class="dock">' +
@@ -1552,7 +1571,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       '<a class="ring" href="#synthese" title="Points à régler avant de vérifier l\'estimation"><svg width="34" height="34" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--sunken)" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="' + (n ? "var(--tape)" : "var(--ok)") + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 19 19)"/>' + (n ? '<text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" font-family="Inter, sans-serif">' + n + "</text>" : '<path d="M13 19.5l4 4 8-8" fill="none" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>') + "</svg><span><small>" + esc(STATUS[S.status]) + "</small><strong>" + (n ? n + " à régler" : "Prêt à vérifier") + "</strong></span></a>" +
       '<button type="button" class="bar-btn" data-act="undo"' + (undo.length ? "" : " disabled") + ' title="Annuler la dernière action (Ctrl+Z)" aria-label="Annuler">↶</button>' +
       '<div class="menu-wrap"><button type="button" class="bar-btn" data-act="menu" aria-haspopup="menu" aria-expanded="' + !!S.menu + '" title="Démonstration : repartir de l\'exemple ou d\'un dossier vide" aria-label="Menu de démonstration">↺</button>' +
-      (S.menu ? '<div class="menu" role="menu"><button type="button" role="menuitem" data-act="reset"><b>Repartir de l\'exemple</b><span>Dossier dégât des eaux pré-rempli</span></button><button type="button" role="menuitem" data-act="empty"><b>Démarrer un dossier vide</b><span>Aucune pièce, aucune ligne : chiffrez directement</span></button></div>' : "") + "</div>" +
+      (S.menu ? '<div class="menu" role="menu"><button type="button" role="menuitem" data-act="reset"><b>Repartir de l\'exemple</b><span>Dossier dégât des eaux pré-rempli</span></button><button type="button" role="menuitem" data-act="empty"><b>Démarrer un dossier vide</b><span>Aucune pièce, aucune ligne : chiffrez directement</span></button><hr><button type="button" role="menuitemcheckbox" aria-checked="' + CO2_ON + '" class="menu-sw" data-act="co2-toggle"><span class="mtxt"><b>Empreinte carbone</b><span>Selon le donneur d\'ordre : à activer seulement s\'il la demande</span></span><i class="sw" aria-hidden="true"></i></button></div>' : "") + "</div>" +
       "</div></div>";
     animateFig("dmg", M.c.T.base, eur, "fig-dmg", "");
     animateFig("co2", M.c.T.co2, kg, "fig-co2", " CO2e");
@@ -2065,7 +2084,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
         '<div class="field wide"><label for="hb-n">Nature Sinapps</label><select class="inp" id="hb-n" data-chg="hb-n"><option value="">Choisir…</option>' + opts(Object.keys(NATURES), n) + "</select></div>" +
         '<div class="field wide"><label for="hb-d">Détail de la nature</label><select class="inp" id="hb-d"><option value="">Choisir…</option>' + (n ? opts(NATURES[n], S.hb.d) : "") + "</select></div>" +
         '<div class="field"><label for="hb-vat">TVA</label><select class="inp" id="hb-vat">' + vatOpts(10) + "</select></div>" +
-        '<div class="field"><label for="hb-co2">kg CO2e / unité</label><input class="inp num" id="hb-co2" inputmode="decimal" value="' + esc(S.hb.co2) + '"></div>' +
+        '<div class="field co2x"><label for="hb-co2">kg CO2e / unité</label><input class="inp num" id="hb-co2" inputmode="decimal" value="' + esc(S.hb.co2) + '"></div>' +
         '<div class="full" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">Localisation : <b>' + esc(tr ? tr.name : "aucune (facultatif)") + '</b>. La ligne ne part pas vers Sinapps sans nature ni détail.</span><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn" data-act="hb-cancel">Annuler</button><button type="submit" class="btn primary">Ajouter la ligne</button></span></div>' +
         '<p class="full small" id="hb-err" style="color:var(--bad)" hidden></p></form>';
     }
@@ -2109,10 +2128,10 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       '<div class="kv small"><span class="muted">Chiffré / réclamé (' + eur0(CLAIMED) + ")</span><b>" + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b></div><div class="meter"><i style="width:' + ratio + '%"></i></div></div>' +
       irsiCard(c) +
       '<div class="card"><span class="lbl">Avant l\'envoi à Sinapps</span>' + (sinIss.length ? '<ul class="issues">' + sinIss.map((x) => '<li><span class="dot"></span><span>' + esc(x.text) + "</span></li>").join("") + "</ul>" : '<div class="alert ok">Toutes les lignes sont prêtes.</div>') + "</div>" +
-      '<details class="card acc"' + (S.acc.co2 ? " open" : "") + ' data-acc="co2"><summary><span class="lbl">Empreinte carbone</span><b class="acc-meta" style="color:var(--carbon)">' + kg(c.T.co2) + " CO2e</b></summary><div class=\"acc-b\">" +
+      '<details class="card acc co2x"' + (S.acc.co2 ? " open" : "") + ' data-acc="co2"><summary><span class="lbl">Empreinte carbone</span><b class="acc-meta" style="color:var(--carbon)">' + kg(c.T.co2) + " CO2e</b></summary><div class=\"acc-b\">" +
       byRoom.map((x) => '<div class="kv small"><span class="muted">' + esc(x.r.name) + "</span><b>" + kg(x.co2) + '</b></div><div class="meter c"><i style="width:' + Math.round(x.co2 / maxC * 100) + '%"></i></div>').join("") +
       (S.co2Saved > 0 ? '<span class="tag co2">' + kg(S.co2Saved) + " CO2e évités par vos choix</span>" : "") + '<p class="small faint">Facteurs d\'émission fictifs, pour la démonstration.</p></div></details>' +
-      (alts.length ? '<details class="card acc"' + (S.acc.alts ? " open" : "") + ' data-acc="alts"><summary><span class="lbl">Solutions plus sobres</span><b class="acc-meta">' + alts.length + "</b></summary><div class=\"acc-b alts\">" +
+      (alts.length ? '<details class="card acc co2x"' + (S.acc.alts ? " open" : "") + ' data-acc="alts"><summary><span class="lbl">Solutions plus sobres</span><b class="acc-meta">' + alts.length + "</b></summary><div class=\"acc-b alts\">" +
         alts.map((a) => '<div class="alt"><div style="min-width:0"><b style="font-size:13.5px">' + esc(a.title) + '</b><div class="small muted">' + esc(a.why) + '</div></div><div class="delta">' + (a.de >= 0 ? "+" : "−") + eur(Math.abs(a.de)) + '<br><span class="g">−' + kg(a.dc) + ' CO2e</span></div><button type="button" class="btn" data-act="apply-alt" data-i="' + a.i + '">Appliquer</button></div>').join("") + "</div></details>" : "") +
       '<p class="small faint">Astuce : cliquez sur une prestation pour voir tout son détail. Glissez un devis ou un Excel n\'importe où sur la page pour l\'importer.</p>';
     return '<h1 class="sr-only">Estimations</h1>' +
@@ -2254,11 +2273,11 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
         : '<div class="card kpi"><span>Indemnité</span><b>' + eur(r2(M.imm + M.def)) + "</b><small>" + eur(M.imm) + " immédiat · " + eur(M.def) + " différé</small></div>") +
       '<div class="card kpi irsi"><span>IRSI · assiette du local</span><b>' + (c.T.irsi == null ? "Non calculée" : eur(c.T.irsi)) + "</b><small>" + (c.T.irsi == null ? "dossier hors convention IRSI" : esc(irsiTranche(c.T.irsi).text)) + "</small></div>" +
       (det ? '<div class="card kpi"><span>Part du réclamé</span><b>' + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b><small>TTC chiffré sur ' + eur(CLAIMED) + " réclamés</small></div>" : "") +
-      '<div class="card kpi"><span>Empreinte carbone</span><b style="color:var(--carbon)">' + kg(c.T.co2) + "</b><small>" + (S.co2Saved > 0 ? kg(S.co2Saved) + " évités par vos choix" : "CO2e, facteurs fictifs") + "</small></div></div>" +
+      '<div class="card kpi co2x"><span>Empreinte carbone</span><b style="color:var(--carbon)">' + kg(c.T.co2) + "</b><small>" + (S.co2Saved > 0 ? kg(S.co2Saved) + " évités par vos choix" : "CO2e, facteurs fictifs") + "</small></div></div>" +
       '<div class="syn"><div class="syn-col"><section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>Où se concentre le chiffrage</h3><span class="small muted">vétusté déduite ' + regime + ' par pièce</span></div><div class="mini-plan">' + planSvg({ mini: true, view, heat, heatLabel, sfx: "m" }) + "</div>" +
       '<div class="bars">' + byRoom.map((x) => '<div class="bar-row"><span>' + esc(x.r.name) + '</span><span class="track"><i style="width:' + (x.vd / maxR * 100).toFixed(1) + '%"></i></span><b>' + eur(x.vd) + "</b></div>").join("") + "</div></section>" + (det ?
       '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Par détail de nature Sinapps</h3><div class="bars">' + nat.map((x) => '<div class="bar-row"><span>' + esc(x.k) + '</span><span class="track"><i style="width:' + (x.v / maxN * 100).toFixed(1) + '%"></i></span><b>' + eur(x.v) + "</b></div>").join("") + "</div></section>" +
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Empreinte carbone par pièce</h3><div class="bars">' + byRoom.map((x) => '<div class="bar-row"><span>' + esc(x.r.name) + '</span><span class="track c"><i style="width:' + (x.co2 / maxC * 100).toFixed(1) + '%"></i></span><b>' + kg(x.co2) + "</b></div>").join("") + "</div></section>" : "") + "</div>" +
+      '<section class="card pad co2x" style="display:flex;flex-direction:column;gap:12px"><h3>Empreinte carbone par pièce</h3><div class="bars">' + byRoom.map((x) => '<div class="bar-row"><span>' + esc(x.r.name) + '</span><span class="track c"><i style="width:' + (x.co2 / maxC * 100).toFixed(1) + '%"></i></span><b>' + kg(x.co2) + "</b></div>").join("") + "</div></section>" : "") + "</div>" +
       '<div class="syn-col"><section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Contrôles de vérification</h3><ul class="checks">' + checks.map((k) => '<li><span class="ck ' + (k.ok ? "ok" : "ko") + '" style="display:grid">' + (k.ok ? "✓" : "!") + "</span><span>" + esc(k.text) + (k.ok ? "" : ' · <a href="#' + k.tab + '">régler</a>') + "</span></li>").join("") + "</ul>" +
       (M.iss.length ? '<ul class="issues">' + M.iss.map((x) => '<li><span class="dot"></span><span>' + (x.rule ? '<span class="mono small faint">' + esc(x.rule) + "</span> " : "") + esc(x.text) + "</span></li>").join("") + "</ul>" : "") + "</section>" +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>Par bénéficiaire</h3>' + M.tots.map((x) => '<div class="kv"><span>' + esc(x.b.name) + ' <span class="small faint">· ' + esc(BEN_TYPES[x.b.type]) + '</span></span><b>' + eur(x.t.totalImmediate) + " + " + eur(x.t.totalDeferred) + "</b></div>").join("") + '<p class="small faint">Immédiat + différé, après remise, pénalités et franchise.</p></section>' +
@@ -2266,14 +2285,15 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       '<div class="rl"><b style="font:700 15px var(--display)">Rapport de chiffrage</b><span class="faint">27FP260071606A01 · Estimation 1</span></div><span class="muted">Dégât des eaux du 02/10/2026 · Camille Exemple · 12 rue des Tilleuls, Lyon 3e</span>' +
       '<div style="height:150px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)">' + planSvg({ mini: true, view, heat, heatLabel, sfx: "r" }) + "</div>" +
       S.rooms.map((r) => { const rl = linesOf(r.id, c); if (!rl.length) return ""; return '<div class="rl rh"><span>' + esc(r.name) + "</span><span>" + eur(sum(rl, "priceWithObs")) + "</span></div>" + rl.map((l) => '<div class="rl"><span class="muted">' + esc(l.name) + " · " + fr(l.q) + " " + l.unit + "</span><span>" + eur(l.priceWithObs) + "</span></div>").join(""); }).join("") +
-      '<div class="rl rh"><span>Total vétusté déduite ' + regime + "</span><span>" + eur(c.T.vd) + '</span></div><div class="rl"><span class="muted">IRSI / assiette du local</span><span>' + (c.T.irsi == null ? "Non calculée" : eur(c.T.irsi)) + '</span></div><div class="rl"><span class="muted">Empreinte estimée</span><span>' + kg(c.T.co2) + " CO2e</span></div></div>" +
-      '<button type="button" class="btn" data-act="todo" data-msg="Génération du PDF : simulée dans ce prototype">Télécharger le rapport PDF</button></section>' : '<button type="button" class="btn syn-more" data-act="detail" data-v="1">Voir le rapport, les natures et l\'empreinte par pièce</button>') + "</div></div>";
+      '<div class="rl rh"><span>Total vétusté déduite ' + regime + "</span><span>" + eur(c.T.vd) + '</span></div><div class="rl"><span class="muted">IRSI / assiette du local</span><span>' + (c.T.irsi == null ? "Non calculée" : eur(c.T.irsi)) + '</span></div><div class="rl co2x"><span class="muted">Empreinte estimée</span><span>' + kg(c.T.co2) + " CO2e</span></div></div>" +
+      '<button type="button" class="btn" data-act="todo" data-msg="Génération du PDF : simulée dans ce prototype">Télécharger le rapport PDF</button></section>' : '<button type="button" class="btn syn-more" data-act="detail" data-v="1">Voir le rapport et le détail par nature</button>') + "</div></div>";
   }
 
   // ================= rendu global =================
   function render() {
     if (!S.view) fitView();
     const M = model();
+    document.documentElement.classList.toggle("co2-off", !CO2_ON);
     renderBar(M);
     const app = document.getElementById("app");
     const act = document.activeElement, focusId = act && act.id && app.contains(act) ? act.id : null, selStart = act && act.selectionStart;
@@ -2363,6 +2383,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
   const ACT = {
     undo: doUndo,
     reset: () => { const tab = S.tab; undo.length = 0; S = Object.assign(initial(), UI0(), { tab }); initComps(); shown.dmg = shown.co2 = null; if (!S.view) fitView(); render(); toast("Démonstration remise à zéro"); },
+    "co2-toggle": () => { CO2_ON = !CO2_ON; try { localStorage.setItem("ec-co2", CO2_ON ? "on" : "off"); } catch (e) { /* stockage indisponible */ } render(); toast(CO2_ON ? "Empreinte carbone affichée" : "Empreinte carbone masquée pour ce donneur d'ordre"); },
     menu: () => { S.menu = !S.menu; render(); const b = document.querySelector('.menu [role="menuitem"]'); if (b) b.focus(); },
     empty: () => {
       undo.length = 0;
