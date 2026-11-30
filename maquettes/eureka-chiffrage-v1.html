@@ -46,7 +46,7 @@
   --shadow: none; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bar); }
 h1, h2, h3 { margin: 0; font-family: var(--display); letter-spacing: -.015em; text-wrap: balance; }
 h2 { font-size: 20px; } h3 { font-size: 15px; font-weight: 600; }
@@ -63,13 +63,13 @@ button { cursor: pointer; }
 /* barre du dossier */
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--bar); color: var(--bar-ink); }
 .bar::after { content: ""; display: block; height: 3px; background: linear-gradient(90deg, #2349E6, #7B97FF 45%, #F4B400 75%, #3CC57C); }
-.bar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding-block: 10px; }
+.bar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-block: 8px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 600 16px var(--display); white-space: nowrap; }
 .brand svg { flex: none; }
 .case { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; color: var(--bar-mute); }
 .case b { color: var(--bar-ink); font: 600 13px var(--mono); letter-spacing: .02em; }
 .tabs { display: flex; gap: 4px; background: var(--bar-2); border: 1px solid var(--bar-line); border-radius: 12px; padding: 4px; overflow-x: auto; max-width: 100%; }
-.tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 9px; color: var(--bar-mute); text-decoration: none; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+.tabs a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 9px; color: var(--bar-mute); text-decoration: none; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .tabs a:hover { color: var(--bar-ink); }
 .tabs a[aria-current="page"] { background: var(--bar-ink); color: var(--bar); }
 .tabs .st { width: 7px; height: 7px; border-radius: 50%; background: var(--tape); flex: none; }
@@ -287,12 +287,12 @@ table { border-collapse: collapse; width: 100%; }
 .cell-inp.bad { border-color: var(--bad) !important; background: var(--bad-bg) !important; color: var(--bad); }
 .vck { display: flex; align-items: flex-start; gap: 8px; }
 .vck input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
-.tot { width: 100%; font-size: 13.5px; min-width: 480px; }
+.tot { width: 100%; font-size: 13px; }
 .tot td, .tot th { padding: 7px 10px; border-bottom: 1px solid var(--line); }
 .tot th { text-align: right; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
 .tot td.amt { text-align: right; font: 600 13.5px var(--mono); white-space: nowrap; }
 .tot tr.total td { font-weight: 700; border-bottom: 0; background: var(--surface-2); }
-.tot .cell-inp { width: 100px; border: 1px solid var(--line-2); border-radius: 7px; padding: 4px 6px; text-align: right; font: 500 13px var(--mono); background: var(--surface); }
+.tot .cell-inp { width: 86px; border: 1px solid var(--line-2); border-radius: 7px; padding: 4px 6px; text-align: right; font: 500 13px var(--mono); background: var(--surface); }
 .flow { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .flow-bar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; background: var(--sunken); }
 .flow-bar i { display: block; height: 100%; transition: width .35s; }
@@ -399,7 +399,76 @@ body.dragging .drop-ov { display: grid; }
 @media (max-width: 640px) { .mbv-pv { grid-template-columns: repeat(2, minmax(0, 1fr)); } .subtab { min-width: 0; flex: 1; } .subtab-acts { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { tr.flash td, .mbv-card.flash { animation: none; } }
 
-@media (max-width: 1180px) {
+
+/* barre sur une ligne, lignes de prestations plus compactes */
+.dock { gap: 14px; }
+.fig b { font-size: 17px; }
+.bar-btn { padding: 6px 10px; font-size: 15px; }
+.ring strong { white-space: nowrap; }
+.ring small { white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1680px) { .brand .bt { display: none; } }
+.lines td:first-child { min-width: 320px; }
+.lines .sub { gap: 4px; }
+.lines td { padding-block: 7px; }
+.flag-in .btn { margin-left: 12px; }
+.flag-in { width: fit-content; max-width: 100%; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.lines thead th, .vent thead th { position: sticky; top: 0; z-index: 2; }
+.chip[data-target="1"]:not([aria-pressed="true"]) { border-color: var(--accent); }
+.target-note { margin-left: auto; }
+.recap .alts { padding: 16px; }
+.recap .alt { grid-template-columns: minmax(0, 1fr) auto; }
+.recap .alt .btn { grid-column: 1 / -1; justify-content: center; }
+.gallery { min-height: 0; }
+dialog { overflow: auto; }
+/* une seule page : seuls les listes et panneaux défilent */
+@media (min-width: 900px) and (min-height: 600px) {
+  html, body { height: 100%; }
+  body { overflow: hidden; display: flex; flex-direction: column; }
+  .bar { position: relative; top: 0; flex: none; }
+  main { flex: 1; min-height: 0; display: flex; padding-block: 14px; }
+  #app { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; }
+  #app > * { flex: none; }
+  #app > .loc, #app > .est, #app > .ind, #app > .syn { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .page-head { margin-bottom: 12px; flex-wrap: nowrap; align-items: center; }
+  .page-head > div:first-child { min-width: 0; display: flex; align-items: baseline; gap: 14px; }
+  .page-head h1 { font-size: 22px; white-space: nowrap; }
+  .page-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .canvas { min-height: 0; }
+  .stage { flex: 1; height: auto; min-height: 0; }
+  .side, .recap, .ind-col, .syn-col { overflow: auto; min-height: 0; padding: 2px 6px 8px 2px; margin: -2px -6px -8px -2px; }
+  .recap { position: static; }
+  .est-main { min-height: 0; gap: 12px; }
+  .est-main > * { flex: none; }
+  .est-main > .lines-card, .est-main > .gallery { flex: 1; min-height: 0; }
+  .lines-card { display: flex; flex-direction: column; }
+  .lines-card .tw { flex: 1; min-height: 0; overflow: auto; }
+  .gallery { overflow: auto; padding: 2px 6px 8px 2px; margin: -2px -6px 0 -2px; }
+  .hb { max-height: 48%; overflow: auto; }
+  .cmd-box input { padding: 7px 0; }
+  .ind-col.right { overflow: hidden; margin: 0; padding: 0; gap: 12px; }
+  .ind-col.right > * { flex: none; }
+  .ind-col.right > .vent-card { flex: 1; min-height: 0; }
+  html { overflow: hidden; }
+  .vent-card { display: flex; flex-direction: column; min-height: 0; }
+  .vent-card .tw { flex: 1; min-height: 0; overflow: auto; }
+  .tot-card { padding: 14px; gap: 6px !important; }
+  .tot td, .tot th { padding: 5px 8px; }
+  .flow { padding: 14px; gap: 10px; }
+  .pay > div { padding: 9px 10px; }
+  .mini-plan { height: 250px; }
+  .kpis { margin-bottom: 12px; }
+  .kpi { padding: 12px 14px; }
+  .stepper { margin-bottom: 10px !important; }
+}
+@media (min-width: 900px) and (max-width: 1280px) {
+  .loc { grid-template-columns: minmax(0, 1fr) 330px; }
+  .est { grid-template-columns: minmax(0, 1fr) 290px; }
+  .ind { grid-template-columns: 320px minmax(0, 1fr); }
+  .kpi b { font-size: 19px; }
+  .brand span.bt { display: none; }
+}
+@media (max-width: 899.98px), (max-height: 599.98px) {
   .loc, .est, .ind, .syn { grid-template-columns: minmax(0, 1fr); }
   .recap { position: static; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -550,7 +619,7 @@ body.dragging .drop-ov { display: grid; }
     return st;
   }
   const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "position", "status", "co2Saved", "nextId", "nextObj"];
-  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, estView: "prest", mbvForm: null, flash: [] });
+  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, estView: "prest", mbvForm: null, flash: [], estFilter: null });
   let S = Object.assign(initial(), UI0());
   const undo = [];
 
@@ -912,15 +981,15 @@ body.dragging .drop-ov { display: grid; }
     const n = iss.length, total = Math.max(1, M.c.L.length + 4), pct = n ? Math.max(0.08, 1 - n / total) : 1, C = 2 * Math.PI * 15;
     document.getElementById("bar").innerHTML =
       '<div class="wrap gutter bar-in">' +
-      '<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2349E6"/><path d="M8 9h14M8 15h9M8 21h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="15" r="2.4" fill="#F4B400"/></svg>Eureka Chiffrage</div>' +
-      '<div class="case"><b>27FP260071606A01</b><span>Dégât des eaux du 02/10/2026 · Camille Exemple · Lyon 3e</span></div>' +
+      '<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2349E6"/><path d="M8 9h14M8 15h9M8 21h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="15" r="2.4" fill="#F4B400"/></svg><span class="bt">Eureka Chiffrage</span></div>' +
+      '<div class="case"><b>27FP260071606A01</b><span>Dégât des eaux · Camille Exemple</span></div>' +
       '<nav class="tabs" aria-label="Étapes du chiffrage">' + TABS.map((t) => '<a href="#' + t.id + '"' + (S.tab === t.id ? ' aria-current="page"' : "") + '><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">' + t.icon + "</svg>" + t.label + '<span class="st' + (tabOk[t.id] ? " ok" : "") + '" aria-label="' + (tabOk[t.id] ? "terminé" : "à compléter") + '"></span></a>').join("") + "</nav>" +
       '<div class="dock">' +
       '<div class="fig"><span>Vétusté déduite ' + (S.ttc ? "TTC" : "HT") + '</span><b id="fig-vd">' + eur(shown.vd == null ? M.c.T.vd : shown.vd) + "</b></div>" +
       '<div class="fig co2"><span>Empreinte</span><b id="fig-co2">' + kg(shown.co2 == null ? M.c.T.co2 : shown.co2) + " CO2e</b></div>" +
-      '<a class="ring" href="#synthese" title="Points bloquants avant « Indemnisations vérifiées »"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="#26344D" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="' + (n ? "#F4B400" : "#3CC57C") + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 19 19)"/>' + (n ? '<text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter, sans-serif">' + n + "</text>" : '<path d="M13 19.5l4 4 8-8" fill="none" stroke="#3CC57C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>') + "</svg><span><small>" + esc(STATUS[S.status]) + "</small><strong>" + (n ? n + " point" + (n > 1 ? "s" : "") + " à régler" : "Prêt à vérifier") + "</strong></span></a>" +
-      '<button type="button" class="bar-btn" data-act="undo"' + (undo.length ? "" : " disabled") + ' title="Annuler (Ctrl+Z)">↶ Annuler</button>' +
-      '<button type="button" class="bar-btn" data-act="reset">Recommencer</button>' +
+      '<a class="ring" href="#synthese" title="Points bloquants avant « Indemnisations vérifiées »"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="#26344D" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="' + (n ? "#F4B400" : "#3CC57C") + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 19 19)"/>' + (n ? '<text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter, sans-serif">' + n + "</text>" : '<path d="M13 19.5l4 4 8-8" fill="none" stroke="#3CC57C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>') + "</svg><span><small>" + esc(STATUS[S.status]) + "</small><strong>" + (n ? n + " à régler" : "Prêt à vérifier") + "</strong></span></a>" +
+      '<button type="button" class="bar-btn" data-act="undo"' + (undo.length ? "" : " disabled") + ' title="Annuler la dernière action (Ctrl+Z)" aria-label="Annuler">↶</button>' +
+      '<button type="button" class="bar-btn" data-act="reset" title="Remettre la démonstration à zéro" aria-label="Recommencer la démonstration">↺</button>' +
       "</div></div>";
     animateFig("vd", M.c.T.vd, eur, "fig-vd", "");
     animateFig("co2", M.c.T.co2, kg, "fig-co2", " CO2e");
@@ -1127,7 +1196,7 @@ body.dragging .drop-ov { display: grid; }
   function vatOpts(v) { return VAT.map((x) => '<option value="' + x + '"' + (x === v ? " selected" : "") + ">" + fr(x, 1).replace(",0", "") + " %</option>").join(""); }
   function viewEstimations(M) {
     const c = M.c, tr = room(S.estRoom), regime = S.ttc ? "TTC" : "HT";
-    const chips = S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estRoom === r.id) + '">' + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "priceWithObs")) : "à chiffrer") + "</small></button>"; }).join("");
+    const chips = '<button type="button" class="chip" data-act="est-all" aria-pressed="' + !S.estFilter + '">Toutes <small>' + eur0(sum(c.L, "priceWithObs")) + "</small></button>" + S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estFilter === r.id) + '"' + (S.estRoom === r.id ? ' data-target="1"' : "") + '>' + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "priceWithObs")) : "à chiffrer") + "</small></button>"; }).join("");
     let hb = "";
     if (S.hb) {
       const n = S.hb.n, opts = (o, v) => o.map((x) => "<option" + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
@@ -1146,6 +1215,7 @@ body.dragging .drop-ov { display: grid; }
     }
     let rows = "";
     S.rooms.concat([{ id: null, name: "Sans pièce" }]).forEach((r) => {
+      if (S.estFilter && r.id !== S.estFilter) return;
       const rl = c.L.filter((l) => !l.kind && (l.room || null) === r.id).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1)); if (!rl.length) return;
       rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td colspan="8">' + esc(r.name) + (r.id ? ' <span class="small faint" style="font-weight:500">· ' + fr(measures(r).floor) + " m² au sol</span>" : "") + '</td><td class="amt">' + eur(sum(rl, "base")) + '</td><td class="amt">' + eur(sum(rl, "priceWithObs")) + '</td><td class="amt" style="color:var(--carbon)">' + kg(sumf(rl, "co2t")) + "</td><td></td></tr>";
       rl.forEach((l) => {
@@ -1171,14 +1241,13 @@ body.dragging .drop-ov { display: grid; }
     const byRoom = S.rooms.map((r) => ({ r, co2: sumf(linesOf(r.id, c), "co2t") })).filter((x) => x.co2 > 0), maxC = Math.max(1, ...byRoom.map((x) => x.co2));
     return '<div class="page-head"><div><h1>Estimations</h1><p class="muted">Tapez une prestation : prix, nature et détail Sinapps arrivent du bordereau, la quantité vient du plan de la pièce.</p></div>' +
       '<div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl">Régime fiscal du règlement</span><div class="seg two" role="radiogroup" aria-label="Régime fiscal du règlement" style="min-width:120px"><button type="button" role="radio" aria-pressed="' + !S.ttc + '" aria-checked="' + !S.ttc + '" data-act="regime" data-v="ht">HT</button><button type="button" role="radio" aria-pressed="' + S.ttc + '" aria-checked="' + S.ttc + '" data-act="regime" data-v="ttc">TTC</button></div><span class="chip" aria-pressed="true">Estimation 1 · référence</span><span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + "</span></div></div>" +
-      '<div class="est"><div class="est-main">' + subtabs + (S.estView === "mbv" ? viewMobilier(c) + altsBlock(alts.filter((x) => x.mbv)) : (
-      '<div class="targets"><span class="lbl">Chiffrer dans</span>' + chips + "</div>" +
+      '<div class="est"><div class="est-main">' + subtabs +
+      '<div class="targets"><span class="lbl">' + (S.estView === "mbv" ? "Afficher" : "Pièce") + '</span>' + chips + (S.estView === "mbv" ? "" : '<span class="small faint target-note">les ajouts vont dans : <b>' + esc(tr ? tr.name : "—") + "</b></span>") + "</div>" +
+      (S.estView === "mbv" ? viewMobilier(c) : (
       '<div class="cmd"><label class="cmd-box" for="cmd"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg><input id="cmd" autocomplete="off" role="combobox" aria-expanded="' + (S.q ? "true" : "false") + '" aria-controls="cmd-res" placeholder="Tapez une prestation, une pièce ou un modèle : « peinture murs séjour »" value="' + esc(S.q) + '"><span class="kbd">Ctrl K</span></label><div id="cmd-res-wrap">' + resHtml(cmdResults()) + "</div></div>" +
       hb +
-      '<div class="drop"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 3h9l6 6v16H8z M17 3v6h6 M12 16h8 M12 20h6" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--ink-2)"/></svg><div style="flex:1;min-width:0"><b>Glissez ici un devis, une facture ou un chiffrage Excel</b><div class="small muted">PDF, XLSX, XLS, ODS, CSV ou texte · lecture sans IA ; nature et détail proposés, vérifiés avant l\'intégration.</div></div><button type="button" class="btn" data-act="import">Choisir un fichier</button></div>' +
-      '<section class="card lines-card" aria-label="Lignes du chiffrage"><div class="tw"><table class="lines"><thead><tr><th>Prestation</th><th>Quantité</th><th>P.U. HT</th><th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class="r">TTC</th><th class="r">Montant ' + regime + '</th><th class="r">Vét. déduite ' + regime + '</th><th class="r">kg CO2e</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="12"><div class="empty">Aucune ligne. Tapez une prestation ou appliquez un modèle.</div></td></tr>') + "</tbody></table></div></section>" +
-      '<p class="small faint">Vétusté calculée sur le montant ' + regime + ' (régime fiscal du règlement). Un montant de vétusté saisi remplace le pourcentage. IP : indemnité pécuniaire · REN : réparation en nature.</p>' +
-      altsBlock(alts.filter((x) => !x.mbv)))) +
+      '<section class="card lines-card" aria-label="Lignes du chiffrage"><div class="tw"><table class="lines"><thead><tr><th>Prestation</th><th>Quantité</th><th>P.U. HT</th><th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class="r">TTC</th><th class="r">Montant ' + regime + '</th><th class="r">Vét. déduite ' + regime + '</th><th class="r">kg CO2e</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="12"><div class="empty">Aucune ligne. Tapez une prestation ou appliquez un modèle.</div></td></tr>') + "</tbody></table></div></section>"
+      )) +
       "</div>" +
       '<aside class="recap" aria-label="Récapitulatif"><div class="card"><span class="lbl">Montant vétusté déduite ' + regime + '</span><span class="big">' + eur(c.T.vd) + "</span>" +
       '<div class="kv"><span class="muted">Montant ' + regime + "</span><b>" + eur(c.T.base) + '</b></div><div class="kv"><span class="muted">Vétusté</span><b>− ' + eur(c.T.obs) + "</b></div>" +
@@ -1187,7 +1256,9 @@ body.dragging .drop-ov { display: grid; }
       '<div class="card"><span class="lbl">Empreinte carbone</span><span class="big" style="color:var(--carbon)">' + kg(c.T.co2) + ' <span style="font-size:16px">CO2e</span></span>' +
       byRoom.map((x) => '<div class="kv small"><span class="muted">' + esc(x.r.name) + "</span><b>" + kg(x.co2) + '</b></div><div class="meter c"><i style="width:' + Math.round(x.co2 / maxC * 100) + '%"></i></div>').join("") +
       (S.co2Saved > 0 ? '<span class="tag co2">' + kg(S.co2Saved) + " CO2e évités par vos choix</span>" : "") + '<p class="small faint">Facteurs d\'émission fictifs, pour la démonstration.</p></div>' +
-      '<div class="card"><span class="lbl">Avant l\'envoi à Sinapps</span>' + (sinIss.length ? '<ul class="issues">' + sinIss.map((x) => '<li><span class="dot"></span><span>' + esc(x.text) + "</span></li>").join("") + "</ul>" : '<div class="alert ok">Toutes les lignes sont prêtes pour Sinapps.</div>') + "</div></aside></div>";
+      altsBlock(alts.filter((x) => (S.estView === "mbv" ? x.mbv : !x.mbv))) +
+      '<div class="card"><span class="lbl">Avant l\'envoi à Sinapps</span>' + (sinIss.length ? '<ul class="issues">' + sinIss.map((x) => '<li><span class="dot"></span><span>' + esc(x.text) + "</span></li>").join("") + "</ul>" : '<div class="alert ok">Toutes les lignes sont prêtes pour Sinapps.</div>') + "</div>" +
+      '<p class="small faint">Vétusté calculée sur le montant ' + regime + ' (régime fiscal du règlement) ; un montant saisi remplace le pourcentage. IP : indemnité pécuniaire · REN : réparation en nature. Glissez un devis, une facture ou un Excel n\'importe où sur la page pour l\'importer.</p></aside></div>';
   }
 
   // ================= onglet Indemnisation =================
@@ -1208,7 +1279,7 @@ body.dragging .drop-ov { display: grid; }
         '<div class="field full"><label for="bf-cov">Garantie applicable</label><select class="inp" id="bf-cov">' + (comp.length ? comp.map((cv) => '<option value="' + cv.id + '">' + esc(cv.name) + " · " + STANCES[cv.stance].label + "</option>").join("") : '<option value="">Aucune garantie applicable</option>') + "</select></div>" +
         '<div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-act="ben-cancel">Annuler</button><button type="submit" class="btn primary">Ajouter</button></div><p class="full small" id="bf-err" style="color:var(--bad)" hidden></p></form>';
     }
-    let right = "";
+    let right = "", totCard = "";
     const cErr = S.beneficiaries.length && gs.some((g) => g.beneficiaryId) ? compensationError(gs, S.beneficiaries) : "";
     if (!compensable().length) right = '<div class="empty">Aucune garantie applicable : prenez d\'abord position sur les garanties.</div>';
     else if (!ben) right = '<div class="empty">Ajoutez un bénéficiaire avant de ventiler l\'indemnité.</div>';
@@ -1235,12 +1306,12 @@ body.dragging .drop-ov { display: grid; }
         });
       });
       const t = beneficiaryTotals(gs, ben), bin = (k, val) => '<input class="cell-inp" inputmode="decimal" data-chg="ben" data-k="' + k + '" value="' + frx(val) + '"' + dis + ' aria-label="' + k + '">';
-      right = '<section class="card" style="overflow:hidden"><div class="vent-ctl"><div><span class="lbl">Ventilation vers</span><div style="font:600 17px var(--display)">' + esc(ben.name) + "</div></div>" +
+      right = '<section class="card vent-card" style="overflow:hidden"><div class="vent-ctl"><div><span class="lbl">Ventilation vers</span><div style="font:600 17px var(--display)">' + esc(ben.name) + "</div></div>" +
         '<div class="field"><span class="lbl">Assiette de la vétusté contractuelle</span><div class="seg two" role="radiogroup" aria-label="Assiette de la vétusté contractuelle"><button type="button" role="radio" aria-pressed="' + (S.option === 1) + '" aria-checked="' + (S.option === 1) + '" data-act="option" data-v="1"' + dis + '>Valeur à neuf</button><button type="button" role="radio" aria-pressed="' + (S.option === 2) + '" aria-checked="' + (S.option === 2) + '" data-act="option" data-v="2"' + dis + ">Vétusté déduite</button></div></div>" +
         '<div class="field"><label class="lbl" for="gen-pct">Vétusté contractuelle récupérable %</label><span style="display:flex;gap:6px"><input class="inp mono" style="width:80px" id="gen-pct" inputmode="decimal" data-chg="gen-pct" value="' + frp(S.genericPct) + '"' + dis + '><button type="button" class="btn" data-act="apply-gen"' + dis + ">Appliquer aux lignes ventilées</button></span></div>" +
         '<label class="vck small" style="margin-left:auto"><input type="checkbox" id="only-mine" data-chg="only-mine"' + (S.onlyMine ? " checked" : "") + "> Lignes de ce bénéficiaire seulement</label></div>" +
-        '<div class="tw"><table class="vent"><thead><tr><th>Nature › détail (mode)</th><th>Dommages</th><th>Vétusté</th><th>Vét. récup. %</th><th>Vét. récup. €</th><th>Plafond</th><th>Immédiat</th><th>Différé</th><th>Vét. non récup.</th><th>Dépassement plafond</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
-        '<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h3>Total pour ' + esc(ben.name) + '</h3><div class="tw"><table class="tot"><thead><tr><th style="text-align:left"></th><th>Indemnité immédiate</th><th>Indemnité différée</th></tr></thead><tbody>' +
+        '<div class="tw"><table class="vent"><thead><tr><th>Nature › détail (mode)</th><th>Dommages</th><th>Vétusté</th><th>Vét. récup. %</th><th>Vét. récup. €</th><th>Plafond</th><th>Immédiat</th><th>Différé</th><th>Vét. non récup.</th><th>Dépassement plafond</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
+      totCard = '<section class="card pad tot-card" style="display:flex;flex-direction:column;gap:10px"><h3>Total pour ' + esc(ben.name) + '</h3><div class="tw"><table class="tot"><thead><tr><th style="text-align:left"></th><th>Indemnité immédiate</th><th>Indemnité différée</th></tr></thead><tbody>' +
         '<tr><td>Total des lignes ventilées</td><td class="amt">' + eur(t.subImmediate) + '</td><td class="amt">' + eur(t.subDeferred) + "</td></tr>" +
         '<tr><td>Remise % <input class="cell-inp" style="width:70px;margin-left:6px" inputmode="decimal" data-chg="ben" data-k="discount" value="' + frp(ben.discount) + '"' + dis + ' aria-label="Remise en %"></td><td class="amt">' + eur(t.discountedImmediate) + '</td><td class="amt">' + eur(t.discountedDeferred) + "</td></tr>" +
         '<tr><td>Pénalités</td><td class="amt">' + bin("penalization", ben.penalization) + '</td><td class="amt">' + bin("deferredPenalization", ben.deferredPenalization) + "</td></tr>" +
@@ -1252,18 +1323,17 @@ body.dragging .drop-ov { display: grid; }
     const lost = r2(T - M.imm - M.def - M.withheld - M.unassigned);
     const flow = '<section class="card flow" aria-label="Du dommage à l\'indemnité"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>Du dommage à l\'indemnité</h3><span class="small muted">' + eur(T) + " de dommages " + (S.ttc ? "TTC" : "HT") + ", tous bénéficiaires</span></div>" +
       '<div class="flow-bar" role="img" aria-label="Immédiat ' + eur(M.imm) + ", différé " + eur(M.def) + '">' + seg(M.imm, "var(--accent)") + seg(M.def, "var(--tape)") + seg(M.withheld, "var(--ink-3)") + seg(lost, "var(--bad)") + seg(M.unassigned, "var(--line-2)") + "</div>" +
-      '<div class="legend"><span><i style="background:var(--accent)"></i>Immédiat ' + eur(M.imm) + '</span><span><i style="background:var(--tape)"></i>Différé ' + eur(M.def) + '</span><span><i style="background:var(--ink-3)"></i>Franchises, pénalités, remises ' + eur(M.withheld) + '</span><span><i style="background:var(--bad)"></i>Vétusté non récupérable et plafonds ' + eur(Math.max(0, lost)) + '</span><span><i style="background:var(--line-2)"></i>Non ventilé ' + eur(M.unassigned) + "</span></div>" +
-      '<div class="pay">' + M.tots.map((x) => '<div><span class="lbl">' + esc(x.b.name) + '</span><b class="mono" style="font-size:18px">' + eur(x.t.totalImmediate + x.t.totalDeferred) + '</b><span class="small muted">' + eur(x.t.totalImmediate) + " immédiat · " + eur(x.t.totalDeferred) + " différé</span></div>").join("") + "</div></section>";
+      '<div class="legend"><span><i style="background:var(--accent)"></i>Immédiat ' + eur(M.imm) + '</span><span><i style="background:var(--tape)"></i>Différé ' + eur(M.def) + '</span><span><i style="background:var(--ink-3)"></i>Franchises, pénalités, remises ' + eur(M.withheld) + '</span><span><i style="background:var(--bad)"></i>Vétusté non récupérable et plafonds ' + eur(Math.max(0, lost)) + '</span><span><i style="background:var(--line-2)"></i>Non ventilé ' + eur(M.unassigned) + "</span></div></section>";
     const indIss = M.iss.filter((x) => x.tab === "indemnisation");
     return '<div class="page-head"><div><h1>Indemnisation</h1><p class="muted">Position sur les garanties, bénéficiaires et ventilation sur un seul écran, avec les règles de calcul d\'Eureka Chiffrage.</p></div></div>' +
       (ro ? '<div class="ro-note">Estimation « ' + esc(STATUS[S.status]) + " » : lecture seule.</div>" : "") +
       (cErr ? '<div class="alert bad" role="alert" style="margin-bottom:14px"><span>' + esc(cErr) + "</span></div>" : "") +
       (indIss.filter((x) => x.text !== cErr).length ? '<div class="alert warn" style="margin-bottom:14px"><span>' + indIss.filter((x) => x.text !== cErr).map((x) => esc(x.text)).join(" · ") + "</span></div>" : "") +
       '<div class="ind"><div class="ind-col"><div class="blk-h"><span class="n">1</span><h2>Position sur les garanties</h2></div>' + covs +
-      '<div class="blk-h"><span class="n">2</span><h2>Bénéficiaires</h2></div>' + bens + benForm +
+      '<div class="blk-h"><span class="n">2</span><h2>Bénéficiaires</h2></div>' + bens + totCard + benForm +
       (S.benForm ? "" : '<button type="button" class="btn" data-act="ben-add"' + dis + ">+ Ajouter un bénéficiaire</button>") +
       '<div class="blk-h"><span class="n">4</span><h2>Position de l\'assuré</h2></div><div class="card cov"><label class="lbl" for="position">Position de l\'assuré sur l\'indemnisation <span style="color:var(--bad)">*</span></label><select class="inp" id="position" data-chg="position"' + dis + '><option value="">À sélectionner</option>' + POSITIONS.map((p) => "<option" + (p === S.position ? " selected" : "") + ">" + esc(p) + "</option>").join("") + "</select></div></div>" +
-      '<div class="ind-col"><div class="blk-h"><span class="n">3</span><h2>Indemnisation</h2><span class="small muted">lignes regroupées par nature, détail, mode et bénéficiaire</span></div>' + right + flow + "</div></div>";
+      '<div class="ind-col right"><div class="blk-h"><span class="n">3</span><h2>Indemnisation</h2><span class="small muted">lignes regroupées par nature, détail, mode et bénéficiaire</span></div>' + flow + right + "</div></div>";
   }
 
   // ================= onglet Synthèse =================
@@ -1371,7 +1441,8 @@ body.dragging .drop-ov { display: grid; }
       }
     },
     "cancel-room": () => { S.pending = null; S.pendingType = S.pendingName = null; render(); },
-    "est-room": (el) => { S.estRoom = el.dataset.room; render(); },
+    "est-room": (el) => { S.estRoom = el.dataset.room; S.estFilter = el.dataset.room; render(); },
+    "est-all": () => { S.estFilter = null; render(); },
     res: (el) => activate(cmdResults()[+el.dataset.i]),
     "hb-cancel": () => { S.hb = null; render(); },
     "del-line": (el) => { const l = line(+el.dataset.id); if (mut(() => { S.lines = S.lines.filter((x) => x.id !== +el.dataset.id); })) toast("Ligne supprimée : " + (l ? l.name : "") + ". Ctrl+Z pour annuler."); },
@@ -1674,7 +1745,7 @@ body.dragging .drop-ov { display: grid; }
     })) toast((f.id ? "Bien modifié : " : "Bien ajouté : ") + name);
   }
   function viewMobilier(c) {
-    const items = c.L.filter((l) => l.kind === "mbv").sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1));
+    const items = c.L.filter((l) => l.kind === "mbv" && (!S.estFilter || l.room === S.estFilter)).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1));
     const stTone = (s) => (s === "Bien volé" ? "bad" : s === "Réparable" ? "ok" : "warn");
     const cards = items.map((l) => {
       const age = yearsBetween(l.purchaseDate, EVENT_DATE), fl = flags(l), rm = room(l.room);
@@ -1688,8 +1759,8 @@ body.dragging .drop-ov { display: grid; }
         '<div class="mbv-foot"><span class="tag nat">TypeBien ' + esc(MBV_CATS[l.d] ? MBV_CATS[l.d].type : "?") + '</span><span class="tag co2">' + kg(l.co2) + ' CO2e</span><button type="button" class="btn ghost" style="margin-left:auto" data-act="edit-mbv" data-id="' + l.id + '">Modifier</button></div></article>';
     }).join("");
     return (S.mbvForm ? mbvForm() : "") +
-      (items.length ? '<div class="mbv-grid">' + cards + "</div>" : '<div class="empty">Aucun bien mobilier. Ajoutez-en un, ou importez un chiffrage Excel qui en contient.</div>') +
-      '<p class="small faint">Valeur à neuf saisie HT ; vétusté selon le barème de la catégorie à la date du sinistre (02/10/2026), modifiable, ou montant saisi. Correspondance des catégories avec les TypeBien Sinapps proposée, à valider. Barèmes et facteurs carbone fictifs.</p>';
+      '<div class="gallery">' + (items.length ? '<div class="mbv-grid">' + cards + "</div>" : '<div class="empty">Aucun bien mobilier' + (S.estFilter ? " dans cette pièce" : "") + ". Ajoutez-en un, ou importez un chiffrage Excel qui en contient.</div>") +
+      '<p class="small faint" style="margin-top:12px">Valeur à neuf saisie HT ; vétusté selon le barème de la catégorie à la date du sinistre (02/10/2026), modifiable, ou montant saisi. Correspondance des catégories avec les TypeBien Sinapps proposée, à valider. Barèmes et facteurs carbone fictifs.</p></div>';
   }
 
   // ================= import : devis, facture, chiffrage Excel (lecture sans IA) =================
