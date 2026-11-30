@@ -5,14 +5,14 @@
 <style>
 /* Mise en page : barre de dossier sombre et fixe (onglets + chiffres en direct), puis l'onglet actif ; plan sur papier quadrillé, cotes en jaune mètre-ruban */
 :root {
-  --bg: #EEF1F5; --surface: #FFFFFF; --surface-2: #F6F8FA; --sunken: #E5E9EF; --line: #DCE1E8; --line-2: #C6CDD8;
-  --ink: #0D1726; --ink-2: #4A576B; --ink-3: #7F8A9C;
-  --accent: #2349E6; --accent-ink: #FFFFFF; --accent-soft: #E7ECFE; --accent-text: #1735B3;
+  --bg: #F4F5F7; --surface: #FFFFFF; --surface-2: #F8F9FB; --sunken: #EEF0F3; --line: #E3E6EB; --line-2: #CED3DB;
+  --ink: #111827; --ink-2: #4B5563; --ink-3: #8A93A3;
+  --accent: #2E59E8; --accent-ink: #FFFFFF; --accent-soft: #EBF0FE; --accent-text: #1D44C8;
   --tape: #F4B400; --tape-ink: #2B2100; --tape-soft: #FFF4CC;
   --carbon: #0E8159; --carbon-soft: #DFF3EA;
   --ok: #17703F; --ok-bg: #E1F2E8; --warn: #8A5200; --warn-bg: #FFF0D6; --bad: #B4231B; --bad-bg: #FDE7E5;
-  --bar: #0D1726; --bar-2: #18243A; --bar-ink: #FFFFFF; --bar-mute: #9AA6BA; --bar-line: #26344D;
-  --paper: #FBFCFD; --grid: rgba(35, 73, 230, .07); --grid-major: rgba(35, 73, 230, .14);
+  --bar: #FFFFFF; --bar-2: #F4F5F7; --bar-ink: #111827; --bar-mute: #6B7280; --bar-line: #E3E6EB;
+  --paper: #FFFFFF; --grid: rgba(17, 24, 39, .045); --grid-major: rgba(17, 24, 39, .085);
   --wall: #0D1726; --room: #FFFFFF; --room-sel: #E7ECFE;
   --shadow: 0 1px 2px rgba(13, 23, 38, .06), 0 10px 30px rgba(13, 23, 38, .07);
   --font: "Inter", "Segoe UI", system-ui, sans-serif;
@@ -27,7 +27,7 @@
     --tape: #FFC933; --tape-ink: #2B2100; --tape-soft: #3A3011;
     --carbon: #52D3A2; --carbon-soft: #0F3127;
     --ok: #86D9A6; --ok-bg: #12301F; --warn: #F4C576; --warn-bg: #36290F; --bad: #FF8E85; --bad-bg: #3A1614;
-    --bar: #060B15; --bar-2: #0F1828; --bar-ink: #FFFFFF; --bar-mute: #8B97AC; --bar-line: #1E2A41;
+    --bar: #111A2A; --bar-2: #172136; --bar-ink: #E9EEF6; --bar-mute: #8B97AC; --bar-line: #223048;
     --paper: #0E1625; --grid: rgba(123, 151, 255, .07); --grid-major: rgba(123, 151, 255, .15);
     --wall: #E9EEF6; --room: #131D30; --room-sel: #1A2650;
     --shadow: none; color-scheme: dark;
@@ -40,7 +40,7 @@
   --tape: #FFC933; --tape-ink: #2B2100; --tape-soft: #3A3011;
   --carbon: #52D3A2; --carbon-soft: #0F3127;
   --ok: #86D9A6; --ok-bg: #12301F; --warn: #F4C576; --warn-bg: #36290F; --bad: #FF8E85; --bad-bg: #3A1614;
-  --bar: #060B15; --bar-2: #0F1828; --bar-ink: #FFFFFF; --bar-mute: #8B97AC; --bar-line: #1E2A41;
+  --bar: #111A2A; --bar-2: #172136; --bar-ink: #E9EEF6; --bar-mute: #8B97AC; --bar-line: #223048;
   --paper: #0E1625; --grid: rgba(123, 151, 255, .07); --grid-major: rgba(123, 151, 255, .15);
   --wall: #E9EEF6; --room: #131D30; --room-sel: #1A2650;
   --shadow: none; color-scheme: dark;
@@ -435,6 +435,60 @@ body.dragging .drop-ov { display: grid; }
 :root[data-theme="dark"] .o-lawn, :root[data-theme="dark"] .o-water, :root[data-theme="dark"] .o-deck, :root[data-theme="dark"] .o-edge, :root[data-theme="dark"] .o-path { fill-opacity: .3; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .o-lawn, :root:not([data-theme="light"]) .o-water, :root:not([data-theme="light"]) .o-deck, :root:not([data-theme="light"]) .o-edge, :root:not([data-theme="light"]) .o-path { fill-opacity: .3; } }
 
+/* ergonomie : barre claire, étapes numérotées, vue simple, panneau de détail, sections repliables */
+.bar { border-bottom: 1px solid var(--bar-line); }
+.bar::after { display: none; }
+.case { color: var(--bar-mute); }
+.case b { color: var(--bar-ink); }
+.tabs { background: transparent; border: 0; padding: 0; gap: 2px; }
+.tabs a { color: var(--bar-mute); padding: 8px 12px; border-radius: 10px; font-weight: 600; position: relative; }
+.tabs a:hover { background: var(--bar-2); color: var(--bar-ink); }
+.tabs a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); }
+.tabs .num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11.5px var(--font); background: var(--sunken); color: var(--ink-2); flex: none; }
+.tabs .num.ok { background: var(--ok-bg); color: var(--ok); }
+.tabs a[aria-current="page"] .num { background: var(--accent); color: var(--accent-ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fig span, .ring small { color: var(--bar-mute); }
+.fig b { color: var(--bar-ink); }
+.fig.co2 b { color: var(--carbon); }
+.ring { color: var(--bar-ink); }
+.head-acts { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.view-seg { min-width: 210px; }
+.lines.simple td { padding-block: 10px; }
+.name-btn { border: 0; background: none; padding: 0; text-align: left; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.name-btn:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.line-meta { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.line-meta .linked { color: var(--warn); }
+.line-meta .fl-warn, .line-meta .fl-info { color: var(--warn); font-weight: 600; }
+.line-meta .fl-bad { color: var(--bad); font-weight: 600; }
+.open-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 18px; line-height: 1; }
+.open-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+.lines tr.open td { background: var(--accent-soft); }
+.lines tr.open td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.drawer { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-color: var(--accent); }
+.dr-h { display: flex; gap: 10px; align-items: flex-start; }
+.dr-h h3 { font-size: 16px; margin-top: 2px; }
+.dr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dr-grid .full { grid-column: 1 / -1; }
+.dr-grid .lbl { display: block; margin-bottom: 3px; }
+.dr-q { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dr-q .inp { max-width: 120px; }
+.dr-v { padding: 7px 0; }
+.inp.calc { font-style: italic; color: var(--ink-3); background: var(--surface-2); }
+.inp.hl { font-weight: 700; }
+.dr-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.danger { color: var(--bad); }
+details.acc { display: block; }
+details.acc > summary { list-style: none; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+details.acc > summary::-webkit-details-marker { display: none; }
+details.acc > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg); margin-left: 4px; transition: transform .15s; flex: none; }
+details.acc[open] > summary::after { transform: rotate(-135deg); }
+.acc-meta { margin-left: auto; font-size: 12.5px; color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.acc-b { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.side details.acc { padding: 14px 16px; }
+.recap details.acc { padding: 14px 16px; }
+.recap .acc-b.alts { padding: 0; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { details.acc > summary::after { transition: none; } }
 /* sélection, duplication, saisie dans les deux sens */
 .lines th.sel, .lines td.sel { width: 34px; padding-right: 0; }
 .lines td.sel input, .lines th.sel input, .mbv-pick { accent-color: var(--accent); width: 16px; height: 16px; }
@@ -454,6 +508,11 @@ body.dragging .drop-ov { display: grid; }
 .mi .cell-inp.calc { color: var(--ink-3); background: var(--surface-2); }
 .mi.hl { grid-column: 1 / -1; }
 .mi.hl .cell-inp { font-weight: 700; font-size: 14px; }
+
+/* indemnisation : vue simple sans le détail contractuel */
+table.vent.simple tr > :nth-child(4), table.vent.simple tr > :nth-child(5), table.vent.simple tr > :nth-child(6), table.vent.simple tr > :nth-child(9), table.vent.simple tr > :nth-child(10) { display: none; }
+table.vent.simple { min-width: 640px; }
+.lines.simple { min-width: 760px; }
 /* plusieurs localisations */
 .res-wrap { display: flex; gap: 4px; align-items: stretch; }
 .res-wrap .res { flex: 1; min-width: 0; }
@@ -783,7 +842,7 @@ dialog { overflow: auto; }
     return st;
   }
   const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "position", "status", "co2Saved", "nextId", "nextObj"];
-  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null });
+  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null });
   let S = Object.assign(initial(), UI0());
   const undo = [];
 
@@ -1158,7 +1217,7 @@ dialog { overflow: auto; }
     { id: "indemnisation", label: "Indemnisation", icon: '<path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
     { id: "synthese", label: "Synthèse", icon: '<path d="M3 13V8M8 13V3M13 13V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
   ];
-  const shown = { vd: null, co2: null };
+  const shown = { dmg: null, co2: null };
   function renderBar(M) {
     const iss = M.iss, tabOk = {
       localisation: !M.soft.length,
@@ -1169,17 +1228,17 @@ dialog { overflow: auto; }
     const n = iss.length, total = Math.max(1, M.c.L.length + 4), pct = n ? Math.max(0.08, 1 - n / total) : 1, C = 2 * Math.PI * 15;
     document.getElementById("bar").innerHTML =
       '<div class="wrap gutter bar-in">' +
-      '<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2349E6"/><path d="M8 9h14M8 15h9M8 21h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="15" r="2.4" fill="#F4B400"/></svg><span class="bt">Eureka Chiffrage</span></div>' +
+      '<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2E59E8"/><path d="M8 9h14M8 15h9M8 21h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="15" r="2.4" fill="#F4B400"/></svg><span class="bt">Eureka Chiffrage</span></div>' +
       '<div class="case"><b>27FP260071606A01</b><span>Dégât des eaux · Camille Exemple</span></div>' +
-      '<nav class="tabs" aria-label="Étapes du chiffrage">' + TABS.map((t) => '<a href="#' + t.id + '"' + (S.tab === t.id ? ' aria-current="page"' : "") + '><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">' + t.icon + "</svg>" + t.label + '<span class="st' + (tabOk[t.id] ? " ok" : "") + '" aria-label="' + (tabOk[t.id] ? "terminé" : "à compléter") + '"></span></a>').join("") + "</nav>" +
+      '<nav class="tabs" aria-label="Étapes du chiffrage">' + TABS.map((t, i) => '<a href="#' + t.id + '"' + (S.tab === t.id ? ' aria-current="page"' : "") + '><span class="num' + (tabOk[t.id] ? " ok" : "") + '" aria-hidden="true">' + (tabOk[t.id] && S.tab !== t.id ? "✓" : i + 1) + "</span>" + t.label + '<span class="sr-only">' + (tabOk[t.id] ? " : terminé" : " : à compléter") + "</span></a>").join("") + "</nav>" +
       '<div class="dock">' +
-      '<div class="fig"><span>Vétusté déduite ' + (S.ttc ? "TTC" : "HT") + '</span><b id="fig-vd">' + eur(shown.vd == null ? M.c.T.vd : shown.vd) + "</b></div>" +
+      '<div class="fig"><span>Montant des dommages ' + (S.ttc ? "TTC" : "HT") + '</span><b id="fig-dmg">' + eur(shown.dmg == null ? M.c.T.base : shown.dmg) + "</b></div>" +
       '<div class="fig co2"><span>Empreinte</span><b id="fig-co2">' + kg(shown.co2 == null ? M.c.T.co2 : shown.co2) + " CO2e</b></div>" +
-      '<a class="ring" href="#synthese" title="Points bloquants avant « Indemnisations vérifiées »"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="#26344D" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="' + (n ? "#F4B400" : "#3CC57C") + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 19 19)"/>' + (n ? '<text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter, sans-serif">' + n + "</text>" : '<path d="M13 19.5l4 4 8-8" fill="none" stroke="#3CC57C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>') + "</svg><span><small>" + esc(STATUS[S.status]) + "</small><strong>" + (n ? n + " à régler" : "Prêt à vérifier") + "</strong></span></a>" +
+      '<a class="ring" href="#synthese" title="Points à régler avant de vérifier l\'estimation"><svg width="34" height="34" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--sunken)" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="' + (n ? "var(--tape)" : "var(--ok)") + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 19 19)"/>' + (n ? '<text x="19" y="23.5" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" font-family="Inter, sans-serif">' + n + "</text>" : '<path d="M13 19.5l4 4 8-8" fill="none" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>') + "</svg><span><small>" + esc(STATUS[S.status]) + "</small><strong>" + (n ? n + " à régler" : "Prêt à vérifier") + "</strong></span></a>" +
       '<button type="button" class="bar-btn" data-act="undo"' + (undo.length ? "" : " disabled") + ' title="Annuler la dernière action (Ctrl+Z)" aria-label="Annuler">↶</button>' +
       '<button type="button" class="bar-btn" data-act="reset" title="Remettre la démonstration à zéro" aria-label="Recommencer la démonstration">↺</button>' +
       "</div></div>";
-    animateFig("vd", M.c.T.vd, eur, "fig-vd", "");
+    animateFig("dmg", M.c.T.base, eur, "fig-dmg", "");
     animateFig("co2", M.c.T.co2, kg, "fig-co2", " CO2e");
   }
   const anim = {};
@@ -1342,6 +1401,8 @@ dialog { overflow: auto; }
       '<select class="inp" id="el-preset" aria-label="Élément">' + list.map((p) => '<option value="' + esc(p.label) + '">' + esc(p.label) + (p.w || p.h ? " · " + (p.w ? fr(p.w) + " × " : "") + fr(p.h) + " m" : "") + "</option>").join("") + "</select>" +
       '<button type="button" class="btn primary" data-act="el-add" data-target="' + t + '">Ajouter</button></div>';
   }
+  const ACC_END = "</div></details>";
+  function accOpen(key, title, meta, def) { return '<details class="card acc" data-acc="' + key + '"' + ((S.acc[key] != null ? S.acc[key] : def) ? " open" : "") + '><summary><h3>' + title + '</h3><span class="acc-meta">' + meta + '</span></summary><div class="acc-b">'; }
   function structuresCard(r) {
     const ss = structures(r), dim = (id, k, v, lab) => '<input class="inp" data-chg="el-dim" data-id="' + id + '" data-k="' + k + '" value="' + fr(v) + '" aria-label="' + lab + '">';
     let rows = "";
@@ -1358,9 +1419,9 @@ dialog { overflow: auto; }
       }
       rows += "</div>";
     });
-    return '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><h3>Structures et éléments</h3><span class="small faint">surface déduite / brute</span><button type="button" class="btn ghost" style="margin-left:auto;padding:0" data-act="st-toggle" data-idx="all">' + (S.openStruct === "all" ? "Replier" : "Tout déplier") + "</button></div>" +
+    return accOpen("struct", "Structures et éléments", ss.length + " structures", false) + '<div style="display:flex;align-items:baseline;gap:8px"><span class="small faint">surface déduite / brute</span><button type="button" class="btn ghost" style="margin-left:auto;padding:0" data-act="st-toggle" data-idx="all">' + (S.openStruct === "all" ? "Tout replier" : "Tout déplier") + "</button></div>" +
       '<div class="st-list">' + rows + "</div>" + elementPicker(r) +
-      '<p class="small faint">Comme dans Eureka Chiffrage : chaque élément est déduit de sa structure, une porte raccourcit la plinthe du mur. Bas de faïence, crédence, soubassement et escalier sont des ajouts du prototype.</p></div>';
+      '<p class="small faint">Comme dans Eureka Chiffrage : chaque élément est déduit de sa structure, une porte raccourcit la plinthe du mur. Bas de faïence, crédence, soubassement et escalier sont des ajouts du prototype.</p>' + ACC_END;
   }
   /** Localisations hors plan : coupe, élévation ou vue de dessus, à l'échelle */
   function outsideSvg(r) {
@@ -1494,22 +1555,22 @@ dialog { overflow: auto; }
     let side = "";
     if (r) {
       const m = measures(r), g = gapOf(r), rl = linesOf(r.id, c), w = S.selWall != null ? r.walls[S.selWall] : null, sm = suggestModel(r);
-      side = '<div class="card">' +
+      side = accOpen("mesures", "Pièce et cotes", fr(m.floor) + " m² · " + r.walls.length + " murs", true) +
         '<div style="display:flex;gap:10px;align-items:flex-end"><div class="field" style="flex:1"><label for="room-name">Pièce</label><input class="inp" id="room-name" data-chg="room-name" value="' + esc(r.name) + '"></div>' +
         '<div class="field" style="width:110px"><label for="room-h">Hauteur (m)</label><input class="inp mono" id="room-h" data-chg="room-h" inputmode="decimal" value="' + fr(r.H) + '"></div></div>' +
         '<div class="metrics">' + [["Sol", m.floor, "m²"], ["Plafond", m.ceiling, "m²"], ["Murs", m.walls, "m²"], ["Périmètre", m.perimeter, "m"], ["Plinthes", m.skirting, "m"], ["Zones abîmées", m.zone, "m²"]].concat(m.faience ? [["Faïence", m.faience, "m²"]] : []).concat(m.stairs ? [["Escalier", m.stairs, "m²"]] : []).map((x) => '<div class="metric"><span>' + x[0] + "</span><b>" + fr(x[1]) + " " + x[2] + "</b></div>").join("") + "</div>" +
         (g ? '<div class="alert bad"><span>Les cotes ne ferment pas la pièce : écart de <b class="mono">' + fr(Math.hypot(g[0], g[1])) + ' m</b>.</span><button type="button" class="btn" data-act="fix-gap">Ajuster le mur opposé</button></div>' : "") +
         '<div class="lbl">Cotes des murs <span class="faint" style="font-weight:500">· écrivez au stylet dans le champ</span>' + (g ? "" : ' <span class="tag ok" id="closed-ok">pièce fermée</span>') + "</div>" +
-        '<div class="walls">' + r.walls.map((x, i) => '<div class="wall-row' + (S.selWall === i ? " sel" : "") + '"><button type="button" data-act="sel-wall" data-wall="' + i + '">Mur ' + (i + 1) + " " + arrow(x.dir) + '</button><input id="wall-' + i + '" data-chg="wall-len" data-wall="' + i + '" inputmode="decimal" value="' + fr(x.len) + '" aria-label="Longueur du mur ' + (i + 1) + ' en mètres"></div>').join("") + "</div></div>";
+        '<div class="walls">' + r.walls.map((x, i) => '<div class="wall-row' + (S.selWall === i ? " sel" : "") + '"><button type="button" data-act="sel-wall" data-wall="' + i + '">Mur ' + (i + 1) + " " + arrow(x.dir) + '</button><input id="wall-' + i + '" data-chg="wall-len" data-wall="' + i + '" inputmode="decimal" value="' + fr(x.len) + '" aria-label="Longueur du mur ' + (i + 1) + ' en mètres"></div>').join("") + "</div>" + ACC_END;
       side += structuresCard(r);
-      side += '<div class="card"><h3>' + (w ? "Mur " + (S.selWall + 1) + " · élévation" : "Élévation d'un mur") + "</h3>" +
+      side += accOpen("elev", "Élévation et zone abîmée", w ? "Mur " + (S.selWall + 1) : "choisir un mur", S.selWall != null) +
         (w ? '<p class="small muted">Glissez sur le mur pour hachurer la partie abîmée : sa surface alimente les prestations liées à la zone.</p>' + elevSvg(r, S.selWall) +
           r.zones.filter((z) => z.wall === S.selWall).map((z) => '<div class="open-row" style="grid-template-columns:minmax(0,1fr) auto 28px"><span>Zone abîmée ' + fr(z.w) + " × " + fr(z.h) + ' m</span><b class="mono">' + fr(z.w * z.h) + ' m²</b><button type="button" class="x" data-act="del-zone" data-id="' + z.id + '" aria-label="Retirer la zone">×</button></div>').join("")
-          : '<p class="small muted">Touchez un mur sur le plan ou une cote pour voir son élévation.</p>') + "</div>";
-      side += '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><h3>Chiffrage de la pièce</h3><span class="small faint">' + rl.length + " ligne" + (rl.length > 1 ? "s" : "") + " · " + eur(sum(rl, "priceWithObs")) + "</span></div>" +
+          : '<p class="small muted">Touchez un mur sur le plan ou une cote pour voir son élévation.</p>') + ACC_END;
+      side += accOpen("chif", "Chiffrage de la pièce", rl.length + " ligne" + (rl.length > 1 ? "s" : "") + " · " + eur(sum(rl, "base")), true) +
         (rl.length ? "" : '<p class="small muted">Rien n\'est encore chiffré ici. Un modèle crée les lignes avec les quantités du plan.</p>') +
         '<div class="model"><div style="flex:1;min-width:0"><b>' + esc(sm.name) + '</b><div class="small muted">' + sm.items.length + ' prestations · quantités tirées du plan</div></div><button type="button" class="btn primary" data-act="apply-model" data-model="' + sm.id + '">Appliquer</button></div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="go-est" data-room="' + r.id + '">Chiffrer dans Estimations</button><button type="button" class="btn ghost" data-act="del-room">Supprimer la pièce</button></div></div>';
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="go-est" data-room="' + r.id + '">Chiffrer dans Estimations</button><button type="button" class="btn ghost" data-act="del-room">Supprimer la pièce</button></div>' + ACC_END;
     } else side = '<div class="card"><p class="muted">Touchez une pièce pour voir ses mesures, ou tracez-en une nouvelle.</p></div>';
     let naming = "";
     if (S.pending) {
@@ -1586,9 +1647,37 @@ dialog { overflow: auto; }
   }
   function nameOfRoom(id) { const r = room(id); return r ? r.name : "sans pièce"; }
   function vatOpts(v) { return VAT.map((x) => '<option value="' + x + '"' + (x === v ? " selected" : "") + ">" + fr(x, 1).replace(",0", "") + " %</option>").join(""); }
+  const viewSeg = () => '<div class="seg two view-seg" role="radiogroup" aria-label="Affichage"><button type="button" role="radio" aria-pressed="' + !S.detail + '" aria-checked="' + !S.detail + '" data-act="detail" data-v="0">Vue simple</button><button type="button" role="radio" aria-pressed="' + !!S.detail + '" aria-checked="' + !!S.detail + '" data-act="detail" data-v="1">Vue détaillée</button></div>';
+  /** Panneau de détail d'une ligne : tous les champs, sans encombrer le tableau */
+  function lineDrawer(l, c) {
+    const regime = S.ttc ? "TTC" : "HT", opts = (o, v) => o.map((x) => '<option value="' + esc(x) + '"' + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
+    const sib = l.grp ? c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)) : [];
+    const f = (lab, inner, wide) => '<div class="field' + (wide ? " full" : "") + '"><span class="lbl">' + lab + "</span>" + inner + "</div>";
+    const inp = (k, v, extra) => '<input class="inp mono num' + (extra && extra.calc ? " calc" : "") + (extra && extra.hl ? " hl" : "") + '" data-chg="' + k + '" data-id="' + l.id + '" value="' + v + '" inputmode="decimal"' + (extra && extra.title ? ' title="' + extra.title + '"' : "") + ">";
+    return '<div class="card drawer" aria-label="Détail de la ligne"><div class="dr-h"><div style="min-width:0"><span class="small faint mono">' + l.lineIndex + " · " + esc(l.source || "") + '</span><h3>' + esc(l.name) + '</h3></div><button type="button" class="x" data-act="close-line" aria-label="Fermer le détail">×</button></div>' +
+      '<div class="dr-grid">' +
+      f("Désignation", '<input class="inp" data-chg="line-name" data-id="' + l.id + '" value="' + esc(l.name) + '">', true) +
+      f("Localisation", '<select class="inp" data-chg="line-room" data-id="' + l.id + '">' + S.rooms.map((r) => '<option value="' + r.id + '"' + (r.id === l.room ? " selected" : "") + ">" + esc(r.name) + "</option>").join("") + "</select>", true) +
+      f("Nature Sinapps", '<select class="inp" data-chg="line-n" data-id="' + l.id + '"><option value="">Choisir…</option>' + opts(Object.keys(NATURES), l.n) + "</select>") +
+      f("Détail", '<select class="inp" data-chg="line-d" data-id="' + l.id + '"><option value="">Choisir…</option>' + (l.n ? opts(NATURES[l.n] || [], l.d) : "") + "</select>") +
+      f("Quantité", l.link ? '<div class="dr-q"><b class="mono">' + fr(l.q) + " " + l.unit + '</b><span class="tag plan">plan · ' + LINK[l.link] + '</span><button type="button" class="btn ghost" data-act="unlink-qty" data-id="' + l.id + '">Saisir à la main</button></div>' : '<div class="dr-q">' + inp("qty", fr(l.q)) + '<span class="small faint">' + esc(l.unit) + "</span></div>", true) +
+      f("Prix unitaire HT", inp("pu", fr4(l.pu))) +
+      f("TVA", '<select class="inp" data-chg="vat" data-id="' + l.id + '">' + vatOpts(l.vat) + "</select>") +
+      f("Montant HT", '<div class="dr-v mono">' + eur(l.priceNoVAT) + "</div>") +
+      f("Montant TTC", inp("line-ttc", fr(l.priceWithVAT), { title: "Saisir le TTC recalcule le prix unitaire HT" })) +
+      f("Vétusté %", inp("vet", blank(l.obsIn) ? frp(l.obsPct) : frp(l.base ? l.obsAmount / l.base * 100 : 0), { calc: !blank(l.obsIn) })) +
+      f("Vétusté €", inp("obs-in", fr(l.obsAmount), { calc: blank(l.obsIn) })) +
+      f("Après vétusté " + regime, inp("line-vd", fr(l.priceWithObs), { hl: true, title: "Saisir le montant après vétusté recalcule la vétusté" }), true) +
+      f("Mode d'indemnisation", '<select class="inp" data-chg="mode" data-id="' + l.id + '"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + '>Indemnité pécuniaire (IP)</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ">Réparation en nature (REN)</option></select>" + (l.beneficiaryName ? '<span class="small faint">Réparateur : ' + esc(l.beneficiaryName) + "</span>" : ""), true) +
+      f("Empreinte carbone", '<div class="dr-v"><b class="mono" style="color:var(--carbon)">' + fr(l.co2t, 1) + ' kg CO2e</b> <span class="small faint">' + fr(l.co2, 1) + " kg/" + esc(l.unit) + "</span></div>", true) +
+      "</div>" +
+      (sib.length ? '<div class="alert info"><span>Ligne liée à : ' + esc(sib.join(", ")) + ". Prix, TVA, vétusté et mode se modifient ensemble.</span><button type=\"button\" class=\"btn\" data-act=\"unlink\" data-id=\"" + l.id + '">Délier</button></div>' : "") +
+      flags(l).map((x) => '<div class="flag-in ' + x.tone + '"><span>' + esc(x.text) + "</span>" + (x.fix ? '<button type="button" class="btn" data-act="' + x.act + '" data-id="' + l.id + '">' + esc(x.fix) + "</button>" : "") + "</div>").join("") +
+      '<div class="dr-acts"><button type="button" class="btn" data-act="dup-line" data-id="' + l.id + '">⧉ Dupliquer</button><button type="button" class="btn" data-act="multi-line" data-id="' + l.id + '">Appliquer à d\'autres localisations</button><button type="button" class="btn ghost danger" data-act="del-line" data-id="' + l.id + '">Supprimer</button></div></div>';
+  }
   function viewEstimations(M) {
-    const c = M.c, tr = room(S.estRoom), regime = S.ttc ? "TTC" : "HT";
-    const chips = '<button type="button" class="chip" data-act="est-all" aria-pressed="' + !S.estFilter + '">Toutes <small>' + eur0(sum(c.L, "priceWithObs")) + "</small></button>" + S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estFilter === r.id) + '"' + (S.estRoom === r.id ? ' data-target="1"' : "") + '>' + kindIcon(r.kind) + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "priceWithObs")) : "à chiffrer") + "</small></button>"; }).join("");
+    const c = M.c, tr = room(S.estRoom), regime = S.ttc ? "TTC" : "HT", det = !!S.detail;
+    const chips = '<button type="button" class="chip" data-act="est-all" aria-pressed="' + !S.estFilter + '">Toutes <small>' + eur0(sum(c.L, "base")) + "</small></button>" + S.rooms.map((r) => { const rl = linesOf(r.id, c); return '<button type="button" class="chip" data-act="est-room" data-room="' + r.id + '" aria-pressed="' + (S.estFilter === r.id) + '"' + (S.estRoom === r.id ? ' data-target="1"' : "") + ">" + kindIcon(r.kind) + esc(r.name) + " <small>" + (rl.length ? eur0(sum(rl, "base")) : "à chiffrer") + "</small></button>"; }).join("");
     let hb = "";
     if (S.hb) {
       const n = S.hb.n, opts = (o, v) => o.map((x) => "<option" + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
@@ -1605,54 +1694,66 @@ dialog { overflow: auto; }
         '<div class="full" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="small muted">Pièce : <b>' + esc(tr ? tr.name : "—") + '</b>. La ligne ne part pas vers Sinapps sans nature ni détail.</span><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn" data-act="hb-cancel">Annuler</button><button type="submit" class="btn primary">Ajouter la ligne</button></span></div>' +
         '<p class="full small" id="hb-err" style="color:var(--bad)" hidden></p></form>';
     }
+    const cols = det ? 13 : 8;
     let rows = "";
     S.rooms.concat([{ id: null, name: "Sans pièce" }]).forEach((r) => {
       if (S.estFilter && r.id !== S.estFilter) return;
       const rl = c.L.filter((l) => !l.kind && (l.room || null) === r.id).sort((a, b) => (a.lineIndex < b.lineIndex ? -1 : 1)); if (!rl.length) return;
       const allSel = rl.every((l) => S.selLines.indexOf(l.id) >= 0);
-      rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-room" data-room="' + (r.id || "") + '"' + (allSel ? " checked" : "") + ' aria-label="Sélectionner les lignes de ' + esc(r.name) + '"></td><td colspan="8">' + esc(r.name) + (r.id ? ' <span class="small faint" style="font-weight:500">· ' + fr(measures(r).floor) + " m² au sol</span>" : "") + '</td><td class="amt">' + eur(sum(rl, "base")) + '</td><td class="amt">' + eur(sum(rl, "priceWithObs")) + '</td><td class="amt" style="color:var(--carbon)">' + kg(sumf(rl, "co2t")) + "</td><td></td></tr>";
+      rows += '<tr class="room-h' + (r.id === S.estRoom ? " target" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-room" data-room="' + (r.id || "") + '"' + (allSel ? " checked" : "") + ' aria-label="Sélectionner les lignes de ' + esc(r.name) + '"></td><td colspan="' + (det ? 8 : 4) + '">' + (r.id ? kindIcon(room(r.id).kind) + " " : "") + esc(r.name) + ' <span class="small faint" style="font-weight:500">· ' + rl.length + " ligne" + (rl.length > 1 ? "s" : "") + "</span></td>" + (det ? '<td class="amt">' + eur(sum(rl, "base")) + "</td>" : '<td class="amt">' + eur(sum(rl, "base")) + "</td>") + '<td class="amt">' + eur(sum(rl, "priceWithObs")) + "</td>" + (det ? '<td class="amt" style="color:var(--carbon)">' + kg(sumf(rl, "co2t")) + "</td>" : "") + "<td></td></tr>";
       rl.forEach((l) => {
-        const picked = S.selLines.indexOf(l.id) >= 0;
-        rows += '<tr class="' + (S.flash.indexOf(l.id) >= 0 ? "flash" : "") + (picked ? " picked" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »"></td><td><div class="name">' + esc(l.name) + '</div><div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + "</span>" + (l.grp ? (function () { const sib = c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)); return sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Prix, TVA, vétusté et mode identiques sur les lignes liées. Cliquer pour délier cette ligne.">lié · ' + esc(sib.join(", ")) + "</button>" : ""; })() : "") + "</div></td>" +
-          "<td>" + (l.link ? '<span class="q">' + fr(l.q) + " " + l.unit + '</span><div class="sub"><span class="tag plan">plan · ' + LINK[l.link] + "</span></div>" : '<input class="cell-inp" data-chg="qty" data-id="' + l.id + '" value="' + fr(l.q) + '" aria-label="Quantité"> <span class="small faint">' + l.unit + "</span>") + "</td>" +
+        const picked = S.selLines.indexOf(l.id) >= 0, open = S.openLine === l.id, fl = flags(l);
+        const sib = l.grp ? c.L.filter((o) => o.grp === l.grp && o.id !== l.id).map((o) => nameOfRoom(o.room)) : [];
+        const qty = l.link ? '<span class="q">' + fr(l.q) + " " + l.unit + "</span>" + (det ? '<div class="sub"><span class="tag plan">plan · ' + LINK[l.link] + "</span></div>" : "") : '<input class="cell-inp" data-chg="qty" data-id="' + l.id + '" value="' + fr(l.q) + '" aria-label="Quantité"> <span class="small faint">' + l.unit + "</span>";
+        const sub = det
+          ? '<div class="sub"><span class="tag src mono">' + l.lineIndex + "</span>" + (l.n && l.d ? '<span class="tag nat">' + esc(l.n) + " › " + esc(l.d) + "</span>" : '<span class="tag bad">Nature à choisir</span>') + '<span class="tag src">' + esc(l.source || "") + "</span>" + (sib.length ? '<button type="button" class="tag link" data-act="unlink" data-id="' + l.id + '" title="Cliquer pour délier cette ligne">lié · ' + esc(sib.join(", ")) + "</button>" : "") + "</div>"
+          : '<div class="line-meta">' + (l.n && l.d ? esc(l.d) : '<span style="color:var(--bad)">Nature à choisir</span>') + (l.link ? " · plan " + LINK[l.link] : "") + (sib.length ? ' · <span class="linked">lié à ' + esc(sib.join(", ")) + "</span>" : "") + (fl.length ? ' · <span class="fl-' + fl[0].tone + '">' + fl.length + " point" + (fl.length > 1 ? "s" : "") + " à voir</span>" : "") + "</div>";
+        rows += '<tr class="' + (S.flash.indexOf(l.id) >= 0 ? "flash" : "") + (picked ? " picked" : "") + (open ? " open" : "") + '"><td class="sel"><input type="checkbox" data-chg="sel-line" data-id="' + l.id + '"' + (picked ? " checked" : "") + ' aria-label="Sélectionner « ' + esc(l.name) + ' »"></td>' +
+          '<td><button type="button" class="name-btn" data-act="open-line" data-id="' + l.id + '" title="Voir et modifier le détail">' + esc(l.name) + "</button>" + sub + "</td>" +
+          "<td>" + qty + "</td>" +
           '<td><input class="cell-inp" data-chg="pu" data-id="' + l.id + '" value="' + fr4(l.pu) + '" aria-label="Prix unitaire HT"></td>' +
-          '<td><select class="cell-inp" data-chg="vat" data-id="' + l.id + '" aria-label="TVA">' + vatOpts(l.vat) + "</select></td>" +
-          '<td><input class="cell-inp' + (blank(l.obsIn) ? "" : " calc") + '" style="width:58px" data-chg="vet" data-id="' + l.id + '" value="' + (blank(l.obsIn) ? frp(l.obsPct) : frp(l.base ? l.obsAmount / l.base * 100 : 0)) + '" aria-label="Vétusté en %"' + (blank(l.obsIn) ? "" : ' title="Calculé depuis le montant de vétusté saisi"') + "></td>" +
-          '<td><input class="cell-inp' + (blank(l.obsIn) ? " calc" : "") + '" style="width:84px" data-chg="obs-in" data-id="' + l.id + '" value="' + fr(l.obsAmount) + '" aria-label="Montant de vétusté"' + (blank(l.obsIn) ? ' title="Calculé depuis le pourcentage"' : "") + "></td>" +
-          '<td><select class="cell-inp" style="width:70px" data-chg="mode" data-id="' + l.id + '" aria-label="Mode d\'indemnisation"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + '>IP</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ">REN</option></select>" + (l.beneficiaryName ? '<div class="small faint" style="margin-top:3px">' + esc(l.beneficiaryName) + "</div>" : "") + "</td>" +
-          '<td class="r"><input class="cell-inp w-amt" data-chg="line-ttc" data-id="' + l.id + '" value="' + fr(l.priceWithVAT) + '" aria-label="Montant TTC" title="Saisir le TTC recalcule le prix unitaire HT"></td><td class="amt">' + eur(l.base) + '</td><td class="r"><input class="cell-inp w-amt hl" data-chg="line-vd" data-id="' + l.id + '" value="' + fr(l.priceWithObs) + '" aria-label="Montant vétusté déduite" title="Saisir le montant vétusté déduite recalcule la vétusté"></td>' +
-          '<td class="amt" style="color:var(--carbon)">' + fr(l.co2t, 1) + "</td>" +
-          '<td class="acts"><button type="button" class="x" data-act="multi-line" data-id="' + l.id + '" title="Appliquer aussi à d\'autres localisations" aria-label="Appliquer aussi à d\'autres localisations">⧉</button><button type="button" class="x" data-act="del-line" data-id="' + l.id + '" aria-label="Supprimer la ligne">×</button></td></tr>';
-        flags(l).forEach((f) => { rows += '<tr class="flag"><td></td><td colspan="12"><div class="flag-in ' + f.tone + '"><span>' + esc(f.text) + "</span>" + (f.fix ? '<button type="button" class="btn" data-act="' + f.act + '" data-id="' + l.id + '">' + esc(f.fix) + "</button>" : "") + "</div></td></tr>"; });
+          (det ? '<td><select class="cell-inp" data-chg="vat" data-id="' + l.id + '" aria-label="TVA">' + vatOpts(l.vat) + "</select></td>" : "") +
+          '<td><input class="cell-inp' + (blank(l.obsIn) ? "" : " calc") + '" style="width:58px" data-chg="vet" data-id="' + l.id + '" value="' + (blank(l.obsIn) ? frp(l.obsPct) : frp(l.base ? l.obsAmount / l.base * 100 : 0)) + '" aria-label="Vétusté en %"> <span class="small faint">%</span></td>' +
+          (det ? '<td><input class="cell-inp' + (blank(l.obsIn) ? " calc" : "") + '" style="width:84px" data-chg="obs-in" data-id="' + l.id + '" value="' + fr(l.obsAmount) + '" aria-label="Montant de vétusté"></td>' +
+            '<td><select class="cell-inp" style="width:70px" data-chg="mode" data-id="' + l.id + '" aria-label="Mode d\'indemnisation"><option value="IP"' + (l.mode === "IP" ? " selected" : "") + '>IP</option><option value="REN"' + (l.mode === "REN" ? " selected" : "") + ">REN</option></select></td>" : "") +
+          (det ? '<td class="r"><input class="cell-inp w-amt" data-chg="line-ttc" data-id="' + l.id + '" value="' + fr(l.priceWithVAT) + '" aria-label="Montant TTC"></td>' : "") +
+          (det ? '<td class="amt">' + eur(l.base) + "</td>" : '<td class="r"><input class="cell-inp w-amt" data-chg="' + (S.ttc ? "line-ttc" : "line-ht") + '" data-id="' + l.id + '" value="' + fr(l.base) + '" aria-label="Montant ' + regime + '" title="Saisir le montant recalcule le prix unitaire"></td>') +
+          '<td class="r"><input class="cell-inp w-amt hl" data-chg="line-vd" data-id="' + l.id + '" value="' + fr(l.priceWithObs) + '" aria-label="Montant après vétusté" title="Saisir le montant après vétusté recalcule la vétusté"></td>' +
+          (det ? '<td class="amt" style="color:var(--carbon)">' + fr(l.co2t, 1) + "</td>" : "") +
+          '<td class="acts"><button type="button" class="open-btn" data-act="open-line" data-id="' + l.id + '" aria-label="Détail de la ligne">›</button></td></tr>';
+        if (det || open) fl.forEach((f) => { rows += '<tr class="flag"><td></td><td colspan="' + (cols - 1) + '"><div class="flag-in ' + f.tone + '"><span>' + esc(f.text) + "</span>" + (f.fix ? '<button type="button" class="btn" data-act="' + f.act + '" data-id="' + l.id + '">' + esc(f.fix) + "</button>" : "") + "</div></td></tr>"; });
       });
     });
     const prestL = c.L.filter((l) => !l.kind), mbvL = c.L.filter((l) => l.kind === "mbv");
-    const subtabs = '<div class="subtabs" role="tablist" aria-label="Type de chiffrage">' + [["prest", "Prestations", prestL], ["mbv", "Mobilier et biens volés", mbvL]].map((x) => '<button type="button" class="subtab" role="tab" data-act="est-view" data-v="' + x[0] + '" aria-pressed="' + (S.estView === x[0]) + '" aria-selected="' + (S.estView === x[0]) + '"><b>' + x[1] + ' <span class="count">' + x[2].length + "</span></b><span>" + eur(sum(x[2], "priceWithObs")) + "</span></button>").join("") +
-      '<span class="subtab-acts"><button type="button" class="btn" data-act="import"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Importer devis, facture ou Excel</button>' + (S.estView === "mbv" ? '<button type="button" class="btn primary" data-act="add-mbv">+ Ajouter un bien</button>' : "") + "</span></div>";
-    const altsBlock = (list) => (list.length ? '<section class="card alts" aria-label="Solutions plus sobres"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>Solutions plus sobres</h3><span class="small muted">Même réparation, empreinte plus faible. Vous choisissez ; le chiffrage suit le prix retenu.</span></div>' +
-      list.map((a) => '<div class="alt"><div style="min-width:0"><b style="font-size:13.5px">' + esc(a.title) + '</b><div class="small muted">' + esc(a.why) + '</div></div><div class="delta">' + (a.de >= 0 ? "+" : "−") + eur(Math.abs(a.de)) + '<br><span class="g">−' + kg(a.dc) + ' CO2e</span></div><button type="button" class="btn" data-act="apply-alt" data-i="' + a.i + '">Appliquer</button></div>').join("") + "</section>" : "");
-    const alts = altList(c).map((a, i) => Object.assign(a, { i })), sinIss = M.iss.filter((x) => x.tab === "estimations"), ratio = Math.min(100, Math.round(c.T.ttc / CLAIMED * 100));
+    const subtabs = '<div class="subtabs" role="tablist" aria-label="Type de chiffrage">' + [["prest", "Prestations", prestL], ["mbv", "Mobilier et biens volés", mbvL]].map((x) => '<button type="button" class="subtab" role="tab" data-act="est-view" data-v="' + x[0] + '" aria-pressed="' + (S.estView === x[0]) + '" aria-selected="' + (S.estView === x[0]) + '"><b>' + x[1] + ' <span class="count">' + x[2].length + "</span></b><span>" + eur(sum(x[2], "base")) + "</span></button>").join("") +
+      '<span class="subtab-acts"><button type="button" class="btn" data-act="import"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Importer un devis, une facture ou un Excel</button>' + (S.estView === "mbv" ? '<button type="button" class="btn primary" data-act="add-mbv">+ Ajouter un bien</button>' : "") + "</span></div>";
+    const alts = altList(c).map((a, i) => Object.assign(a, { i })).filter((x) => (S.estView === "mbv" ? x.mbv : !x.mbv)), sinIss = M.iss.filter((x) => x.tab === "estimations"), ratio = Math.min(100, Math.round(c.T.ttc / CLAIMED * 100));
     const byRoom = S.rooms.map((r) => ({ r, co2: sumf(linesOf(r.id, c), "co2t") })).filter((x) => x.co2 > 0), maxC = Math.max(1, ...byRoom.map((x) => x.co2));
-    return '<div class="page-head"><div><h1>Estimations</h1><p class="muted">Tapez une prestation : prix, nature et détail Sinapps arrivent du bordereau, la quantité vient du plan de la pièce.</p></div>' +
-      '<div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl">Régime fiscal du règlement</span><div class="seg two" role="radiogroup" aria-label="Régime fiscal du règlement" style="min-width:120px"><button type="button" role="radio" aria-pressed="' + !S.ttc + '" aria-checked="' + !S.ttc + '" data-act="regime" data-v="ht">HT</button><button type="button" role="radio" aria-pressed="' + S.ttc + '" aria-checked="' + S.ttc + '" data-act="regime" data-v="ttc">TTC</button></div><span class="chip" aria-pressed="true">Estimation 1 · référence</span><span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + "</span></div></div>" +
+    const ol = S.openLine && line(S.openLine) && !line(S.openLine).kind ? c.L.find((x) => x.id === S.openLine) : null;
+    const recap = ol ? lineDrawer(ol, c) :
+      '<div class="card"><span class="lbl">Montant des dommages ' + regime + '</span><span class="big">' + eur(c.T.base) + "</span>" +
+      '<div class="kv"><span class="muted">Vétusté</span><b>− ' + eur(c.T.obs) + '</b></div><div class="kv"><span>Après vétusté</span><b>' + eur(c.T.vd) + "</b></div>" +
+      '<div class="kv small"><span class="muted">Chiffré / réclamé (' + eur0(CLAIMED) + ")</span><b>" + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b></div><div class="meter"><i style="width:' + ratio + '%"></i></div></div>' +
+      '<div class="card"><span class="lbl">Avant l\'envoi à Sinapps</span>' + (sinIss.length ? '<ul class="issues">' + sinIss.map((x) => '<li><span class="dot"></span><span>' + esc(x.text) + "</span></li>").join("") + "</ul>" : '<div class="alert ok">Toutes les lignes sont prêtes.</div>') + "</div>" +
+      '<details class="card acc"' + (S.acc.co2 ? " open" : "") + ' data-acc="co2"><summary><span class="lbl">Empreinte carbone</span><b class="acc-meta" style="color:var(--carbon)">' + kg(c.T.co2) + " CO2e</b></summary><div class=\"acc-b\">" +
+      byRoom.map((x) => '<div class="kv small"><span class="muted">' + esc(x.r.name) + "</span><b>" + kg(x.co2) + '</b></div><div class="meter c"><i style="width:' + Math.round(x.co2 / maxC * 100) + '%"></i></div>').join("") +
+      (S.co2Saved > 0 ? '<span class="tag co2">' + kg(S.co2Saved) + " CO2e évités par vos choix</span>" : "") + '<p class="small faint">Facteurs d\'émission fictifs, pour la démonstration.</p></div></details>' +
+      (alts.length ? '<details class="card acc"' + (S.acc.alts ? " open" : "") + ' data-acc="alts"><summary><span class="lbl">Solutions plus sobres</span><b class="acc-meta">' + alts.length + "</b></summary><div class=\"acc-b alts\">" +
+        alts.map((a) => '<div class="alt"><div style="min-width:0"><b style="font-size:13.5px">' + esc(a.title) + '</b><div class="small muted">' + esc(a.why) + '</div></div><div class="delta">' + (a.de >= 0 ? "+" : "−") + eur(Math.abs(a.de)) + '<br><span class="g">−' + kg(a.dc) + ' CO2e</span></div><button type="button" class="btn" data-act="apply-alt" data-i="' + a.i + '">Appliquer</button></div>').join("") + "</div></details>" : "") +
+      '<p class="small faint">Astuce : cliquez sur une prestation pour voir tout son détail. Glissez un devis ou un Excel n\'importe où sur la page pour l\'importer.</p>';
+    return '<div class="page-head"><div><h1>Estimations</h1><p class="muted">Tapez une prestation : prix, nature Sinapps et quantité arrivent tout seuls.</p></div>' +
+      '<div class="head-acts">' + viewSeg() + '<div class="seg two" role="radiogroup" aria-label="Régime fiscal du règlement" title="Régime fiscal du règlement" style="min-width:110px"><button type="button" role="radio" aria-pressed="' + !S.ttc + '" aria-checked="' + !S.ttc + '" data-act="regime" data-v="ht">HT</button><button type="button" role="radio" aria-pressed="' + S.ttc + '" aria-checked="' + S.ttc + '" data-act="regime" data-v="ttc">TTC</button></div><span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + "</span></div></div>" +
       '<div class="est"><div class="est-main">' + subtabs +
-      '<div class="targets"><span class="lbl">' + (S.estView === "mbv" ? "Afficher" : "Pièce") + '</span>' + chips + (S.estView === "mbv" ? "" : '<span class="small faint target-note">les ajouts vont dans : <b>' + esc(tr ? tr.name : "—") + "</b></span>") + "</div>" +
+      '<div class="targets"><span class="lbl">' + (S.estView === "mbv" ? "Afficher" : "Pièce") + "</span>" + chips + (S.estView === "mbv" ? "" : '<span class="small faint target-note">les ajouts vont dans : <b>' + esc(tr ? tr.name : "—") + "</b></span>") + "</div>" +
       (S.estView === "mbv" ? viewMobilier(c) : (
-      '<div class="cmd"><label class="cmd-box" for="cmd"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg><input id="cmd" autocomplete="off" role="combobox" aria-expanded="' + (S.q ? "true" : "false") + '" aria-controls="cmd-res" placeholder="Tapez une prestation, une pièce ou un modèle : « peinture murs séjour »" value="' + esc(S.q) + '"><span class="kbd">Ctrl K</span></label><div id="cmd-res-wrap">' + resHtml(cmdResults()) + "</div></div>" +
+      '<div class="cmd"><label class="cmd-box" for="cmd"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg><input id="cmd" autocomplete="off" role="combobox" aria-expanded="' + (S.q ? "true" : "false") + '" aria-controls="cmd-res" placeholder="Ajouter une prestation : « peinture murs séjour », « parquet cuisine salon »…" value="' + esc(S.q) + '"><span class="kbd">Ctrl K</span></label><div id="cmd-res-wrap">' + resHtml(cmdResults()) + "</div></div>" +
       multiPanel() + hb +
-      bulkBar("prest") + '<section class="card lines-card" aria-label="Lignes du chiffrage"><div class="tw"><table class="lines"><thead><tr><th class="sel"><input type="checkbox" data-chg="sel-all"' + (c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).length && c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).every((l) => S.selLines.indexOf(l.id) >= 0) ? " checked" : "") + ' aria-label="Tout sélectionner"></th><th>Prestation</th><th>Quantité</th><th>P.U. HT</th><th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class="r">TTC</th><th class="r">Montant ' + regime + '</th><th class="r">Vét. déduite ' + regime + '</th><th class="r">kg CO2e</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="13"><div class="empty">Aucune ligne. Tapez une prestation ou appliquez un modèle.</div></td></tr>') + "</tbody></table></div></section>"
+      bulkBar("prest") + '<section class="card lines-card" aria-label="Lignes du chiffrage"><div class="tw"><table class="lines' + (det ? "" : " simple") + '"><thead><tr><th class="sel"><input type="checkbox" data-chg="sel-all"' + (c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).length && c.L.filter((l) => !l.kind && (!S.estFilter || l.room === S.estFilter)).every((l) => S.selLines.indexOf(l.id) >= 0) ? " checked" : "") + ' aria-label="Tout sélectionner"></th><th>Prestation</th><th>Quantité</th><th>P.U. HT</th>' +
+      (det ? "<th>TVA</th><th>Vét. %</th><th>Vét. €</th><th>Mode</th><th class=\"r\">TTC</th><th class=\"r\">Montant " + regime + '</th><th class="r">Après vétusté</th><th class="r">kg CO2e</th>' : '<th>Vétusté</th><th class="r">Montant ' + regime + '</th><th class="r">Après vétusté</th>') +
+      "<th></th></tr></thead><tbody>" + (rows || '<tr><td colspan="' + cols + '"><div class="empty">Aucune ligne. Tapez une prestation ou appliquez un modèle de pièce.</div></td></tr>') + "</tbody></table></div></section>"
       )) +
       "</div>" +
-      '<aside class="recap" aria-label="Récapitulatif"><div class="card"><span class="lbl">Montant vétusté déduite ' + regime + '</span><span class="big">' + eur(c.T.vd) + "</span>" +
-      '<div class="kv"><span class="muted">Montant ' + regime + "</span><b>" + eur(c.T.base) + '</b></div><div class="kv"><span class="muted">Vétusté</span><b>− ' + eur(c.T.obs) + "</b></div>" +
-      (S.ttc ? "" : '<div class="kv"><span class="muted">Montant TTC</span><b>' + eur(c.T.ttc) + "</b></div>") +
-      '<div class="kv small"><span class="muted">Part du réclamé (' + eur0(CLAIMED) + ")</span><b>" + Math.round(c.T.ttc / CLAIMED * 100) + ' %</b></div><div class="meter"><i style="width:' + ratio + '%"></i></div></div>' +
-      '<div class="card"><span class="lbl">Empreinte carbone</span><span class="big" style="color:var(--carbon)">' + kg(c.T.co2) + ' <span style="font-size:16px">CO2e</span></span>' +
-      byRoom.map((x) => '<div class="kv small"><span class="muted">' + esc(x.r.name) + "</span><b>" + kg(x.co2) + '</b></div><div class="meter c"><i style="width:' + Math.round(x.co2 / maxC * 100) + '%"></i></div>').join("") +
-      (S.co2Saved > 0 ? '<span class="tag co2">' + kg(S.co2Saved) + " CO2e évités par vos choix</span>" : "") + '<p class="small faint">Facteurs d\'émission fictifs, pour la démonstration.</p></div>' +
-      altsBlock(alts.filter((x) => (S.estView === "mbv" ? x.mbv : !x.mbv))) +
-      '<div class="card"><span class="lbl">Avant l\'envoi à Sinapps</span>' + (sinIss.length ? '<ul class="issues">' + sinIss.map((x) => '<li><span class="dot"></span><span>' + esc(x.text) + "</span></li>").join("") + "</ul>" : '<div class="alert ok">Toutes les lignes sont prêtes pour Sinapps.</div>') + "</div>" +
-      '<p class="small faint">Vétusté calculée sur le montant ' + regime + ' (régime fiscal du règlement) ; un montant saisi remplace le pourcentage. IP : indemnité pécuniaire · REN : réparation en nature. Glissez un devis, une facture ou un Excel n\'importe où sur la page pour l\'importer.</p></aside></div>';
+      '<aside class="recap" aria-label="' + (ol ? "Détail de la ligne" : "Récapitulatif") + '">' + recap + "</aside></div>";
   }
 
   // ================= onglet Indemnisation =================
@@ -1704,7 +1805,7 @@ dialog { overflow: auto; }
         '<div class="field"><span class="lbl">Assiette de la vétusté contractuelle</span><div class="seg two" role="radiogroup" aria-label="Assiette de la vétusté contractuelle"><button type="button" role="radio" aria-pressed="' + (S.option === 1) + '" aria-checked="' + (S.option === 1) + '" data-act="option" data-v="1"' + dis + '>Valeur à neuf</button><button type="button" role="radio" aria-pressed="' + (S.option === 2) + '" aria-checked="' + (S.option === 2) + '" data-act="option" data-v="2"' + dis + ">Vétusté déduite</button></div></div>" +
         '<div class="field"><label class="lbl" for="gen-pct">Vétusté contractuelle récupérable %</label><span style="display:flex;gap:6px"><input class="inp mono" style="width:80px" id="gen-pct" inputmode="decimal" data-chg="gen-pct" value="' + frp(S.genericPct) + '"' + dis + '><button type="button" class="btn" data-act="apply-gen"' + dis + ">Appliquer aux lignes ventilées</button></span></div>" +
         '<label class="vck small" style="margin-left:auto"><input type="checkbox" id="only-mine" data-chg="only-mine"' + (S.onlyMine ? " checked" : "") + "> Lignes de ce bénéficiaire seulement</label></div>" +
-        '<div class="tw"><table class="vent"><thead><tr><th>Nature › détail (mode)</th><th>Dommages</th><th>Vétusté</th><th>Vét. récup. %</th><th>Vét. récup. €</th><th>Plafond</th><th>Immédiat</th><th>Différé</th><th>Vét. non récup.</th><th>Dépassement plafond</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
+        '<div class="tw"><table class="vent' + (S.detail ? "" : " simple") + '"><thead><tr><th>Nature › détail (mode)</th><th>Dommages</th><th>Vétusté</th><th>Vét. récup. %</th><th>Vét. récup. €</th><th>Plafond</th><th>Immédiat</th><th>Différé</th><th>Vét. non récup.</th><th>Dépassement plafond</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
       totCard = '<section class="card pad tot-card" style="display:flex;flex-direction:column;gap:10px"><h3>Total pour ' + esc(ben.name) + '</h3><div class="tw"><table class="tot"><thead><tr><th style="text-align:left"></th><th>Indemnité immédiate</th><th>Indemnité différée</th></tr></thead><tbody>' +
         '<tr><td>Total des lignes ventilées</td><td class="amt">' + eur(t.subImmediate) + '</td><td class="amt">' + eur(t.subDeferred) + "</td></tr>" +
         '<tr><td>Remise % <input class="cell-inp" style="width:70px;margin-left:6px" inputmode="decimal" data-chg="ben" data-k="discount" value="' + frp(ben.discount) + '"' + dis + ' aria-label="Remise en %"></td><td class="amt">' + eur(t.discountedImmediate) + '</td><td class="amt">' + eur(t.discountedDeferred) + "</td></tr>" +
@@ -1719,7 +1820,7 @@ dialog { overflow: auto; }
       '<div class="flow-bar" role="img" aria-label="Immédiat ' + eur(M.imm) + ", différé " + eur(M.def) + '">' + seg(M.imm, "var(--accent)") + seg(M.def, "var(--tape)") + seg(M.withheld, "var(--ink-3)") + seg(lost, "var(--bad)") + seg(M.unassigned, "var(--line-2)") + "</div>" +
       '<div class="legend"><span><i style="background:var(--accent)"></i>Immédiat ' + eur(M.imm) + '</span><span><i style="background:var(--tape)"></i>Différé ' + eur(M.def) + '</span><span><i style="background:var(--ink-3)"></i>Franchises, pénalités, remises ' + eur(M.withheld) + '</span><span><i style="background:var(--bad)"></i>Vétusté non récupérable et plafonds ' + eur(Math.max(0, lost)) + '</span><span><i style="background:var(--line-2)"></i>Non ventilé ' + eur(M.unassigned) + "</span></div></section>";
     const indIss = M.iss.filter((x) => x.tab === "indemnisation");
-    return '<div class="page-head"><div><h1>Indemnisation</h1><p class="muted">Position sur les garanties, bénéficiaires et ventilation sur un seul écran, avec les règles de calcul d\'Eureka Chiffrage.</p></div></div>' +
+    return '<div class="page-head"><div><h1>Indemnisation</h1><p class="muted">Garanties, bénéficiaires et ventilation sur un seul écran.</p></div><div class="head-acts">' + viewSeg() + "</div></div>" +
       (ro ? '<div class="ro-note">Estimation « ' + esc(STATUS[S.status]) + " » : lecture seule.</div>" : "") +
       (cErr ? '<div class="alert bad" role="alert" style="margin-bottom:14px"><span>' + esc(cErr) + "</span></div>" : "") +
       (indIss.filter((x) => x.text !== cErr).length ? '<div class="alert warn" style="margin-bottom:14px"><span>' + indIss.filter((x) => x.text !== cErr).map((x) => esc(x.text)).join(" · ") + "</span></div>" : "") +
@@ -1863,13 +1964,13 @@ dialog { overflow: auto; }
 
   const ACT = {
     undo: doUndo,
-    reset: () => { const tab = S.tab; undo.length = 0; S = Object.assign(initial(), UI0(), { tab }); initComps(); shown.vd = shown.co2 = null; render(); toast("Démonstration remise à zéro"); },
+    reset: () => { const tab = S.tab; undo.length = 0; S = Object.assign(initial(), UI0(), { tab }); initComps(); shown.dmg = shown.co2 = null; render(); toast("Démonstration remise à zéro"); },
     todo: (el) => toast(el.dataset.msg || "Simulé dans ce prototype"),
     tool: (el) => { S.tool = el.dataset.tool; render(); },
     zoom: (el) => zoomAt(parseFloat(el.dataset.k), null),
     fit: () => { fitView(); render(); },
-    cote: (el) => { S.selWall = +el.dataset.wall; render(); const i = document.getElementById("wall-" + S.selWall); if (i) { i.focus(); i.select(); } },
-    "sel-wall": (el) => { S.selWall = +el.dataset.wall; render(); },
+    cote: (el) => { S.selWall = +el.dataset.wall; S.acc.mesures = true; render(); const i = document.getElementById("wall-" + S.selWall); if (i) { i.focus(); i.select(); } },
+    "sel-wall": (el) => { S.selWall = +el.dataset.wall; S.acc.elev = true; render(); },
     "fix-gap": () => { if (mut(() => fixGap(room(S.sel), S.lastWall))) toast(gapOf(room(S.sel)) ? "Écart réduit : vérifiez les autres cotes" : "Pièce refermée : mur opposé ajusté"); },
     "del-open": (el) => mut(() => { const id = el.dataset.id; S.rooms.forEach((r) => { const o = r.openings.find((x) => x.id === id), tw = o && o.twin; r.openings = r.openings.filter((x) => x.id !== id); if (tw) S.rooms.forEach((q) => { q.openings = q.openings.filter((x) => x.id !== tw); }); }); }),
     "del-zone": (el) => mut(() => { S.rooms.forEach((r) => { r.zones = r.zones.filter((z) => z.id !== el.dataset.id); }); }),
@@ -1930,6 +2031,11 @@ dialog { overflow: auto; }
     "est-all": () => { S.estFilter = null; render(); },
     res: (el) => activate(cmdResults()[+el.dataset.i]),
     "hb-cancel": () => { S.hb = null; render(); },
+    detail: (el) => { S.detail = el.dataset.v === "1"; render(); },
+    "open-line": (el) => { const id = +el.dataset.id; S.openLine = S.openLine === id ? null : id; render(); },
+    "close-line": () => { S.openLine = null; render(); },
+    "dup-line": (el) => { let made = []; if (mut(() => { made = duplicate([+el.dataset.id]); })) { S.openLine = made[0] || S.openLine; render(); toast("Prestation dupliquée : la copie est ouverte, ajustez-la si besoin"); } },
+    "unlink-qty": (el) => mut(() => { const l = line(+el.dataset.id), q = qtyOf(l); l.qty = q; l.link = null; }),
     "multi-cat": (el) => { const x = cmdResults()[+el.dataset.i]; if (x) openMulti(x); },
     "multi-line": (el) => { S.multi = { lineIds: [+el.dataset.id], sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
     "bulk-multi": () => { const ids = S.selLines.filter((id) => line(id) && !line(id).kind); if (!ids.length) return; S.multi = { lineIds: ids, sel: {}, qty: {}, linked: true }; S.hb = null; render(); },
@@ -2023,6 +2129,11 @@ dialog { overflow: auto; }
     if (k === "vet") { const x = numIn(el, 100); if (x === undefined) return; mut(() => { const l = line(id); l.vet = r1(numv(x)); l.obsIn = null; syncGroup(l, "vet"); }); return; }
     if (k === "sel-line") { const i = S.selLines.indexOf(id); if (el.checked && i < 0) S.selLines.push(id); if (!el.checked && i >= 0) S.selLines.splice(i, 1); render(); return; }
     if (k === "sel-room" || k === "sel-all") { const ids = S.lines.filter((l) => !l.kind && (k === "sel-all" ? !S.estFilter || l.room === S.estFilter : (l.room || "") === el.dataset.room)).map((l) => l.id); if (el.checked) ids.forEach((x) => { if (S.selLines.indexOf(x) < 0) S.selLines.push(x); }); else S.selLines = S.selLines.filter((x) => ids.indexOf(x) < 0); render(); return; }
+    if (k === "line-name") { const t = el.value.trim(); if (!t) { render(); return; } mut(() => { line(id).name = t; }); return; }
+    if (k === "line-room") { mut(() => { line(id).room = el.value; }); toast("Ligne déplacée vers " + nameOfRoom(el.value)); return; }
+    if (k === "line-n") { mut(() => { const l = line(id); l.n = el.value; l.d = ""; l.proposed = false; }); return; }
+    if (k === "line-d") { mut(() => { const l = line(id); l.d = el.value; l.proposed = false; l.lineIndex = nextLineIndex(S.lines.filter((x) => x.id !== l.id), l.n, l.d); }); return; }
+    if (k === "line-ht") { const l = line(id), q = qtyOf(l); if (!(v >= 0)) { render(); return; } if (!(q > 0)) { toast("Quantité nulle : saisissez d'abord la quantité"); render(); return; } mut(() => { l.pu = v / q; syncGroup(l, "pu"); }); return; }
     if (k === "line-ttc") { const l = line(id), q = qtyOf(l); if (!(v >= 0)) { render(); return; } if (!(q > 0)) { toast("Quantité nulle : saisissez d'abord la quantité"); render(); return; } mut(() => { l.pu = v / (q * (1 + l.vat / 100)); syncGroup(l, "pu"); }); return; }
     if (k === "line-vd") { const l = line(id), a = amt(l); if (!(v >= 0 && v <= a.base)) { toast("La vétusté déduite doit être comprise entre 0 et " + eur(a.base)); render(); return; } mut(() => { l.obsIn = r2(a.base - v); }); return; }
     if (k === "mbv-ht" || k === "mbv-ttc" || k === "mbv-pct" || k === "mbv-amt" || k === "mbv-vd") {
@@ -2055,6 +2166,7 @@ dialog { overflow: auto; }
     if (k === "gen-pct") { const x = numIn(el, 100); if (x === undefined) return; S.genericPct = x === null ? null : r1(x); render(); return; }
     if (k === "only-mine") { S.onlyMine = el.checked; render(); return; }
   });
+  document.addEventListener("toggle", (e) => { const d = e.target; if (d && d.dataset && d.dataset.acc) S.acc[d.dataset.acc] = d.open; }, true);
   document.addEventListener("submit", (e) => {
     if (e.target.id === "mbv-form") { e.preventDefault(); submitMbv(); return; }
     if (e.target.id === "ben-form") {
@@ -2156,7 +2268,7 @@ dialog { overflow: auto; }
     if (d.mode === "pan") {
       if (d.moved) return;
       const h = nearestWall(d.pt, 0.18);
-      if (h) { S.sel = h.r.id; S.selWall = h.i; render(); return; }
+      if (h) { S.sel = h.r.id; S.selWall = h.i; S.acc.elev = true; render(); return; }
       const r = PR().slice().reverse().find((x) => inside(x, d.pt));
       if (r) { S.sel = r.id; S.selWall = S.tool === "zone" ? 0 : null; render(); }
       return;
