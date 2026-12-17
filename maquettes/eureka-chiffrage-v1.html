@@ -267,6 +267,18 @@ table { border-collapse: collapse; width: 100%; }
 .ben-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .ben-btn .amt { margin-left: auto; text-align: right; font: 600 13.5px var(--mono); white-space: nowrap; }
 .ben-btn .amt small { display: block; font: 500 11.5px var(--font); color: var(--ink-3); }
+.actor-bar { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.actor-bar .actor-lbl { align-self: center; font: 600 12px var(--font); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin-right: 2px; }
+.actor-btn { display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); min-width: 210px; }
+.actor-btn.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.actor-btn .actor-av { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font: 700 12px var(--display); background: var(--accent-soft); color: var(--accent-text); flex: none; }
+.actor-btn.tiers .actor-av { background: var(--tape-soft); color: var(--warn); }
+.actor-btn .actor-tx { text-align: left; min-width: 0; }
+.actor-btn .actor-tx b { display: block; font: 600 13.5px var(--font); }
+.actor-btn .actor-tx small { display: block; font: 500 11.5px var(--font); color: var(--ink-3); }
+.actor-btn .actor-amt { margin-left: auto; font: 600 13px var(--mono); white-space: nowrap; }
+.actor-add { align-self: center; border: 1px dashed var(--line); border-radius: 12px; background: transparent; color: var(--ink-3); padding: 9px 14px; font: 600 13px var(--font); }
+.actor-add:hover { border-color: var(--accent); color: var(--accent-text); }
 .avatar { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font: 700 13px var(--display); background: var(--accent-soft); color: var(--accent-text); flex: none; }
 .avatar.co { background: var(--tape-soft); color: var(--warn); }
 .ben-form { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
@@ -1105,8 +1117,8 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
   const ROOM_TYPES = ["Chambre", "Séjour", "Cuisine", "Salle de bains", "Salle d'eau", "WC", "Bureau", "Dégagement", "Buanderie", "Cellier", "Cave", "Garage", "Abri de jardin", "Atelier", "Véranda", "Combles"];
 
   function initial() {
-    const M = (o) => Object.assign({ kind: "mbv", n: MBV, unit: "U", brand: "", reference: "", eqBrand: "", eqReference: "", vat: 20, obsIn: null, mode: "IP", beneficiaryName: "", source: "Saisie", toCheck: false, irsi: true }, o, { co2: MBV_CATS[o.d].co2 });
-    const L = (o) => Object.assign({ cat: null, link: null, qty: null, vat: 10, vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", source: "Bordereau", irsi: true }, o);
+    const M = (o) => Object.assign({ kind: "mbv", n: MBV, unit: "U", brand: "", reference: "", eqBrand: "", eqReference: "", vat: 20, obsIn: null, mode: "IP", beneficiaryName: "", source: "Saisie", toCheck: false, irsi: true, actorId: "a1" }, o, { co2: MBV_CATS[o.d].co2 });
+    const L = (o) => Object.assign({ cat: null, link: null, qty: null, vat: 10, vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", source: "Bordereau", irsi: true, actorId: "a1" }, o);
     const st = {
       rooms: [
         { id: "r1", name: "Cuisine", type: "Cuisine", x: 0, y: 0, H: 2.5,
@@ -1136,22 +1148,30 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
         L({ id: 12, lineIndex: "A02B03C01", room: "r4", cat: "bachage", name: "Bâchage de toiture, mise en sécurité", n: "Immobilier", d: "Couverture", unit: "m²", link: "pan", pu: 16, co2: 2.6, source: "Mesure conservatoire" }),
         M({ id: 9, lineIndex: "A99B01C01", room: "r1", d: "Électroménager", name: "Lave-linge 8 kg", goodStatus: "Non réparable", proof: "Justifiés en existence et valeur", reference: "8 kg, 1 400 tr/min", purchaseDate: "2021-03-15", claimedAmount: 520, ht: 415.83, vet: 40 }),
         M({ id: 10, lineIndex: "A99B02C01", room: "r1", d: "Mobilier", name: "Meuble bas de cuisine", goodStatus: "Non réparable", proof: "Justifiés en existence", purchaseDate: "2020-05-10", claimedAmount: 260, ht: 190, vet: 60 }),
-        M({ id: 11, lineIndex: "A99B02C02", room: "r2", d: "Mobilier", name: "Tapis laine 160 x 230", goodStatus: "Réparable", proof: "Biens non justifiés", purchaseDate: "2022-09-01", claimedAmount: 180, ht: 149, vet: 30 })
+        M({ id: 11, lineIndex: "A99B02C02", room: "r2", d: "Mobilier", name: "Tapis laine 160 x 230", goodStatus: "Réparable", proof: "Biens non justifiés", purchaseDate: "2022-09-01", claimedAmount: 180, ht: 149, vet: 30 }),
+        // Chiffrage du tiers lésé (voisin du dessous) : dommages chez lui, sans localisation sur le plan de l'assuré
+        L({ id: 13, lineIndex: "A01B01C01", room: null, actorId: "a2", cat: "peint-plafond", name: "Peinture plafond infiltré, 2 couches", n: "Embellissement", d: "Peinture / P. peints", unit: "m²", qty: 13.5, pu: 21.84, vet: 10, co2: 2.0, source: "Constat tiers" }),
+        L({ id: 14, lineIndex: "A02B01C01", room: null, actorId: "a2", name: "Assèchement du plafond, location 5 jours", n: "Immobilier", d: "Assèchement", unit: "U", qty: 1, pu: 156, co2: 10, source: "Constat tiers" }),
+        M({ id: 15, lineIndex: "A99B01C01", room: null, actorId: "a2", d: "Hi-fi - Vidéo - Informatique", name: "Téléviseur 55 pouces", goodStatus: "Non réparable", proof: "Justifiés en existence et valeur", purchaseDate: "2023-02-01", claimedAmount: 450, ht: 375, vet: 20 })
       ],
       coverages: [
         { id: "ca", name: "Dégâts des eaux", label: "Multirisque habitation · contrat 4471203", stance: 1, comment: "" },
         { id: "cb", name: "Recherche de fuite", label: "Même contrat · garantie annexe", stance: null, comment: "" }
       ],
+      actors: [
+        { id: "a1", type: "ASSURE", name: "Camille Exemple", role: "Assuré" },
+        { id: "a2", type: "TIERS", name: "M. Bernard · voisin", role: "Tiers lésé" }
+      ],
       beneficiaries: [
         { id: "b1", type: "ASSURE", name: "Camille Exemple", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 150, deferredDeductible: 0 },
         { id: "b2", type: "EDP", name: "Réno Services", stanceId: "ca", discount: null, penalization: null, deferredPenalization: null, deductible: 0, deferredDeductible: 0 }
       ],
-      comps: {}, ttc: true, irsi: true, calcIrsi: true, position: null, status: 1, co2Saved: 0, nextId: 13, nextObj: 10
+      comps: {}, ttc: true, irsi: true, calcIrsi: true, position: null, status: 1, co2Saved: 0, nextId: 16, nextObj: 11, nextActor: 3
     };
     return st;
   }
-  const DATA_KEYS = ["rooms", "lines", "coverages", "beneficiaries", "comps", "ttc", "irsi", "calcIrsi", "position", "status", "co2Saved", "nextId", "nextObj"];
-  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null, ceilForm: false, mbvOpen: null, menu: false });
+  const DATA_KEYS = ["rooms", "lines", "coverages", "actors", "beneficiaries", "comps", "ttc", "irsi", "calcIrsi", "position", "status", "co2Saved", "nextId", "nextObj", "nextActor"];
+  const UI0 = () => ({ tab: "localisation", sel: "r1", selWall: 3, tool: "select", view: null, estRoom: "r1", q: "", cmdIdx: 0, hb: null, pending: null, imp: null, verifyMsg: null, benId: "b1", actorId: "a1", option: 1, genericPct: 25, onlyMine: false, benForm: null, multi: null, selLines: [], detail: false, openLine: null, acc: {}, estView: "prest", mbvForm: null, flash: [], estFilter: null, preset: { door: "Porte", window: "Fenêtre 2 vantaux" }, elTarget: null, openStruct: null, ceilForm: false, mbvOpen: null, menu: false });
   let S = Object.assign(initial(), UI0());
   const undo = [];
 
@@ -1345,9 +1365,19 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
   const IRSI_T1 = 1600, IRSI_T2 = 5000;
   const irsiTranche = (v) => (v <= IRSI_T1 ? { n: 1, text: "Tranche 1 · jusqu'à 1 600 € HT" } : v <= IRSI_T2 ? { n: 2, text: "Tranche 2 · de 1 600 à 5 000 € HT" } : { n: 3, text: "Au-delà de 5 000 € HT · hors IRSI (droit commun)" });
   function calc() {
-    const L = S.lines.map((l) => { const x = Object.assign({}, l, amt(l)); x.irsiA = irsiAmt(x); return x; });
+    const L = S.lines.filter((l) => (l.actorId || "a1") === S.actorId).map((l) => { const x = Object.assign({}, l, amt(l)); x.irsiA = irsiAmt(x); return x; });
     return { L, T: { ht: sum(L, "priceNoVAT"), ttc: sum(L, "priceWithVAT"), base: sum(L, "base"), obs: sum(L, "obsAmount"), vd: sum(L, "priceWithObs"), co2: sumf(L, "co2t"),
       irsi: S.irsi ? (S.calcIrsi === false ? 0 : sum(L.filter(inIrsi), "irsiA")) : null, irsiOut: L.filter((l) => l.irsiA != null && l.irsi === false).length } };
+  }
+  /** chaque prestation appartient à un acteur du dossier (assuré, tiers) : un chiffrage par acteur, comme les Calculations de Quintus */
+  const actorOf = (id) => S.actors.find((a) => a.id === id);
+  function actorTotals(id) { const ls = S.lines.filter((l) => (l.actorId || "a1") === id); return { n: ls.length, base: r2(sumf(ls, (l) => amt(l).base)) }; }
+  function actorBar() {
+    if (!S.actors || S.actors.length < 2) return "";
+    return '<div class="actor-bar" role="radiogroup" aria-label="Acteur chiffré"><span class="actor-lbl">Chiffrage pour</span>' +
+      S.actors.map((a) => { const t = actorTotals(a.id), on = a.id === S.actorId, ini = a.name.split(/[ ·]+/).filter(Boolean).map((x) => x[0]).join("").slice(0, 2).toUpperCase();
+        return '<button type="button" role="radio" class="actor-btn' + (on ? " on" : "") + (a.type === "ASSURE" ? " assure" : " tiers") + '" data-act="sel-actor" data-id="' + a.id + '" aria-checked="' + on + '" aria-pressed="' + on + '"><span class="actor-av">' + esc(ini) + '</span><span class="actor-tx"><b>' + esc(a.name) + '</b><small>' + esc(a.role) + " · " + t.n + " ligne" + (t.n > 1 ? "s" : "") + '</small></span><span class="actor-amt">' + eur0(t.base) + "</span></button>"; }).join("") +
+      '<button type="button" class="actor-add" data-act="actor-add" title="Ajouter un tiers au dossier">+ Tiers</button></div>';
   }
   function guess(text) {
     const t = norm(text);
@@ -2134,7 +2164,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       (alts.length ? '<details class="card acc co2x"' + (S.acc.alts ? " open" : "") + ' data-acc="alts"><summary><span class="lbl">Solutions plus sobres</span><b class="acc-meta">' + alts.length + "</b></summary><div class=\"acc-b alts\">" +
         alts.map((a) => '<div class="alt"><div style="min-width:0"><b style="font-size:13.5px">' + esc(a.title) + '</b><div class="small muted">' + esc(a.why) + '</div></div><div class="delta">' + (a.de >= 0 ? "+" : "−") + eur(Math.abs(a.de)) + '<br><span class="g">−' + kg(a.dc) + ' CO2e</span></div><button type="button" class="btn" data-act="apply-alt" data-i="' + a.i + '">Appliquer</button></div>').join("") + "</div></details>" : "") +
       '<p class="small faint">Astuce : cliquez sur une prestation pour voir tout son détail. Glissez un devis ou un Excel n\'importe où sur la page pour l\'importer.</p>';
-    return '<h1 class="sr-only">Estimations</h1>' +
+    return '<h1 class="sr-only">Estimations</h1>' + actorBar() +
       '<div class="est' + (det ? " det" : "") + '"><div class="est-main">' + subtabs +
       '<div class="targets"><span class="lbl">' + (S.estView === "mbv" ? "Afficher" : "Pièce") + "</span>" + chips + (S.estView === "mbv" ? "" : '<span class="small faint target-note">les ajouts vont : <b>' + esc(tr ? "dans " + tr.name : "sans localisation") + "</b></span>") + "</div>" +
       (S.estView === "mbv" ? viewMobilier(c) : (
@@ -2214,7 +2244,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       '<div class="flow-bar" role="img" aria-label="Immédiat ' + eur(M.imm) + ", différé " + eur(M.def) + '">' + seg(M.imm, "var(--accent)") + seg(M.def, "var(--tape)") + seg(M.withheld, "var(--ink-3)") + seg(lost, "var(--bad)") + seg(M.unassigned, "var(--line-2)") + "</div>" +
       '<div class="legend"><span><i style="background:var(--accent)"></i>Immédiat ' + eur(M.imm) + '</span><span><i style="background:var(--tape)"></i>Différé ' + eur(M.def) + '</span><span><i style="background:var(--ink-3)"></i>Franchises, pénalités, remises ' + eur(M.withheld) + '</span><span><i style="background:var(--bad)"></i>Vétusté non récupérable et plafonds ' + eur(Math.max(0, lost)) + '</span><span><i style="background:var(--line-2)"></i>Non ventilé ' + eur(M.unassigned) + "</span></div></section>";
     const indIss = M.iss.filter((x) => x.tab === "indemnisation");
-    return '<h1 class="sr-only">Indemnisation</h1>' +
+    return '<h1 class="sr-only">Indemnisation</h1>' + actorBar() +
       (ro ? '<div class="ro-note">Estimation « ' + esc(STATUS[S.status]) + " » : lecture seule.</div>" : "") +
       (cErr ? '<div class="alert bad" role="alert" style="margin-bottom:14px"><span>' + esc(cErr) + "</span></div>" : "") +
       (indIss.filter((x) => x.text !== cErr).length ? '<div class="alert warn" style="margin-bottom:14px"><span>' + indIss.filter((x) => x.text !== cErr).map((x) => esc(x.text)).join(" · ") + "</span></div>" : "") +
@@ -2263,7 +2293,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       { ok: !blank(S.position), text: "Position de l'assuré sélectionnée", tab: "indemnisation" },
       { ok: !M.soft.length, text: "Plan : toutes les pièces sont fermées (contrôle du plan, non bloquant)", tab: "localisation" }
     ];
-    return '<h1 class="sr-only">Synthèse</h1><div class="syn-top">' +
+    return '<h1 class="sr-only">Synthèse</h1>' + actorBar() + '<div class="syn-top">' +
       '<div class="head-acts">' + viewSeg() + '<span class="tag ' + (S.status >= 2 ? "ok" : "src") + '">' + esc(STATUS[S.status]) + '</span><button type="button" class="btn' + (S.status === 1 ? " primary" : "") + '" data-act="verify">Vérifier l\'estimation</button>' + (next ? '<button type="button" class="btn primary" data-act="advance">Passer à : ' + esc(STATUS[next]) + "</button>" : "") + "</div>" +
       '<div class="stepper"><span class="' + (S.status === 1 ? "now" : "done") + '">Brouillon</span>' + steps.map((x, i) => '<span class="' + (i === cur ? "now" : i < cur ? "done" : "") + '">' + x[0] + "</span>").join("") + '</div></div>' +
       (S.verifyMsg ? '<div class="alert ' + S.verifyMsg.tone + '" style="margin-bottom:14px"><span>' + S.verifyMsg.html + "</span></div>" : "") +
@@ -2305,7 +2335,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
 
   // ================= actions =================
   function addLine(cat, roomId, qty, extra) {
-    S.lines.push(Object.assign({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, cat.n, cat.d), room: roomId, cat: cat.id, name: cat.name, n: cat.n, d: cat.d, unit: cat.unit, link: cat.link || null, qty: cat.link ? null : (qty || 1), pu: cat.pu, vat: 10, vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: cat.co2, source: "Bordereau" }, extra || {}));
+    S.lines.push(Object.assign({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, cat.n, cat.d), room: roomId, cat: cat.id, name: cat.name, n: cat.n, d: cat.d, unit: cat.unit, link: cat.link || null, qty: cat.link ? null : (qty || 1), pu: cat.pu, vat: 10, vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: cat.co2, source: "Bordereau", actorId: S.actorId }, extra || {}));
   }
   function applyModel(m, r) {
     if (!r) { toast("Choisissez d'abord une pièce"); return; }
@@ -2388,9 +2418,10 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     empty: () => {
       undo.length = 0;
       const st = initial();
-      st.rooms = []; st.lines = []; st.comps = {}; st.position = null; st.status = 1; st.co2Saved = 0; st.nextId = 1; st.nextObj = 1;
+      st.rooms = []; st.lines = []; st.comps = {}; st.position = null; st.status = 1; st.co2Saved = 0; st.nextId = 1; st.nextObj = 1; st.nextActor = 2;
       st.coverages.forEach((cv) => { cv.stance = null; cv.comment = ""; });
       st.beneficiaries = [Object.assign({}, st.beneficiaries[0])];
+      st.actors = [Object.assign({}, st.actors[0])];
       S = Object.assign(st, UI0(), { tab: "estimations", sel: null, selWall: null, estRoom: "none", view: null, empty: true });
       shown.dmg = shown.co2 = null; fitView();
       if (location.hash !== "#estimations") location.hash = "estimations"; else render();
@@ -2493,7 +2524,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
           const grp = mm.linked ? (pr.from && pr.from.grp) || "g" + (S.nextObj++) : null; if (pr.from && grp) line(pr.from.id).grp = grp;
           ids.forEach((id) => {
             if (pr.link && measures(room(id))[pr.link] == null) return;
-            S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, pr.n, pr.d), room: id, cat: pr.cat || null, name: pr.name, n: pr.n, d: pr.d, unit: pr.unit, link: pr.link || null, qty: pr.link ? null : numv(prs.length === 1 && mm.qty[id] != null ? mm.qty[id] : pr.qty || 1), pu: pr.pu, vat: pr.vat, vet: pr.vet, obsIn: null, mode: pr.mode || "IP", beneficiaryName: pr.beneficiaryName || "", co2: pr.co2, source: pr.from ? pr.source : "Bordereau", bordereau: pr.from ? pr.from.bordereau : undefined, proposed: pr.from ? pr.from.proposed : undefined, kw: pr.from ? pr.from.kw : undefined, grp });
+            S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, pr.n, pr.d), room: id, cat: pr.cat || null, name: pr.name, n: pr.n, d: pr.d, unit: pr.unit, link: pr.link || null, qty: pr.link ? null : numv(prs.length === 1 && mm.qty[id] != null ? mm.qty[id] : pr.qty || 1), pu: pr.pu, vat: pr.vat, vet: pr.vet, obsIn: null, mode: pr.mode || "IP", beneficiaryName: pr.beneficiaryName || "", co2: pr.co2, source: pr.from ? pr.source : "Bordereau", bordereau: pr.from ? pr.from.bordereau : undefined, proposed: pr.from ? pr.from.proposed : undefined, kw: pr.from ? pr.from.kw : undefined, grp, actorId: S.actorId });
             made++;
           });
         });
@@ -2529,6 +2560,8 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       if (mut(() => { cv.stance = v; if (!STANCES[v].ok) { const before = S.beneficiaries.length; S.beneficiaries = S.beneficiaries.filter((b) => b.stanceId !== cv.id); gone = before - S.beneficiaries.length; storeGroups(groupsOf(calc())); } }) && gone) toast("Les bénéficiaires rattachés à cette garantie ont été retirés.");
     },
     "sel-ben": (el) => { S.benId = el.dataset.id; render(); },
+    "sel-actor": (el) => { if (S.actorId === el.dataset.id) return; S.actorId = el.dataset.id; S.selLines = []; S.openLine = null; S.mbvOpen = null; S.estFilter = null; render(); },
+    "actor-add": () => { const id = "a" + S.nextActor; if (mut(() => { S.actors.push({ id, type: "TIERS", name: "Nouveau tiers", role: "Tiers lésé" }); S.nextActor++; S.actorId = id; S.selLines = []; S.openLine = null; })) { toast("Tiers ajouté : chiffrez ses dommages. Renommez-le dans le détail de l'acteur."); } },
     "ben-add": () => { S.benForm = {}; render(); const i = document.getElementById("bf-name"); if (i) i.focus(); },
     "ben-cancel": () => { S.benForm = null; render(); },
     option: (el) => { S.option = +el.dataset.v; render(); },
@@ -2635,7 +2668,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     const msg = !name ? "Écrivez la désignation." : !(qty > 0) ? "Indiquez une quantité." : !(pu >= 0) ? "Indiquez le prix unitaire HT." : !n || !d ? "Choisissez la nature et le détail : Sinapps les exige." : "";
     if (msg) { err.hidden = false; err.textContent = msg; return; }
     S.hb = null;
-    if (mut(() => { S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, n, d), room: tgtRoom(), cat: null, name, n, d, unit: g("unit"), link: null, qty, pu, vat: parseFloat(g("vat")), vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: co2 >= 0 ? co2 : 0, source: "Hors bordereau" }); }))
+    if (mut(() => { S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, n, d), room: tgtRoom(), cat: null, name, n, d, unit: g("unit"), link: null, qty, pu, vat: parseFloat(g("vat")), vet: 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: co2 >= 0 ? co2 : 0, source: "Hors bordereau", actorId: S.actorId }); }))
       toast("Ligne hors bordereau ajoutée : " + n + " › " + d);
   });
   document.addEventListener("input", (e) => {
@@ -2845,7 +2878,7 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
     S.mbvForm = null;
     if (mut(() => {
       if (f.id) { const l = line(f.id), moved = l.d !== cat; Object.assign(l, vals); if (moved) l.lineIndex = nextLineIndex(S.lines.filter((x) => x.id !== l.id), MBV, cat); }
-      else S.lines.push(Object.assign({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, MBV, cat), source: "Saisie" }, vals));
+      else S.lines.push(Object.assign({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, MBV, cat), source: "Saisie", actorId: S.actorId }, vals));
     })) toast((f.id ? "Bien modifié : " : "Bien ajouté : ") + name);
   }
   function viewMobilier(c) {
@@ -3112,11 +3145,11 @@ table.lines:not(.simple) td .small.faint { margin-left: 1px; }
       items.forEach((x) => {
         if (x.n === MBV) {
           const cat = MBV_CATS[x.d] ? x.d : "Mobilier", ht = r2(x.total || x.pu * x.qty);
-          S.lines.push({ id: S.nextId++, kind: "mbv", lineIndex: nextLineIndex(S.lines, MBV, cat), room: x.room || null, n: MBV, d: cat, name: x.name, goodStatus: "Non réparable", proof: "Justifiés en existence", brand: "", reference: "", purchaseDate: "", claimedAmount: ht, eqBrand: "", eqReference: "", ht, vat: x.vat == null ? 20 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: MBV_CATS[cat].co2, source: im.source, toCheck: true });
+          S.lines.push({ id: S.nextId++, kind: "mbv", lineIndex: nextLineIndex(S.lines, MBV, cat), room: x.room || null, n: MBV, d: cat, name: x.name, goodStatus: "Non réparable", proof: "Justifiés en existence", brand: "", reference: "", purchaseDate: "", claimedAmount: ht, eqBrand: "", eqReference: "", ht, vat: x.vat == null ? 20 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: MBV_CATS[cat].co2, source: im.source, toCheck: true, actorId: S.actorId });
           nM++;
         } else {
           const cat = CAT.find((c) => norm(x.name).indexOf(norm(c.name.split(",")[0])) === 0);
-          S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, x.n, x.d), room: x.room || null, cat: null, name: x.name, n: x.n, d: x.d, unit: x.unit, link: null, qty: x.qty, pu: x.pu, vat: x.vat == null ? 10 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: cat ? cat.co2 : (x.n === "Immobilier" ? 2 : 4), source: im.source, bordereau: cat ? cat.pu : undefined });
+          S.lines.push({ id: S.nextId++, lineIndex: nextLineIndex(S.lines, x.n, x.d), room: x.room || null, cat: null, name: x.name, n: x.n, d: x.d, unit: x.unit, link: null, qty: x.qty, pu: x.pu, vat: x.vat == null ? 10 : x.vat, vet: x.vet || 0, obsIn: null, mode: "IP", beneficiaryName: "", co2: cat ? cat.co2 : (x.n === "Immobilier" ? 2 : 4), source: im.source, bordereau: cat ? cat.pu : undefined, actorId: S.actorId });
           nP++;
         }
       });
