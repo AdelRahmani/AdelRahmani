@@ -1,84 +1,84 @@
-/* Parcours complet dans Chromium : node chiffmat/tests/e2e.js (après python3 chiffmat/build.py). */
+/* Parcours dans Chromium : node chiffmat/tests/e2e.js (après python3 chiffmat/build.py). */
 const { chromium } = require("playwright");
 const path = require("path");
+const fs = require("fs");
+const os = require("os");
 const assert = require("assert");
+const { execFileSync } = require("child_process");
+const root = path.join(__dirname, "..");
+const ex = path.join(root, "modeles/exemples/CHIFFRAGE DOMMAGES 7443.xlsx");
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && !/fonts\.g/.test(m.text()) && errors.push(m.text()));
-  await page.goto("file://" + path.resolve(__dirname, "../index.html"));
-  const text = (sel) => page.locator(sel).first().innerText();
+  await page.goto("file://" + path.join(root, "index.html"));
+  await page.waitForSelector(".grille");
   const fr = (s) => s.replace(/\s/g, " ");
+  const kpi = async (label) => fr(await page.locator(".kpi", { hasText: label }).locator("b").innerText());
 
-  // Dossier d'exemple : travaux du classeur 7443 + mobilier et relogement
-  await page.click('[data-act="tab"][data-v="recap"]');
-  const na = await page.locator("tr", { hasText: "Travaux par entreprise non agréée" }).innerText();
-  assert.ok(fr(na).includes("4 418,19") && fr(na).includes("2 061,82"), "règlement 7443 : " + na);
-  console.log("ok récapitulatif du dossier 7443");
+  // Saisie du dossier 7443 dans le modèle Confiance, cellule par cellule comme dans Excel
+  await page.fill("#c-A1", "7443");
+  const lines = [[8, "Remise en état conduit pouzzolane et conduit inox", "2726,36"], [10, "Remplacement chapeau de cheminée", "603"], [12, "Mise en peinture plafond séjour cuisine", "2561,56"]];
+  for (const [r, des, pu] of lines) {
+    await page.fill(`#c-A${r}`, des); await page.fill(`#c-B${r}`, "1"); await page.fill(`#c-C${r}`, pu); await page.fill(`#c-E${r}`, "25");
+  }
+  await page.locator("#c-E12").blur();
+  assert.strictEqual(fr(await page.locator('td[data-a="D27"]').innerText()), "5890,92");
+  assert.strictEqual(fr(await page.locator('td[data-a="H27"]').innerText()), "1472,73");
+  assert.strictEqual(await kpi("Acompte"), "4 418,19 €");
+  assert.strictEqual(await kpi("facture"), "2 061,82 €");
+  assert.strictEqual(await kpi("Total"), "6 480,01 €");
+  console.log("ok saisie du 7443 : mêmes montants que le classeur Excel");
 
-  // Nouvelle ligne immobilière saisie au clavier, recalcul en direct
-  await page.click('[data-act="tab"][data-v="immo"]');
-  await page.click('[data-act="add-line"][data-v="hab-emb"]');
-  const id = await page.locator('[data-f="des"]:focus').getAttribute("data-id");
-  await page.keyboard.type("Peinture murs chambre");
-  await page.fill(`[data-id="${id}"][data-f="q"]`, "20");
-  await page.fill(`[data-id="${id}"][data-f="pu"]`, "25");
-  await page.fill(`[data-id="${id}"][data-f="vet"]`, "40");
-  assert.strictEqual(fr(await text(`[data-o="immo:${id}:recup"]`)), "125,00 €", "vétusté récupérable limitée à 25 %");
-  assert.strictEqual(fr(await text(`[data-o="immo:${id}:total"]`)), "467,50 €");
-  console.log("ok saisie d'une prestation d'embellissement");
+  await page.click('td[data-a="H8"]');
+  assert.strictEqual(await page.locator("#formule").innerText(), "=IF(E8<25%,D8*E8,D8*25%)");
+  console.log("ok barre de formule");
 
-  // Barème : import CSV collé, puis ajout depuis le barème avec le prix de la zone du dossier
-  await page.click('[data-act="tab"][data-v="bareme"]');
-  await page.click('[data-act="import-csv"]');
-  await page.fill("#csv-text", "groupe;article;unité;rubrique;zone 1;zone 5\nMurs;Peinture mate/satinée;m²;hab-emb;18;21,5\nSols;Ragréage;m²;hab-emb;9;11");
-  await page.click('#dlg button[value="ok"]');
-  await page.click('[data-act="tab"][data-v="immo"]');
-  await page.click('[data-act="bareme-pick"][data-v="hab-emb"]');
-  await page.fill("#pq-c1", "12");
-  await page.click('#dlg button[value="ok"]');
-  const last = page.locator('tr:has([data-f="des"][value="Peinture mate/satinée"])');
-  assert.strictEqual(await last.locator('[data-f="pu"]').inputValue(), "21.5", "prix de la zone 5");
-  console.log("ok barème importé et utilisé");
+  // Export : classeur d'origine rempli
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "chiffmat-e2e-"));
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-act="export"]')]);
+  assert.strictEqual(dl.suggestedFilename(), "CHIFFRAGE DOMMAGES 7443.xlsx");
+  const file = path.join(tmp, dl.suggestedFilename());
+  await dl.saveAs(file);
+  const tpl = path.join(root, "modeles/CHIFFRAGE DOMMAGES VIERGE CONFIANCE.xlsx");
+  const res = JSON.parse(execFileSync("python3", ["-I", "-c", `
+import openpyxl, json, sys
+f = openpyxl.load_workbook(sys.argv[1]); v = openpyxl.load_workbook(sys.argv[1], data_only=True); t = openpyxl.load_workbook(sys.argv[2])
+same = all(isinstance(c.value, str) and c.value.startswith("=") and f[ws.title][c.coordinate].value == c.value or not (isinstance(c.value, str) and c.value.startswith("=")) for ws in t.worksheets for row in ws.iter_rows() for c in row)
+r = v["RECAPITULATIF CONFIANCE"]
+print(json.dumps({"sheets": f.sheetnames == t.sheetnames, "formulas": same, "A1": f.worksheets[0]["A1"].value, "C8": f.worksheets[0]["C8"].value, "acompte": r["C53"].value, "differe": r["D53"].value, "fill": f.worksheets[0]["A5"].fill.fgColor.rgb == t.worksheets[0]["A5"].fill.fgColor.rgb}))
+`, file, tpl]).toString());
+  assert.deepStrictEqual(res, { sheets: true, formulas: true, A1: 7443, C8: 2726.36, acompte: 4418.19, differe: 2061.822, fill: true });
+  console.log("ok export : mêmes onglets, formules et mise en forme que le modèle, valeurs remplies");
 
-  // Gamme Nature : rubriques mobil-home, plafond 3 000 €
-  await page.click('[data-act="new"]');
-  await page.selectOption("#d-gamme", "NATURE");
-  await page.fill("#d-franchise", "0");
-  await page.click('[data-act="tab"][data-v="immo"]');
-  await page.click('[data-act="add-line"][data-v="mh-frais"]');
-  const nid = await page.locator('[data-f="des"]:focus').getAttribute("data-id");
-  await page.fill(`[data-id="${nid}"][data-f="q"]`, "1");
-  await page.fill(`[data-id="${nid}"][data-f="pu"]`, "3500");
-  await page.selectOption(`[data-id="${nid}"][data-f="tva"]`, "0");
-  assert.ok(fr(await text("#strip")).includes("3 000,00 €"), "plafond Nature appliqué");
-  assert.ok(fr(await text("#strip")).includes("1 plafond dépassé"));
-  console.log("ok gamme Nature plafonnée");
+  // Ouverture du vrai classeur 7443
+  if (fs.existsSync(ex)) {
+    await page.setInputFiles("#file-xlsx", ex);
+    await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("ouvert"));
+    assert.strictEqual(await kpi("Acompte"), "4 418,19 €");
+    assert.strictEqual(fr(await page.locator("#c-C8").inputValue()), "2726,36");
+    console.log("ok ouverture d'un classeur Excel rempli");
+  }
 
-  // Mobilier : vétusté proposée d'après la date d'achat
-  await page.click('[data-act="tab"][data-v="dossier"]');
-  await page.selectOption("#d-gamme", "CONFORT");
-  await page.fill("#d-dateSinistre", "2026-11-01");
-  await page.click('[data-act="tab"][data-v="mob"]');
-  await page.click('[data-act="add-line"][data-sec="mob"]');
-  const mid = await page.locator('[data-f="des"]:focus').getAttribute("data-id");
-  await page.fill(`[data-id="${mid}"][data-f="valeur"]`, "1000");
-  await page.fill(`[data-id="${mid}"][data-f="achat"]`, "2019-05-01");
-  assert.strictEqual(await page.getAttribute(`[data-id="${mid}"][data-f="vet"]`, "placeholder"), "auto 70");
-  assert.strictEqual(fr(await text(`[data-o="mob:${mid}:indem"]`)), "300,00 €");
-  console.log("ok vétusté mobilière proposée");
+  // Persistance
+  await page.reload(); await page.waitForSelector(".grille");
+  assert.strictEqual(await page.locator("#dossier-pick option").count(), fs.existsSync(ex) ? 2 : 1);
+  console.log("ok dossiers conservés après rechargement");
 
-  // Persistance après rechargement
-  await page.reload();
-  assert.strictEqual(await page.locator("#dossier-pick option").count(), 2, "deux dossiers enregistrés");
-  console.log("ok dossiers conservés");
+  // Autres gammes : chaque modèle s'ouvre et se calcule
+  for (const g of ["Nature", "Tranquillité"]) {
+    await page.click('[data-act="new"]');
+    await page.locator("#dlg label", { hasText: g }).click();
+    await page.click('#dlg button[value="ok"]');
+    await page.waitForSelector(".grille");
+    assert.ok((await page.locator(".onglet").count()) >= 7, g);
+  }
+  console.log("ok modèles Nature et Tranquillité");
 
-  // Largeur téléphone : pas de défilement horizontal de la page
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.click('[data-act="tab"][data-v="recap"]');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert.ok(overflow <= 0, "débordement horizontal de " + overflow + " px");
   console.log("ok largeur téléphone");

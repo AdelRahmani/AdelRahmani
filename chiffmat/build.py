@@ -1,11 +1,47 @@
 #!/usr/bin/env python3
-"""Assemble chiffmat/src/ en une page autonome : chiffmat/index.html (à ouvrir tel quel) et chiffmat/dist/page.html (corps seul, pour la publication)."""
+"""Assemble ChiffMAT.
+
+Lit les classeurs vierges de chiffmat/modeles/ (« CHIFFRAGE DOMMAGES VIERGE <GAMME>.xlsx »),
+en tire le modèle (feuilles, formules, mise en forme, cellules de saisie) et embarque
+modèles + fichiers d'origine dans la page :
+  chiffmat/index.html      page autonome, à ouvrir tel quel
+  chiffmat/dist/page.html  corps seul, pour la publication
+  chiffmat/dist/modeles.json, dist/test-7443.json  pour les tests
+
+Les classeurs IMH ne sont pas versionnés (dépôt public) : ils restent dans modeles/, ignoré par git.
+"""
+import base64, gzip, json, sys
 from pathlib import Path
+import openpyxl
+from extract import extract
 
 root = Path(__file__).parent
-src = root / "src"
+src, mod, dist = root / "src", root / "modeles", root / "dist"
 read = lambda n: (src / n).read_text(encoding="utf-8")
+files = sorted(mod.glob("CHIFFRAGE DOMMAGES VIERGE *.xlsx"))
+if not files:
+    sys.exit("Aucun modèle dans chiffmat/modeles/ : y déposer les classeurs « CHIFFRAGE DOMMAGES VIERGE <GAMME>.xlsx ».")
 
+ORDER = ["NATURE", "INDISPENSABLE", "CONFIANCE", "CONFORT", "PERFORMANCE", "TRANQUILLITE"]
+LABEL = {"NATURE": "Nature", "INDISPENSABLE": "Indispensable", "CONFIANCE": "Confiance", "CONFORT": "Confort", "PERFORMANCE": "Performance", "TRANQUILLITE": "Tranquillité"}
+models, pack = {}, {}
+for f in files:
+    key = f.stem.replace("CHIFFRAGE DOMMAGES VIERGE", "").strip().upper()
+    m = extract(f)
+    models[key] = {"label": LABEL.get(key, key.title()), "file": f.name, "model": m}
+    pack[key] = {**models[key], "xlsx": base64.b64encode(f.read_bytes()).decode()}
+keys = sorted(models, key=lambda k: ORDER.index(k) if k in ORDER else 99)
+pack = {k: pack[k] for k in keys}
+
+dist.mkdir(exist_ok=True)
+(dist / "modeles.json").write_text(json.dumps({k: models[k] for k in keys}, ensure_ascii=False), encoding="utf-8")
+ex = mod / "exemples" / "CHIFFRAGE DOMMAGES 7443.xlsx"
+if ex.exists():
+    wb = openpyxl.load_workbook(ex, data_only=True)
+    cached = {ws.title: {c.coordinate: c.value for row in ws.iter_rows() for c in row if isinstance(c.value, (int, float)) and not isinstance(c.value, bool)} for ws in wb.worksheets}
+    (dist / "test-7443.json").write_text(json.dumps({"model": extract(ex), "cached": cached}, ensure_ascii=False), encoding="utf-8")
+
+blob = base64.b64encode(gzip.compress(json.dumps(pack, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)).decode()
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">'
 page = "\n".join([
     "<title>ChiffMAT</title>",
@@ -13,15 +49,14 @@ page = "\n".join([
     FONTS,
     "<style>\n" + read("app.css") + "</style>",
     read("body.html"),
-    "<script>\n" + read("gammes.js") + "</script>",
-    "<script>\n" + read("calc.js") + "</script>",
+    f'<script type="application/octet-stream" id="modeles">{blob}</script>',
+    "<script>\n" + read("engine.js") + "</script>",
+    "<script>\n" + read("xlsx.js") + "</script>",
     "<script>\n" + read("app.js") + "</script>",
 ])
-
-(root / "dist").mkdir(exist_ok=True)
-(root / "dist" / "page.html").write_text(page, encoding="utf-8")
+(dist / "page.html").write_text(page, encoding="utf-8")
 (root / "index.html").write_text(
     '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head>\n<body>\n'
     + page + "\n</body>\n</html>\n", encoding="utf-8")
-print("chiffmat/index.html et chiffmat/dist/page.html générés")
+print(f"{len(keys)} modèles : {', '.join(keys)} · page {len(page) // 1024} Ko")

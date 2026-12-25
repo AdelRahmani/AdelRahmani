@@ -49,7 +49,7 @@ Dans Dommages, « Importer un devis ou une facture » lit un PDF, un fichier tex
 
 ## ChiffMAT
 
-[`chiffmat/`](chiffmat/README.md) : outil de chiffrage autonome, aux couleurs d'Usura, construit sur les classeurs IMH par gamme de contrat (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité), avec leurs plafonds, la vétusté récupérable et le barème IMH par zone.
+[`chiffmat/`](chiffmat/README.md) : les classeurs de chiffrage des dommages par gamme (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité) ouverts dans le navigateur tels quels, avec leurs formules, et réexportés au format Excel d'origine. Les classeurs IMH ne sont pas versionnés.
 
 ## Réécriture Angular
 
