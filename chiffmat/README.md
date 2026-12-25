@@ -4,13 +4,13 @@ ChiffMAT est une application web de chiffrage des dommages construite sur les cl
 
 ## Utilisation
 
-Un poste de travail en trois colonnes : les rubriques à gauche, la saisie au centre, la synthèse à droite.
+L'expert décrit chaque ligne ; ChiffMAT la range dans le bon tableau du classeur Excel et applique ses formules.
 
-1. **Nouveau dossier** : choisir le contrat (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité) et la référence.
-2. **Saisie rapide** (en haut de chaque rubrique, touche `/`) : choisir le tableau de destination une fois (« Bâtiments TCE · TVA 10 % », « Embellissement · TVA 20 % », « Vêtements »…), taper désignation, quantité, prix, taux de vétusté, puis Entrée. La ligne va dans le premier emplacement libre de ce tableau du classeur, le curseur revient sur la désignation pour la suivante. Les désignations déjà saisies sont proposées.
-3. **Cartes de tableau** : chaque tableau du classeur, avec sa TVA, son nombre de lignes et son total TTC. Ouvert, il montre ses lignes (modifiables sur place, dupliquer, effacer), une ligne libre et ses totaux (sous-total HT, TVA modifiable, TTC).
-4. **Synthèse** (à droite, toujours visible) : référence du dossier, règlement (acompte, différés, total, lus dans le récapitulatif du classeur), total par rubrique, et **contrôles** : ligne sans désignation, quantité ou prix manquant, vétusté non saisie ou hors limites, calcul impossible, tableau complet, référence absente, franchise à 0 €. Un clic sur un contrôle ouvre la ligne concernée.
-5. **Ctrl K** : aller à n'importe quel tableau, rubrique, dossier ou action. **Ctrl Z / Ctrl Y** : annuler, rétablir (aussi depuis le message après un ajout ou un effacement). **Ctrl E** : exporter. **?** : tous les raccourcis.
+1. **Nouveau dossier** : choisir le contrat (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité). La référence se saisit en haut à gauche.
+2. **Ajouter une ligne** (touche `/`) : choisir avec des boutons ce que l'on chiffre (selon la rubrique : local, nature, réalisé par, TVA), taper désignation, quantité, prix, vétusté, puis Entrée. La phrase « Ira dans … » indique le tableau exact du classeur et les lignes libres. Les critères affichés viennent des titres des tableaux de chaque classeur : seuls ceux qui varient sont proposés (le mobilier n'a que la catégorie).
+3. **Lignes saisies** : seuls les tableaux remplis s'affichent, avec leurs lignes modifiables sur place (dupliquer, effacer), une ligne libre et leurs totaux (sous-total HT, TVA modifiable, TTC). « Voir les autres tableaux du classeur » donne accès aux tableaux vides.
+4. **Bandeau de règlement** (toujours visible) : total à régler, acompte, différé facture, différé recours, lus dans le récapitulatif du classeur. Le bouton **Contrôles** ouvre la liste des points à vérifier (ligne sans désignation, montant manquant, vétusté non saisie ou hors limites, calcul impossible, tableau complet, référence absente, franchise à 0 €) ; un clic mène à la case.
+5. **Ctrl K** : aller à n'importe quel tableau, rubrique, dossier ou action. **Ctrl Z / Ctrl Y** : annuler, rétablir. **Ctrl E** : exporter. **?** : raccourcis.
 6. **Exporter en Excel** télécharge `CHIFFRAGE DOMMAGES <référence>.xlsx` au format du modèle ; **Ouvrir un Excel** reprend un classeur déjà rempli. Le dossier s'enregistre tout seul dans le navigateur.
 
 ## Comment les écrans sont construits
@@ -32,7 +32,7 @@ node chiffmat/tests/engine.test.js   # les 1 905 formules du dossier 7443 = vale
 node chiffmat/tests/schema.test.js   # tableaux de saisie, colonnes, totaux et récapitulatif déduits des 6 classeurs
 node chiffmat/tests/export.test.js   # 7443 relu, réexporté, recalculé par LibreOffice = valeurs Excel
 node chiffmat/tests/gammes.test.js   # 6 gammes : saisies, export, recalcul LibreOffice = calcul ChiffMAT
-node chiffmat/tests/e2e.js           # parcours dans Chromium : saisie en cartes, recherche, export, ouverture, persistance
+node chiffmat/tests/e2e.js           # parcours dans Chromium : critères uniques par tableau (6 classeurs), ajout guidé, contrôles, export, ouverture
 ```
 
 Les tests d'export et de gammes utilisent LibreOffice (`soffice`) comme calcul de référence indépendant.

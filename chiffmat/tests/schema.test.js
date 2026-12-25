@@ -21,3 +21,13 @@ for (const [key, p] of Object.entries(packs)) {
   assert.ok(rec.sections.some((s) => s.rows.some((r) => /^Solde ou total/i.test(r.label))), `${key} : ligne Solde ou total`);
   console.log(`ok ${p.label.padEnd(13)} ${schema.reduce((n, s) => n + s.blocks.length, 0)} tableaux de saisie, ${schema.reduce((n, s) => n + s.sections.length, 0)} sections`);
 }
+
+// Les catégories du mobilier restent des tableaux distincts (pas de fusion abusive).
+for (const [key, p] of Object.entries(packs)) {
+  const i = p.model.sheets.findIndex((s) => /^MOBILIER/.test(s.name)), titles = p.model.schema[i].blocks.map((b) => b.title);
+  for (const t of ["Vêtements", "Autres objets mobiliers", "Meubles meublants dont éléments de cuisine", "Appareils vidéo"]) {
+    if (key === "NATURE") break;
+    assert.ok(titles.some((x) => x.startsWith(t)), `${key} : catégorie « ${t} » absente`);
+  }
+}
+console.log("ok catégories du mobilier distinctes");

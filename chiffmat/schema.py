@@ -229,8 +229,16 @@ def sheet_schema(sheet, refs=frozenset()):
     merged_out, prev = [], {}
     for b in out:
         p_ = prev.get(b["c1"])
-        if not b["title"] and not b["sub"] and p_ and b["rows"][0] - (p_["foot"][-1]["r"] if p_["foot"] else p_["rows"][-1]) <= 3 and [x["c"] for x in p_["cols"]][:3] == [x["c"] for x in b["cols"]][:3]:
+        same_cols = p_ and [x["c"] for x in p_["cols"]][:3] == [x["c"] for x in b["cols"]][:3]
+        if same_cols and not b["title"] and not b["sub"] and b["rows"][0] - (p_["foot"][-1]["r"] if p_["foot"] else p_["rows"][-1]) <= 3:
             p_["rows"] += b["rows"]; p_["foot"] += b["foot"]
+            continue
+        if same_cols and not p_["foot"] and b["rows"][0] - p_["rows"][-1] <= 2 and re.match(r"^[a-zà-ÿ]", b["title"] or ""):
+            # Titre sur deux lignes (« Recherche de fuites… » puis « et surconsommation d'eau… ») : un seul tableau.
+            p_["rows"] += b["rows"]; p_["foot"] = b["foot"]; p_["tva"] = b["tva"]
+            if b["title"]:
+                p_["sub"].append(b["title"])
+            p_["sub"] += b["sub"]
             continue
         prev[b["c1"]] = b
         merged_out.append(b)

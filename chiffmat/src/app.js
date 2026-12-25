@@ -45,8 +45,8 @@
   const cur = () => db.dossiers.find((d) => d.id === db.current) || db.dossiers[0];
   const model = () => MODELS[cur().key];
   let book = null;
-  const ui = { open: {}, q: "", filled: false, dest: {} };
-  try { Object.assign(ui.dest, JSON.parse(sessionStorage.getItem(KEY + "-dest") || "{}")); } catch { /* sans stockage */ }
+  const ui = { open: {}, sel: {}, showEmpty: false };
+  try { Object.assign(ui.sel, JSON.parse(sessionStorage.getItem(KEY + "-sel") || "{}")); } catch { /* sans stockage */ }
   function renderEtat(pending) {
     const el = $("#etat"); if (!el) return;
     el.classList.toggle("en-cours", !!pending);
@@ -153,7 +153,7 @@
     return out.sort((a, b) => rank[a.lvl] - rank[b.lvl]);
   }
 
-  /* ----- Panneau de synthèse ----- */
+  /* ----- Bandeau de règlement et contrôles ----- */
   function recapKpis() {
     const m = model(), rec = m.sheets.find((s) => /^RECAP/i.test(s.name)); if (!rec) return [];
     const txt = (row, c) => { const x = row[3].find((y) => y[0] === c); return x && typeof x[3] === "string" ? x[3].trim() : ""; };
@@ -163,27 +163,24 @@
     return head[3].filter((x) => x[2] === 2 && x[0] > 2).map((x) => ({ label: txt(head, x[0]), sheet: rec.name, a: addr(x[0], solde[0]) }));
   }
   const COLORS = ["var(--violet-c)", "var(--bleu-c)", "var(--vert-c)"];
-  function renderPanneau() {
-    const d = cur(), m = model(), s0 = m.sheets[0].name, k = recapKpis(), total = k[k.length - 1], parts = k.slice(0, -1);
-    const ph = (a) => { const c = cellOf(s0, a); return c && c.kind === 7 ? c.v : ""; };
-    const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#panneau") ? document.activeElement.id : null;
-    const vals = parts.map((x) => book.get(x.sheet, x.a)), pos = vals.map((v) => (typeof v === "number" && v > 0 ? v : 0)), sum = pos.reduce((a, b) => a + b, 0) || 1;
-    const rubs = m.sheets.map((s, i) => ({ i, s, t: sheetTotal(i), n: sheetCount(i) })).filter((x) => m.schema[x.i].blocks.length);
-    const ctl = controls();
-    $("#panneau").innerHTML = `
-      <section class="carte" aria-label="Dossier"><h2>Dossier <span class="chip">${h(PACK[d.key].label)}</span></h2>
-        <div class="ref-fields"><label>Référence<input id="ref-A1" data-s="${h(s0)}" data-a="A1" value="${h(shown(s0, "A1"))}" placeholder="${h(ph("A1"))}" autocomplete="off"></label>
-        <label>Seconde ligne d'en-tête<input id="ref-A2" data-s="${h(s0)}" data-a="A2" value="${h(shown(s0, "A2"))}" placeholder="${h(ph("A2"))}" autocomplete="off"></label></div>
-        <button class="lien" type="button" data-act="delete">Supprimer ce dossier</button></section>
-      ${total ? `<section class="carte" aria-label="Règlement"><h2>Règlement</h2>
-        <button class="total-net" type="button" data-act="recap"><span>${h(total.label)}</span><b data-s="${h(total.sheet)}" data-o="${total.a}" data-money>${eur(book.get(total.sheet, total.a))}</b></button>
-        <div class="barre" aria-hidden="true">${pos.map((v, j) => `<i style="width:${(v / sum * 100).toFixed(2)}%;background:${COLORS[j % 3]}"></i>`).join("")}</div>
-        <div class="reglement">${parts.map((x, j) => `<button type="button" data-act="recap"><i style="background:${COLORS[j % 3]}"></i><span>${h(x.label)}</span><b data-s="${h(x.sheet)}" data-o="${x.a}" data-money>${eur(vals[j])}</b></button>`).join("")}</div></section>` : ""}
-      <section class="carte" aria-label="Par rubrique"><h2>Par rubrique</h2><div class="rubriques">${rubs.map((x) => `<button type="button" class="${x.t ? "" : "zero"}" data-act="sheet" data-v="${x.i}"><span>${h(sheetLabel(x.s.name))}${x.n ? ` <small class="muted">· ${x.n} ligne${x.n > 1 ? "s" : ""}</small>` : ""}</span><b>${x.t ? eur(x.t) : "—"}</b></button>`).join("")}</div></section>
-      <section class="carte" aria-label="Contrôles"><h2>Contrôles ${ctl.length ? `<span class="compte">${ctl.length}</span>` : '<span class="compte ok">OK</span>'}</h2>
-        <div class="controles">${ctl.length ? ctl.slice(0, 12).map((c, j) => `<button class="controle ${c.lvl}" type="button" data-act="go" data-v="${j}">${I[c.lvl]}<span>${h(c.t)}<small>${h(c.s)}</small></span></button>`).join("") + (ctl.length > 12 ? `<p class="muted">Et ${ctl.length - 12} autre${ctl.length - 12 > 1 ? "s" : ""}.</p>` : "") : `<p class="tout-bon">${I.ok}Aucune anomalie détectée</p>`}</div></section>`;
+  const SHORT = [[/^Acompte/i, "Acompte"], [/facture/i, "Différé facture"], [/recours/i, "Différé recours"]];
+  function renderBandeau() {
+    const k = recapKpis(), total = k[k.length - 1], parts = k.slice(0, -1), ctl = controls();
     ui.ctl = ctl;
-    if (focused) { const el = document.getElementById(focused); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch { /* champ sans curseur */ } } }
+    const vals = parts.map((x) => book.get(x.sheet, x.a)), pos = vals.map((v) => (typeof v === "number" && v > 0 ? v : 0)), sum = pos.reduce((a, b) => a + b, 0) || 1;
+    const nErr = ctl.filter((c) => c.lvl === "err").length, nWarn = ctl.filter((c) => c.lvl === "warn").length;
+    const state = nErr ? "err" : nWarn ? "warn" : "ok";
+    $("#bandeau").innerHTML = `${total ? `<button class="b-total" type="button" data-act="recap" title="Voir le récapitulatif"><span>${h(total.label === "Total" ? "Total à régler" : total.label)}</span><b data-s="${h(total.sheet)}" data-o="${total.a}" data-money>${eur(book.get(total.sheet, total.a))}</b></button>
+      <div class="b-parts">${parts.map((x, j) => `<button class="b-part" type="button" data-act="recap" title="${h(x.label)}"><i style="background:${COLORS[j % 3]}"></i><span>${h((SHORT.find(([re]) => re.test(x.label)) || [, x.label])[1])}</span><b data-s="${h(x.sheet)}" data-o="${x.a}" data-money>${eur(vals[j])}</b></button>`).join("")}
+        <div class="barre" aria-hidden="true">${pos.map((v, j) => `<i style="width:${(v / sum * 100).toFixed(2)}%;background:${COLORS[j % 3]}"></i>`).join("")}</div></div>` : ""}
+      <button class="b-ctl ${state}" type="button" data-act="controles" aria-haspopup="dialog">${I[state === "ok" ? "ok" : state === "err" ? "err" : "warn"]}<span>${ctl.length ? `${ctl.length} point${ctl.length > 1 ? "s" : ""} à vérifier` : "Tout est cohérent"}</span></button>`;
+    if ($("#tiroir").open) renderTiroir();
+  }
+  function renderTiroir() {
+    const ctl = ui.ctl || [];
+    $("#tiroir").innerHTML = `<div class="tiroir-tete"><h2>Contrôles</h2><button class="x" type="button" data-act="fermer-tiroir" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p class="muted">Vérifiés en continu pendant la saisie. Cliquez sur un point pour aller à la ligne.</p>
+      <div class="controles">${ctl.length ? ctl.map((c, j) => `<button class="controle ${c.lvl}" type="button" data-act="go" data-v="${j}">${I[c.lvl]}<span>${h(c.t)}<small>${h(c.s)}</small></span></button>`).join("") : `<p class="tout-bon">${I.ok}Aucune anomalie détectée</p>`}</div>`;
   }
   function renderHeader() {
     const d = cur();
@@ -194,12 +191,17 @@
 
   /* ----- Menu ----- */
   function renderMenu() {
-    const d = cur(), m = model();
+    const d = cur(), m = model(), s0 = m.sheets[0].name;
+    const ph = (a) => { const c = cellOf(s0, a); return c && c.kind === 7 ? c.v : ""; };
+    const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#menu") ? document.activeElement.id : null;
     const items = m.sheets.map((s, i) => ({ i, s }));
     const main = items.filter((x) => !/^(RECAP|DEPASSEMENT|DOMMAGES NON)/.test(x.s.name)), rest = items.filter((x) => /^(RECAP|DEPASSEMENT|DOMMAGES NON)/.test(x.s.name));
-    const item = (x) => { const n = sheetCount(x.i), t = m.schema[x.i].blocks.length ? sheetTotal(x.i) : null; return `<button class="menu-item${x.i === (d.sheet || 0) ? " on" : ""}" type="button" data-act="sheet" data-v="${x.i}"${x.i === (d.sheet || 0) ? ' aria-current="page"' : ""}><span>${h(sheetLabel(x.s.name))}</span>${n ? `<span class="m-n">${n}</span>` : "<span></span>"}${t ? `<span class="m-v">${eur(t)}</span>` : ""}</button>`; };
-    $("#menu").innerHTML = `<p class="menu-titre">Chiffrage</p>${main.map(item).join("")}<div class="menu-sep"></div><p class="menu-titre">Synthèse</p>${rest.map(item).join("")}
-      <div class="menu-aide"><div>Aller à <kbd>Ctrl K</kbd></div><div>Saisie rapide <kbd>/</kbd></div><div>Annuler <kbd>Ctrl Z</kbd></div><button class="lien" type="button" data-act="aide">Tous les raccourcis</button></div>`;
+    const item = (x) => { const n = sheetCount(x.i), t = m.schema[x.i].blocks.length ? sheetTotal(x.i) : null; return `<button class="menu-item${x.i === (d.sheet || 0) ? " on" : ""}" type="button" data-act="sheet" data-v="${x.i}"${x.i === (d.sheet || 0) ? ' aria-current="page"' : ""}><span>${h(sheetLabel(x.s.name))}</span>${t ? `<b class="m-v">${eur(t)}</b>` : n ? `<span class="m-n">${n}</span>` : "<span></span>"}</button>`; };
+    $("#menu").innerHTML = `<section class="dossier-carte"><div class="d-tete"><span class="chip">${h(PACK[d.key].label)}</span><button class="lien" type="button" data-act="delete">Supprimer</button></div>
+        <label>Référence du dossier<input id="ref-A1" data-s="${h(s0)}" data-a="A1" value="${h(shown(s0, "A1"))}" placeholder="${h(ph("A1"))}" autocomplete="off"></label>
+        <label>Seconde ligne d'en-tête<input id="ref-A2" data-s="${h(s0)}" data-a="A2" value="${h(shown(s0, "A2"))}" placeholder="${h(ph("A2"))}" autocomplete="off"></label></section>
+      <p class="menu-titre">Chiffrage</p>${main.map(item).join("")}<p class="menu-titre">Synthèse</p>${rest.map(item).join("")}`;
+    if (focused) { const el = document.getElementById(focused); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch { /* champ sans curseur */ } } }
   }
 
   /* ----- Cartes de tableau ----- */
@@ -238,37 +240,78 @@
       ${open ? `<div class="bloc-corps">${blockBody(i, sheet, b)}</div>` : ""}</section>`;
   }
 
-  /* ----- Saisie rapide ----- */
-  function quickAdd(i) {
-    const m = model(), s = m.sheets[i], sc = m.schema[i]; if (!sc.blocks.length) return "";
-    const dest = ui.dest[s.name] && blockById(ui.dest[s.name]).b ? ui.dest[s.name] : blockId(i, sc.blocks[0]);
-    ui.dest[s.name] = dest;
-    const { b } = blockById(dest), ins = b.cols.filter((x) => x.role === "in"), r0 = b.rows[0];
+  /* ----- Composer une ligne : l'expert décrit, l'application range dans le bon tableau du classeur ----- */
+  const FACETS = [["local", "Local"], ["ouvrage", "Nature"], ["real", "Réalisé par"], ["tva", "TVA"]];
+  function facets(b) {
+    const all = [b.title, ...b.sub].join(" ");
+    const real = /\bPOSE\b/i.test(all) ? "Pose par l'assuré" : /FOURNITURE/i.test(all) ? "Fourniture par l'assuré" : /R[ÉE]ALIS[ÉE]+S? PAR LE SOCI[ÉE]TAIRE/i.test(all) ? "L'assuré" : /NON ASSUJETTI/i.test(all) ? "Entreprise non assujettie à la TVA" : "Entreprise";
+    const strip = (t) => String(t || "").replace(/\s*\b(FOURNITURES?|POSE)\b.*$/i, "").replace(/^Travaux R[ée]alis[ée]s par le Soci[ée]taire$/i, "").replace(/\s*\((exo TVA|e)\)?\s*$/i, "").replace(/\s*\(exo TVA\)/i, "").replace(/\s*-\s*Plafond.*$/i, "").trim();
+    let ouvrage = strip(b.title);
+    if (!ouvrage) ouvrage = b.sub.map(strip).find((x) => x && !/NON ASSUJETTI/i.test(x)) || b.group;
+    const plafond = ([b.title, ...b.sub].join(" ").match(/Plafond.*$/i) || [""])[0];
+    return { local: /Garantie acquise/i.test(b.group) ? "" : nice(b.group), ouvrage: nice(ouvrage), real, tva: tvaLabel(b.tva), plafond: nice(plafond) };
+  }
+  function sheetBlocks(i) { const s = model().sheets[i].name; return model().schema[i].blocks.map((b) => ({ b, id: blockId(i, b), f: facets(b), n: filledRows(s, b).length })); }
+  const activeFacets = (list) => FACETS.filter(([k]) => new Set(list.map((x) => x.f[k])).size > 1).map(([k]) => k);
+  function lineTitle(i, x, withLocal) { const keys = activeFacets(sheetBlocks(i)).filter((k) => withLocal || k !== "local"); return keys.map((k) => x.f[k]).filter(Boolean).join(" · ") || x.f.ouvrage; }
+  function composer(i) {
+    const m = model(), s = m.sheets[i], list = sheetBlocks(i); if (!list.length) return "";
+    let curId = ui.sel[s.name] && list.find((x) => x.id === ui.sel[s.name]) ? ui.sel[s.name] : list[0].id;
+    ui.sel[s.name] = curId;
+    const cx = list.find((x) => x.id === curId), keys = activeFacets(list);
+    let pool = list;
+    const groups = keys.map((k) => {
+      const opts = [...new Set(pool.map((x) => x.f[k]))], label = FACETS.find(([kk]) => kk === k)[1];
+      const html = opts.length > 6 || opts.some((o) => o.length > 46)
+        ? `<label class="facette large"><span>${label}</span><select data-facet="${k}" aria-label="${label}">${opts.map((o) => `<option${o === cx.f[k] ? " selected" : ""}>${h(o)}</option>`).join("")}</select></label>`
+        : `<div class="facette" role="radiogroup" aria-label="${label}"><span>${label}</span><div class="segments">${opts.map((o) => `<button type="button" role="radio" aria-checked="${o === cx.f[k]}" class="seg${o === cx.f[k] ? " on" : ""}" data-act="facet" data-k="${k}" data-v="${h(o)}">${h(o)}</button>`).join("")}</div></div>`;
+      pool = pool.filter((x) => x.f[k] === cx.f[k]);
+      return html;
+    }).join("");
+    const b = cx.b, ins = b.cols.filter((x) => x.role === "in"), r0 = b.rows[0], free = b.rows.filter((r) => !rowFilled(s.name, b, r)).length;
     const fields = ins.map((x) => {
       const k = kindOfCol(x), pct = /%/.test(fmtOf(s.name, addr(x.c, r0))), id = `qa-${x.c}`;
-      if (k === "just") return `<label>${h(x.label)}<select id="${id}" data-qa="${x.c}">${["", "Oui", "Non", "Vu"].map((o) => `<option>${o}</option>`).join("")}</select></label>`;
-      return `<label class="${k === "des" ? "des" : ""}">${h(k === "des" ? "Désignation" : x.label)}<input id="${id}" data-qa="${x.c}" autocomplete="off"${k === "des" ? ' list="designations" placeholder="Ex. peinture des murs, remplacement parquet…"' : k === "num" ? ` inputmode="decimal" class="n"${pct ? ' placeholder="%"' : ""}` : ' placeholder="jj/mm/aaaa"'}></label>`;
+      if (k === "just") return `<label class="f-just">${h(x.label.replace(/\s*Oui, Non, Vu/i, ""))}<select id="${id}" data-qa="${x.c}" data-lab="${h(x.label)}">${["", "Oui", "Non", "Vu"].map((o) => `<option>${o}</option>`).join("")}</select></label>`;
+      const lab = k === "des" ? "Désignation" : x.label.replace(/^Vétusté · Taux$/, "Vétusté");
+      return `<label class="${k === "des" ? "f-des" : pct ? "f-pct" : k === "date" ? "f-date" : "f-num"}">${h(lab)}<span class="unite"${pct ? ' data-u="%"' : k === "num" && /PU|valeur|prix|montant/i.test(x.label) ? ' data-u="€"' : ""}><input id="${id}" data-qa="${x.c}" data-lab="${h(x.label)}" autocomplete="off"${k === "des" ? ' list="designations" placeholder="Que faut-il chiffrer ?"' : k === "num" ? ' inputmode="decimal"' : ' placeholder="jj/mm/aaaa"'}></span></label>`;
     }).join("");
-    let group = null;
-    const opts = sc.blocks.map((x) => { const id = blockId(i, x); let o = ""; if (x.group !== group) { if (group !== null) o += "</optgroup>"; group = x.group; o += `<optgroup label="${h(nice(x.group) || sheetLabel(s.name))}">`; } return o + `<option value="${id}"${id === dest ? " selected" : ""}>${h(blockTitle(x) + (x.sub.length ? " · " + x.sub.map(nice).join(" · ") : "") + (x.tva != null || sc.blocks.some((y) => y.tva != null) ? " · " + tvaLabel(x.tva) : ""))}</option>`; }).join("") + (group !== null ? "</optgroup>" : "");
-    return `<section class="rapide" aria-label="Saisie rapide"><div class="rapide-tete"><h2>${I.eclair}Saisie rapide</h2><select id="qa-dest" aria-label="Tableau de destination">${opts}</select></div>
-      <form class="rapide-champs" id="qa-form" autocomplete="off">${fields}<button class="btn primary" type="submit">${I.plus}Ajouter</button></form>
-      <p class="rapide-pied"><span>Entrée ajoute la ligne au tableau choisi et garde ce tableau pour la suivante.</span><span><kbd>/</kbd> revient ici.</span></p></section>`;
+    const where = `${sheetLabel(s.name)} › ${blockTitle(b)}${b.sub.length ? " · " + b.sub.map(nice).join(" · ") : ""}${b.tva != null || list.some((x) => x.b.tva != null) ? " · " + tvaLabel(b.tva) : ""}`;
+    return `<section class="composer" aria-label="Ajouter une ligne"><div class="composer-tete"><h2>${I.plus}Ajouter une ligne</h2>${cx.f.plafond ? `<span class="tag plafond">${h(cx.f.plafond)}</span>` : ""}</div>
+      ${groups ? `<div class="facettes">${groups}</div>` : ""}
+      <form class="champs" id="qa-form" autocomplete="off">${fields}<button class="btn primary ajouter" type="submit">${I.plus}<span>Ajouter</span></button></form>
+      <p class="destination">${I.fleche}<span>Ira dans <b>${h(where)}</b>${free ? ` · ${free} ligne${free > 1 ? "s" : ""} libre${free > 1 ? "s" : ""} sur ${b.rows.length}` : " · tableau complet"}</span><span class="muted"><kbd>Entrée</kbd> ajoute · <kbd>/</kbd> revient ici</span></p></section>`;
+  }
+  function pickFacet(k, v) {
+    const i = cur().sheet || 0, s = model().sheets[i].name, list = sheetBlocks(i), cx = list.find((x) => x.id === ui.sel[s]) || list[0];
+    const keys = activeFacets(list), at = keys.indexOf(k);
+    const pool = list.filter((x) => keys.slice(0, at).every((kk) => x.f[kk] === cx.f[kk]) && x.f[k] === v);
+    const score = (x) => keys.slice(at + 1).reduce((n, kk) => n + (x.f[kk] === cx.f[kk] ? 1 : 0), 0);
+    const best = pool.slice().sort((a, b) => score(b) - score(a))[0];
+    if (best) { ui.sel[s] = best.id; try { sessionStorage.setItem(KEY + "-sel", JSON.stringify(ui.sel)); } catch { /* sans stockage */ } }
+    redrawComposer();
+  }
+  function redrawComposer() {
+    const keep = Object.fromEntries($$("[data-qa]").map((x) => [x.dataset.lab, x.value]));
+    const host = $(".composer"); if (!host) return;
+    const had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset : {};
+    host.outerHTML = composer(cur().sheet || 0);
+    for (const el of $$("[data-qa]")) if (keep[el.dataset.lab] != null) el.value = keep[el.dataset.lab];
+    if (had.k) { const b = $(`.seg.on[data-k="${had.k}"]`); if (b) b.focus(); } else if (had.facet) { const f = $(`[data-facet="${had.facet}"]`); if (f) f.focus(); }
   }
   function submitQuick() {
-    const s = model().sheets[cur().sheet || 0].name, dest = $("#qa-dest").value, { i, b } = blockById(dest);
+    const s = model().sheets[cur().sheet || 0].name, dest = ui.sel[s], { b } = blockById(dest);
     const vals = $$("[data-qa]").map((el) => ({ c: +el.dataset.qa, v: el.value.trim() })).filter((x) => x.v);
     if (!vals.length) { toast("Saisissez au moins une désignation ou un montant."); $("[data-qa]").focus(); return; }
     const r = b.rows.find((r) => !rowFilled(s, b, r));
     if (r == null) { toast(`Le tableau « ${blockTitle(b)} » est complet (${b.rows.length} lignes, comme dans le classeur).`); return; }
     checkpoint();
     for (const x of vals) setInput(s, addr(x.c, r), x.v);
-    ui.open[dest] = true; ui.flashRow = { id: dest, r };
-    for (const el of $$("[data-qa]")) el.value = "";
-    rerenderBlock(dest); refresh(); learn();
-    const card = $(`.bloc[data-id="${dest}"]`); if (card) { card.classList.add("cible"); setTimeout(() => card.classList.remove("cible"), 1200); card.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+    ui.flashRow = { id: dest, r };
+    for (const el of $$("[data-qa]")) el.value = el.tagName === "SELECT" ? "" : "";
+    renderLines(); redrawComposer(); refresh(); learn();
+    const card = $(`.bloc[data-id="${dest}"]`); if (card) { card.classList.add("cible"); setTimeout(() => card.classList.remove("cible"), 1200); }
     const des = vals.find((x) => b.cols.find((y) => y.c === x.c && kindOfCol(y) === "des"));
-    toast(`Ligne ajoutée à « ${blockTitle(b)} »${des ? ` : ${des.v}` : ""}.`, () => undo());
+    toast(`Ajouté${des ? ` : ${des.v}` : ""}.`, () => undo());
     $("[data-qa]").focus();
   }
 
@@ -285,31 +328,50 @@
     return `<section class="section">${se.title ? `<h2>${h(nice(se.title))}</h2>` : ""}<div class="tw"><table class="saisie">${cols.some((c) => se.heads[String(c)]) ? `<thead>${head}</thead>` : ""}<tbody>${body}</tbody></table></div></section>`;
   }
 
-  /* ----- Vue d'une rubrique ----- */
+  /* ----- Vue d'une rubrique : composer + lignes saisies, tableaux vides repliés ----- */
+  function linesHtml(i) {
+    const s = model().sheets[i], list = sheetBlocks(i), filled = list.filter((x) => x.n || ui.open[x.id]), empty = list.filter((x) => !x.n && !ui.open[x.id]);
+    let html = "";
+    if (filled.length) {
+      let group = null;
+      for (const x of filled) {
+        const g = x.f.local; if (g && g !== group && activeFacets(list).includes("local")) { group = g; html += `<p class="groupe">${h(g)}</p>`; }
+        html += lineCard(i, s.name, x);
+      }
+    } else if (list.length) html += `<div class="vide-etat"><b>Aucune ligne pour l'instant</b><span>Décrivez la première ligne ci-dessus : l'application la range dans le bon tableau du classeur.</span></div>`;
+    if (empty.length) {
+      const open = ui.showEmpty;
+      html += `<button class="tous" type="button" data-act="show-empty" aria-expanded="${!!open}">${I.fleche}<span>${open ? "Masquer" : "Voir"} les ${empty.length} autres tableaux du classeur</span></button>`;
+      if (open) html += `<div class="autres">${empty.map((x) => `<button class="autre" type="button" data-act="open-block" data-b="${x.id}"><span>${h(lineTitle(i, x, true))}</span><small>${h(x.f.plafond || "")}</small>${I.plus}</button>`).join("")}</div>`;
+    }
+    return html;
+  }
+  function lineCard(i, sheet, x) {
+    const b = x.b, id = x.id, sum = blockSummary(sheet, b);
+    return `<section class="bloc ouvert${x.n ? " plein" : ""}" data-id="${id}" data-n="${x.n}">
+      <div class="bloc-tete"><h3>${h(lineTitle(i, x))}${x.f.plafond ? `<small>${h(x.f.plafond)}</small>` : ""}</h3>
+        <span class="tag ${x.n ? "n" : "zero"}" data-count="${id}">${x.n ? `${x.n} ligne${x.n > 1 ? "s" : ""}` : "Vide"}</span>
+        ${sum ? `<span class="montant"><small>${h(nice(sum.label))}</small><span data-s="${h(sheet)}" data-o="${sum.a}" data-money>${eur(book.get(sheet, sum.a))}</span></span>` : ""}
+        ${x.n ? "" : `<button class="x" type="button" data-act="close-block" data-b="${id}" aria-label="Refermer ce tableau" title="Refermer">${I.fleche}</button>`}</div>
+      <div class="bloc-corps">${blockBody(i, sheet, b)}</div></section>`;
+  }
+  function renderLines() { const host = $("#lignes"); if (host) { host.innerHTML = linesHtml(cur().sheet || 0); if (ui.flashRow) { const tr = $(`.bloc[data-id="${ui.flashRow.id}"] tr[data-r="${ui.flashRow.r}"]`); if (tr) tr.classList.add("vu"); ui.flashRow = null; } } }
   function renderSheet(keepScroll) {
     const d = cur(), m = model(), i = Math.min(d.sheet || 0, m.sheets.length - 1), s = m.sheets[i], sc = m.schema[i];
     const recap = /^RECAP/i.test(s.name), t = sc.blocks.length ? sheetTotal(i) : null;
-    const intro = recap ? "Montants calculés par le classeur à partir de vos saisies. Les cases modifiables (franchise, différés, précisions) se remplissent ici."
-      : sc.blocks.length ? `${sc.blocks.length} tableaux, comme dans la feuille « ${s.name} ». Ajoutez une ligne avec la saisie rapide ou ouvrez un tableau.` : "Saisissez les montants dans les cases.";
-    let html = `<div class="tete"><div><p class="sur">${h(PACK[d.key].label)}</p><h1>${h(sheetLabel(s.name))}</h1><p>${h(intro)}</p></div>${t != null ? `<div class="total-rubrique"><span>Total des tableaux</span><b class="num" id="total-rubrique">${eur(t)}</b></div>` : ""}</div>`;
-    html += quickAdd(i);
-    if (sc.blocks.length > 3) html += `<div class="outils"><input type="search" id="filtre" placeholder="Filtrer les tableaux…" value="${h(ui.q)}" aria-label="Filtrer les tableaux"><label class="bascule"><input type="checkbox" id="remplis"${ui.filled ? " checked" : ""}>Tableaux remplis seulement</label><button class="btn sm ghost" type="button" data-act="fold">Tout replier</button></div>`;
-    let group = null;
-    for (const b of sc.blocks) {
-      if (b.group && b.group !== group && b.group !== b.title) { group = b.group; html += `<p class="groupe">${h(nice(group))}</p>`; }
-      html += blockCard(i, s.name, b);
-    }
-    for (const se of sc.sections) html += sectionCard(s.name, se);
-    if (!sc.blocks.length && !sc.sections.length) html += '<p class="vide">Rien à saisir sur cette feuille.</p>';
+    const intro = recap ? "Calculé par le classeur à partir de vos saisies. Seules les cases blanches se modifient (franchise, différés, précisions)."
+      : sc.blocks.length ? "Décrivez chaque ligne : ChiffMAT la place dans le bon tableau de la feuille Excel et applique ses formules." : "Saisissez les montants dans les cases blanches.";
+    let html = `<div class="tete"><div><h1>${h(sheetLabel(s.name))}</h1><p>${h(intro)}</p></div>${t != null ? `<div class="total-rubrique"><span>Total ${h(sheetLabel(s.name).toLowerCase())}</span><b class="num" id="total-rubrique">${eur(t)}</b></div>` : ""}</div>`;
+    html += composer(i);
+    if (sc.blocks.length) html += `<div id="lignes" class="lignes">${linesHtml(i)}</div>`;
+    const secs = sc.blocks.length ? sc.sections.filter((se) => se.rows.some((x) => x.cells.some((c) => { const k = cellOf(s.name, addr(c, x.r)); return k && k.kind >= 5; }))) : sc.sections;
+    if (sc.blocks.length && secs.length) html += `<p class="groupe">Autres cases de la feuille</p>`;
+    for (const se of secs) html += sectionCard(s.name, se);
+    if (!sc.blocks.length && !sc.sections.length) html += '<p class="vide-etat">Rien à saisir sur cette feuille.</p>';
     const y = window.scrollY;
     $("#contenu").innerHTML = html;
     if (keepScroll) window.scrollTo(0, y);
-    applyFilter(); renderMenu();
-  }
-  function applyFilter() {
-    const q = ui.q.trim().toLowerCase();
-    for (const el of $$(".bloc")) el.hidden = (q && !q.split(/\s+/).every((w) => el.dataset.q.includes(w))) || (ui.filled && el.dataset.n === "0");
-    for (const g of $$(".groupe")) { let n = g.nextElementSibling, any = false; while (n && n.classList.contains("bloc")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; }
+    renderMenu();
   }
   function refresh() {
     book.reset();
@@ -319,13 +381,13 @@
       el.classList.toggle("err", E.isErr(v));
     }
     const i = cur().sheet || 0, tr = $("#total-rubrique"); if (tr) { const t = eur(sheetTotal(i)); if (tr.textContent !== t) tr.textContent = t; }
-    renderMenu(); renderPanneau();
+    renderMenu(); renderBandeau();
     const opt = $("#dossier-pick").options[$("#dossier-pick").selectedIndex]; if (opt) opt.textContent = dossierName(cur());
   }
   function rerenderBlock(id, focusId) {
     const { i, b } = blockById(id), s = model().sheets[i].name, card = $(`.bloc[data-id="${id}"]`); if (!card) return;
-    card.outerHTML = blockCard(i, s, b);
-    applyFilter();
+    const x = sheetBlocks(i).find((y) => y.id === id);
+    card.outerHTML = lineCard(i, s, x);
     if (ui.flashRow && ui.flashRow.id === id) { const tr = $(`.bloc[data-id="${id}"] tr[data-r="${ui.flashRow.r}"]`); if (tr) tr.classList.add("vu"); ui.flashRow = null; }
     if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
   }
@@ -336,16 +398,18 @@
   }
   function goTo(target) {
     const d = cur();
+    if ($("#tiroir").open) $("#tiroir").close();
     if (target.ref) { $("#ref-A1").focus(); return; }
     if (target.sheet != null && target.a) { d.sheet = target.sheet; save(); renderSheet(); const el = document.getElementById(`f-${sid(model().sheets[target.sheet].name)}-${target.a}`); if (el) { el.scrollIntoView({ block: "center" }); el.focus(); } return; }
     const { i } = blockById(target.id);
     if ((d.sheet || 0) !== i) { d.sheet = i; save(); }
-    ui.open[target.id] = true; ui.q = ""; ui.filled = false;
+    ui.open[target.id] = true; ui.sel[model().sheets[i].name] = target.id;
     renderSheet();
     const card = $(`.bloc[data-id="${target.id}"]`); if (!card) return;
     card.scrollIntoView({ block: "start" });
     card.classList.add("cible"); setTimeout(() => card.classList.remove("cible"), 1400);
     if (target.r) { const el = card.querySelector(`[data-r="${target.r}"][data-c="${target.c}"]`) || card.querySelector(`tr[data-r="${target.r}"] input`); if (el) { el.focus(); el.closest("tr").classList.add("vu"); } }
+    else { const f = card.querySelector("tr.nouvelle input"); if (f) f.focus({ preventScroll: true }); }
   }
 
   /* ----- Événements de saisie ----- */
@@ -376,10 +440,8 @@
     if (next) next.focus();
   });
   contenu.addEventListener("submit", (e) => { if (e.target.id === "qa-form") { e.preventDefault(); submitQuick(); } });
-  contenu.addEventListener("input", (e) => { if (e.target.id === "filtre") { ui.q = e.target.value; applyFilter(); } });
   contenu.addEventListener("change", (e) => {
-    if (e.target.id === "remplis") { ui.filled = e.target.checked; applyFilter(); }
-    if (e.target.id === "qa-dest") { ui.dest[model().sheets[cur().sheet || 0].name] = e.target.value; try { sessionStorage.setItem(KEY + "-dest", JSON.stringify(ui.dest)); } catch { /* sans stockage */ } const keep = Object.fromEntries($$("[data-qa]").map((x) => [x.dataset.qa, x.value])); const host = $(".rapide"); host.outerHTML = quickAdd(cur().sheet || 0); for (const [c, v] of Object.entries(keep)) { const el = $(`[data-qa="${c}"]`); if (el) el.value = v; } $("[data-qa]").focus(); }
+    if (e.target.dataset && e.target.dataset.facet) pickFacet(e.target.dataset.facet, e.target.value);
   });
 
   /* ----- Palette (Ctrl K) ----- */
@@ -405,6 +467,7 @@
     $("#pal-list").addEventListener("click", (e) => { const b = e.target.closest("[data-j]"); if (b) run(+b.dataset.j); });
   }
   pal.addEventListener("click", (e) => { if (e.target === pal) pal.close(); });
+  $("#tiroir").addEventListener("click", (e) => { if (e.target.id === "tiroir") e.target.close(); });
 
   /* ----- Fichiers ----- */
   let toastT;
@@ -464,7 +527,7 @@
     dlg.returnValue = ""; dlg.showModal();
   }
   function helpDialog() {
-    const k = [["Aller à un tableau, une rubrique, une action", "Ctrl K"], ["Revenir à la saisie rapide", "/"], ["Ajouter la ligne (saisie rapide)", "Entrée"], ["Ligne suivante / précédente", "Entrée · Maj Entrée"], ["Annuler / rétablir", "Ctrl Z · Ctrl Y"], ["Exporter en Excel", "Ctrl E"], ["Restaurer la valeur d'une case", "Échap"]];
+    const k = [["Aller à un tableau, une rubrique, une action", "Ctrl K"], ["Revenir à « Ajouter une ligne »", "/"], ["Ajouter la ligne", "Entrée"], ["Ligne suivante / précédente", "Entrée · Maj Entrée"], ["Annuler / rétablir", "Ctrl Z · Ctrl Y"], ["Exporter en Excel", "Ctrl E"], ["Restaurer la valeur d'une case", "Échap"]];
     dlg.innerHTML = `<form method="dialog"><h2>Raccourcis clavier</h2><div class="raccourcis">${k.map(([a, b]) => `<span>${a}</span><span>${b.split(" · ").map((x) => `<kbd>${x}</kbd>`).join(" ")}</span>`).join("")}</div><div class="foot"><button class="btn primary" value="ok">Compris</button></div></form>`;
     dlg.onclose = null; dlg.returnValue = ""; dlg.showModal();
   }
@@ -485,7 +548,12 @@
     const a = el.dataset.act;
     if (a === "sheet") { cur().sheet = +el.dataset.v; save(); renderSheet(); window.scrollTo(0, 0); }
     else if (a === "toggle") { const id = el.dataset.b, card = el.closest(".bloc"), open = !card.classList.contains("ouvert"); ui.open[id] = open; rerenderBlock(id); if (open) { const f = $(`.bloc[data-id="${id}"] tr.nouvelle input`) || $(`.bloc[data-id="${id}"] input`); if (f) f.focus({ preventScroll: true }); } }
-    else if (a === "fold") { for (const c of $$(".bloc")) ui.open[c.dataset.id] = false; renderSheet(true); }
+    else if (a === "facet") pickFacet(el.dataset.k, el.dataset.v);
+    else if (a === "show-empty") { ui.showEmpty = !ui.showEmpty; renderLines(); }
+    else if (a === "open-block") { const id = el.dataset.b; ui.open[id] = true; ui.sel[model().sheets[cur().sheet || 0].name] = id; ui.showEmpty = false; redrawComposer(); renderLines(); const f = $(`.bloc[data-id="${id}"] tr.nouvelle input`); if (f) { f.closest(".bloc").scrollIntoView({ block: "center" }); f.focus(); } }
+    else if (a === "close-block") { ui.open[el.dataset.b] = false; renderLines(); }
+    else if (a === "controles") { renderTiroir(); $("#tiroir").showModal(); }
+    else if (a === "fermer-tiroir") $("#tiroir").close();
     else if (a === "clear-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, inp = cur().inputs[s] || {}; checkpoint(); for (const x of b.cols) delete inp[addr(x.c, r)]; save(); rerenderBlock(el.dataset.b); refresh(); toast("Ligne effacée.", undo); }
     else if (a === "dup-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, to = b.rows.find((x) => !rowFilled(s, b, x)); if (to == null) { toast("Tableau complet : pas de ligne libre pour dupliquer."); return; } checkpoint(); for (const x of b.cols.filter((x) => x.role === "in")) { const v = raw(s, addr(x.c, r)); if (v !== undefined) setInput(s, addr(x.c, to), null, v); } ui.flashRow = { id: el.dataset.b, r: to }; rerenderBlock(el.dataset.b); refresh(); toast("Ligne dupliquée.", undo); }
     else if (a === "go") { const c = (ui.ctl || [])[+el.dataset.v]; if (c) goTo(c.go); }
@@ -504,7 +572,7 @@
     const mod = e.ctrlKey || e.metaKey, typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
     if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); if (!pal.open) openPalette(); return; }
     if (mod && e.key.toLowerCase() === "e") { e.preventDefault(); exportXlsx(); return; }
-    if (dlg.open || pal.open) return;
+    if (dlg.open || pal.open || $("#tiroir").open) return;
     if (mod && !e.shiftKey && e.key.toLowerCase() === "z" && !(typing && hist.editing)) { e.preventDefault(); undo(); return; }
     if (mod && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) { e.preventDefault(); redo(); return; }
     if (e.key === "/" && !typing) { const f = $("[data-qa]"); if (f) { e.preventDefault(); f.focus(); f.scrollIntoView({ block: "center" }); } }
@@ -513,7 +581,9 @@
   $("#dossier-pick").addEventListener("change", (e) => { db.current = e.target.value; ui.open = {}; save(); renderAll(); });
   $("#file-xlsx").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importXlsx(f); e.target.value = ""; });
 
-  function renderAll(keep) { book = new E.Book(model(), cur().inputs); renderHeader(); renderSheet(keep); renderPanneau(); learn(); }
+  function renderAll(keep) { book = new E.Book(model(), cur().inputs); renderHeader(); renderSheet(keep); renderBandeau(); learn(); }
   renderAll();
-  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx, controls: () => ui.ctl };
+  /* Chaque tableau de chaque feuille doit être atteignable par une combinaison de critères unique. */
+  const facetCheck = () => KEYS.flatMap((k) => MODELS[k].schema.flatMap((sc, i) => { const seen = new Map(), dup = []; for (const b of sc.blocks) { const f = facets(b), key = FACETS.map(([kk]) => f[kk]).join(" | "); if (seen.has(key)) dup.push(`${k} · ${MODELS[k].sheets[i].name} : ${key}`); seen.set(key, b); } return dup; }));
+  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx, controls: () => ui.ctl, facetCheck };
 })();
