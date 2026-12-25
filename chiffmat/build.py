@@ -14,6 +14,7 @@ import base64, gzip, json, sys
 from pathlib import Path
 import openpyxl
 from extract import extract
+from schema import workbook_schema
 
 root = Path(__file__).parent
 src, mod, dist = root / "src", root / "modeles", root / "dist"
@@ -28,6 +29,7 @@ models, pack = {}, {}
 for f in files:
     key = f.stem.replace("CHIFFRAGE DOMMAGES VIERGE", "").strip().upper()
     m = extract(f)
+    m["schema"] = workbook_schema(m)
     models[key] = {"label": LABEL.get(key, key.title()), "file": f.name, "model": m}
     pack[key] = {**models[key], "xlsx": base64.b64encode(f.read_bytes()).decode()}
 keys = sorted(models, key=lambda k: ORDER.index(k) if k in ORDER else 99)

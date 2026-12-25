@@ -17,18 +17,11 @@
   </div>
   <div class="tricolore" aria-hidden="true"></div>
 </header>
-<section class="wrap synthese" id="synthese" aria-label="Récapitulatif du dossier"></section>
-<main class="wrap classeur" id="classeur">
-  <nav class="onglets" id="onglets" aria-label="Feuilles du classeur"></nav>
-  <div class="barre">
-    <span class="adresse" id="adresse">A1</span>
-    <span class="fx" aria-hidden="true">fx</span>
-    <output class="formule" id="formule" aria-live="polite"></output>
-    <label class="aller"><span class="sr">Aller à un tableau</span><select id="aller" aria-label="Aller à un tableau"></select></label>
-  </div>
-  <div class="feuille" id="feuille" tabindex="-1"></div>
-  <p class="aide">Les cellules en couleur se saisissent comme dans Excel : Entrée passe à la ligne suivante, Tab à la cellule suivante. Les autres cellules sont calculées par les formules du classeur ; cliquez sur l'une d'elles pour voir sa formule.</p>
-</main>
+<section class="wrap synthese" id="synthese" aria-label="Dossier et montants"></section>
+<div class="wrap appli">
+  <nav class="menu" id="menu" aria-label="Rubriques du chiffrage"></nav>
+  <main class="contenu" id="contenu"><p class="chargement">Ouverture des modèles…</p></main>
+</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file-xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>

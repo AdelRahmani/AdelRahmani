@@ -1,25 +1,24 @@
-/* ChiffMAT · interface : le classeur de chiffrage tel qu'il est, avec ses onglets, ses formules et sa mise en forme.
-   On saisit dans les cellules prévues ; tout le reste est calculé par les formules du fichier.
-   L'export produit le classeur d'origine rempli. */
+/* ChiffMAT · interface de saisie.
+   Les écrans sont générés à partir des classeurs : chaque tableau de saisie d'une feuille devient une carte
+   (titre, TVA, colonnes nommées, totaux), le récapitulatif et les grilles deviennent des sections lisibles.
+   Les montants sont calculés par les formules du classeur, l'export produit le classeur d'origine rempli. */
 (async () => {
   const E = CMEngine, X = CMXlsx;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const EUR = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
-  const eur = (v) => (typeof v === "number" ? EUR.format(v) : E.isErr(v) ? v.err : "—");
+  const eur = (v) => (typeof v === "number" ? EUR.format(v).replace(/\u202f/g, " ") : E.isErr(v) ? v.err : "—");
   const KEY = "chiffmat-classeurs-v1";
 
   /* ----- Modèles embarqués ----- */
-  $("#feuille").innerHTML = '<p class="chargement">Ouverture des modèles…</p>';
-  const b64 = $("#modeles").textContent.trim();
-  const gz = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const gz = Uint8Array.from(atob($("#modeles").textContent.trim()), (c) => c.charCodeAt(0));
   const PACK = JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
   const KEYS = Object.keys(PACK), MODELS = Object.fromEntries(KEYS.map((k) => [k, PACK[k].model]));
   const tplBytes = (k) => Uint8Array.from(atob(PACK[k].xlsx), (c) => c.charCodeAt(0));
 
   /* ----- Dossiers (enregistrés dans le navigateur) ----- */
   const newId = () => "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const blankDossier = (key, ref) => { const m = MODELS[key], d = { id: newId(), key, inputs: {}, sheet: 0, updated: Date.now() }; if (ref) d.inputs[m.sheets[0].name] = { A1: ref }; return d; };
+  const blankDossier = (key, ref) => { const d = { id: newId(), key, inputs: {}, sheet: 0, updated: Date.now() }; if (ref) d.inputs[MODELS[key].sheets[0].name] = { A1: E.parseInput(ref) }; return d; };
   let db = null;
   try { db = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { db = null; }
   if (!db || !Array.isArray(db.dossiers)) db = { dossiers: [] };
@@ -32,193 +31,202 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && saveT) flush(); });
   const cur = () => db.dossiers.find((d) => d.id === db.current) || db.dossiers[0];
   const model = () => MODELS[cur().key];
-  const sheetOf = () => model().sheets[Math.min(cur().sheet || 0, model().sheets.length - 1)];
   let book = null;
-  const openBook = () => { book = new E.Book(model(), cur().inputs); };
+  const ui = { open: {}, q: "", filled: false };
 
-  /* Référence du dossier : cellules A1 / A2 de la première feuille (« XXX », « 15 … » dans le modèle). */
-  const firstCellText = (addr) => { const s = model().sheets[0], v = book.get(s.name, addr), tpl = book.cells[s.name].get(addr); return v != null && !(tpl && tpl.kind === 7 && v === tpl.v) ? String(v) : ""; };
-  const dossierName = (d) => { const m = MODELS[d.key], v = (d.inputs[m.sheets[0].name] || {}).A1; return (v != null && v !== "" ? `Dossier ${v}` : "Dossier sans référence") + ` · ${PACK[d.key].label}`; };
+  /* ----- Libellés ----- */
+  const ACC = { BATIMENTS: "bâtiments", SOCIETAIRE: "sociétaire", DEPENDANCES: "dépendances", CLOTURES: "clôtures", CLOTURE: "clôture", DEMOLITION: "démolition", DETERIORATIONS: "détériorations", IMMOBILIERES: "immobilières", REALISES: "réalisés", REALISEE: "réalisée", ELECTRIQUES: "électriques", DEPLACEMENT: "déplacement", "PREJ": "préjudices", PREJUDICES: "préjudices", AMENAGEMENTS: "aménagements", EXT: "extérieurs", RECAPITULATIF: "récapitulatif", DEPASSEMENT: "dépassement", GARANTIS: "garantis", REPARATION: "réparation", RECHERCHE: "recherche", DEBLAIS: "déblais", EFFET: "effet", "D'EAU": "d'eau", "D'HABITATION": "d'habitation", BACHAGE: "bâchage", PROVISOIRE: "provisoire", GARDIENNAGE: "gardiennage" };
+  const KEEP = /^(TCE|TVA|TTC|HT|VAN|VVD|IRSI)$/;
+  function nice(t) {
+    const s = String(t || "").replace(/\s*\.?\/{3,}\s*/g, " ").replace(/\s+/g, " ").trim();
+    if (!s || s !== s.toUpperCase() || !/[A-Z]{3}/.test(s)) return s;
+    const out = s.split(/(\s+|-)/).map((w) => (KEEP.test(w) ? w : ACC[w] || w.toLowerCase())).join("");
+    return out.charAt(0).toUpperCase() + out.slice(1);
+  }
+  const SHEET_NAMES = [[/^IMMOBILIER/, "Immobilier"], [/^REPARATION REMPLACEMENT/, "Réparation, remplacement"], [/^MOBILIER/, "Mobilier"], [/^AUTRES PREJ/, "Autres préjudices garantis"], [/^AMENAGEMENTS EXT/, "Aménagements extérieurs"], [/^RECAP/, "Récapitulatif"], [/^DEPASSEMENT/, "Dépassement de plafonds"], [/^DOMMAGES NON GARANTIS/, "Dommages non garantis"]];
+  const sheetLabel = (name) => (SHEET_NAMES.find(([re]) => re.test(name)) || [, nice(name)])[1];
+  const tvaLabel = (t) => (t == null ? "Sans TVA" : t === 0 ? "Exonéré de TVA" : `TVA ${String(Math.round(t * 1000) / 10).replace(".", ",")} %`);
 
-  /* ----- Styles du classeur → CSS ----- */
-  const styled = new Set();
-  function ensureStyles(key) {
-    if (styled.has(key)) return; styled.add(key);
-    const bw = (n) => (n === 3 ? "3px double #000" : n === 2 ? "2px solid #000" : "1px solid #000");
-    const css = MODELS[key].styles.map((s, i) => {
-      const r = [];
-      if (s.b) r.push("font-weight:700"); if (s.i) r.push("font-style:italic"); if (s.u) r.push("text-decoration:underline");
-      if (s.sz && s.sz !== 11) r.push(`font-size:${(s.sz * 4 / 3).toFixed(1)}px`);
-      if (s.c) r.push(`color:${s.c}`); if (s.bg) r.push(`background-color:${s.bg}`);
-      if (s.bl) r.push(`border-left:${bw(s.bl)}`); if (s.br) r.push(`border-right:${bw(s.br)}`); if (s.bt) r.push(`border-top:${bw(s.bt)}`); if (s.bb) r.push(`border-bottom:${bw(s.bb)}`);
-      if (s.h === "center" || s.h === "centerContinuous") r.push("text-align:center"); else if (s.h === "right") r.push("text-align:right"); else if (s.h === "left") r.push("text-align:left");
-      if (s.v === "center") r.push("vertical-align:middle"); else if (s.v === "top") r.push("vertical-align:top");
-      return r.length ? `.t-${key} .s${i}{${r.join(";")}}` : "";
-    }).join("\n");
-    const el = document.createElement("style"); el.textContent = css; document.head.appendChild(el);
+  /* ----- Accès aux cellules ----- */
+  const cellOf = (sheet, addr) => book.cells[sheet] && book.cells[sheet].get(addr);
+  const fmtOf = (sheet, addr) => { const c = cellOf(sheet, addr); return c ? model().styles[c.sid].fmt : "General"; };
+  const shown = (sheet, addr, editing) => {
+    const c = cellOf(sheet, addr), v = book.get(sheet, addr);
+    if (c && c.kind === 7 && v === c.v) return "";
+    return editing ? E.editText(v, fmtOf(sheet, addr)) : E.format(v, fmtOf(sheet, addr));
+  };
+  const hasInput = (sheet, addr) => { const inp = cur().inputs[sheet]; return !!inp && Object.prototype.hasOwnProperty.call(inp, addr) && inp[addr] != null && inp[addr] !== ""; };
+  const addr = (c, r) => E.colName(c) + r;
+  const rowFilled = (sheet, b, r) => b.cols.some((x) => x.role === "in" && hasInput(sheet, addr(x.c, r)));
+  function setInput(sheet, a, text) {
+    const d = cur(), cell = cellOf(sheet, a), v = E.parseInput(text, fmtOf(sheet, a)), inp = (d.inputs[sheet] = d.inputs[sheet] || {});
+    const tplV = cell && cell.v != null && cell.kind !== 7 ? cell.v : null;
+    if (v === tplV || (v == null && (tplV == null || (cell && cell.kind === 7)))) delete inp[a]; else inp[a] = v;
+    if (!Object.keys(inp).length) delete d.inputs[sheet];
+    save();
   }
 
-  /* ----- Grille ----- */
-  let tdByAddr = new Map(), formulaTds = [];
-  function renderSheet() {
-    const d = cur(), m = model(), s = sheetOf();
-    ensureStyles(d.key); openBook();
-    const ncol = s.cols.length, merges = new Map(), covered = new Set();
-    const rowsBy = new Map(s.rows.map((x) => [x[0], x]));
-    const last = s.rows.length ? s.rows[s.rows.length - 1][0] : 1;
-    for (const rg of s.merges) {
-      const mm = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(rg); if (!mm) continue;
-      const c1 = E.colIdx(mm[1]), r1 = +mm[2], c2 = E.colIdx(mm[3]), r2 = +mm[4];
-      merges.set(`${c1},${r1}`, { cs: c2 - c1 + 1, rs: r2 - r1 + 1 });
-      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (r !== r1 || c !== c1) covered.add(`${c},${r}`);
+  /* ----- Synthèse ----- */
+  function recapKpis() {
+    const m = model(), rec = m.sheets.find((s) => /^RECAP/i.test(s.name)); if (!rec) return [];
+    const txt = (row, c) => { const x = row[3].find((y) => y[0] === c); return x && typeof x[3] === "string" ? x[3].trim() : ""; };
+    const solde = rec.rows.find((row) => row[3].some((x) => x[2] === 2 && /^Solde ou total/i.test(String(x[3]).trim())));
+    const head = rec.rows.find((row) => row[3].some((x) => x[2] === 2 && /Acompte/i.test(String(x[3]))) && row[3].some((x) => x[2] === 2 && /^Total/i.test(String(x[3]).trim())));
+    if (!solde || !head) return [];
+    return head[3].filter((x) => x[2] === 2 && x[0] > 2).map((x) => ({ label: txt(head, x[0]), sheet: rec.name, a: addr(x[0], solde[0]) }));
+  }
+  function renderSynthese() {
+    const d = cur(), m = model(), s0 = m.sheets[0].name;
+    const ph = (a) => { const c = cellOf(s0, a); return c && c.kind === 7 ? c.v : ""; };
+    const k = recapKpis();
+    $("#synthese").innerHTML = `<div class="dossier"><div class="dossier-top"><span class="chip">${h(PACK[d.key].label)}</span><button class="lien" type="button" data-act="delete">Supprimer ce dossier</button></div>
+        <div class="ref-fields"><label>Référence (en-tête, ligne 1)<input id="ref-A1" data-s="${h(s0)}" data-a="A1" value="${h(shown(s0, "A1"))}" placeholder="${h(ph("A1"))}" autocomplete="off"></label>
+        <label>En-tête, ligne 2<input id="ref-A2" data-s="${h(s0)}" data-a="A2" value="${h(shown(s0, "A2"))}" placeholder="${h(ph("A2"))}" autocomplete="off"></label></div></div>
+      <div class="kpis">${k.map((x, i) => `<button class="kpi${i === k.length - 1 ? " total" : ""}" type="button" data-act="recap"><span>${h(x.label)}</span><b data-s="${h(x.sheet)}" data-o="${x.a}" data-money>${eur(book.get(x.sheet, x.a))}</b></button>`).join("")}</div>`;
+    $("#dossier-pick").innerHTML = db.dossiers.slice().sort((a, b) => b.updated - a.updated).map((x) => `<option value="${x.id}"${x.id === d.id ? " selected" : ""}>${h(dossierName(x))}</option>`).join("");
+  }
+  const dossierName = (d) => { const v = (d.inputs[MODELS[d.key].sheets[0].name] || {}).A1; return (v != null && v !== "" ? `Dossier ${v}` : "Dossier sans référence") + ` · ${PACK[d.key].label}`; };
+
+  /* ----- Menu des rubriques ----- */
+  function sheetCount(i) {
+    const s = model().sheets[i], sc = model().schema[i]; let n = 0;
+    for (const b of sc.blocks) for (const r of b.rows) if (rowFilled(s.name, b, r)) n++;
+    for (const se of sc.sections) for (const row of se.rows) if (row.cells.some((c) => hasInput(s.name, addr(c, row.r)))) n++;
+    return n;
+  }
+  function renderMenu() {
+    const d = cur(), m = model();
+    const items = m.sheets.map((s, i) => ({ i, s, recap: /^RECAP/i.test(s.name) }));
+    const order = [...items.filter((x) => !x.recap && !/^(DEPASSEMENT|DOMMAGES NON)/.test(x.s.name)), ...items.filter((x) => x.recap), ...items.filter((x) => /^(DEPASSEMENT|DOMMAGES NON)/.test(x.s.name))];
+    $("#menu").innerHTML = order.map((x, k) => { const n = sheetCount(x.i); return `${x.recap ? '<div class="menu-sep"></div>' : ""}<button class="menu-item${x.i === (d.sheet || 0) ? " on" : ""}" type="button" data-act="sheet" data-v="${x.i}"${x.i === (d.sheet || 0) ? ' aria-current="page"' : ""}><span>${h(sheetLabel(x.s.name))}</span>${n ? `<small>${n}</small>` : ""}</button>`; }).join("");
+  }
+
+  /* ----- Cartes de tableau ----- */
+  const ARROW = '<svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const blockId = (i, b) => `${i}-${b.c1}-${b.rows[0]}`;
+  function fieldFor(sheet, x, r, isNew) {
+    const a = addr(x.c, r), fmt = fmtOf(sheet, a), id = `f-${sheet.replace(/\W+/g, "_")}-${a}`, base = `id="${id}" data-s="${h(sheet)}" data-a="${a}" data-c="${x.c}" data-r="${r}" aria-label="${h(x.label)}" autocomplete="off"`;
+    if (/Oui, Non/i.test(x.label)) { const v = shown(sheet, a); return `<select ${base}>${["", "Oui", "Non", "Vu"].map((o) => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select>`; }
+    const num = x.c !== undefined && !/date/i.test(x.label) && x.label !== "Désignation" && fmt !== "General" ? true : /^(Q|PU)$/i.test(x.label);
+    const pct = /%/.test(fmt);
+    const ph = isNew && x.label === "Désignation" ? "Nouvelle ligne…" : /date/i.test(x.label) ? "jj/mm/aaaa" : pct ? "%" : "";
+    return `<input ${base}${num || pct ? ' inputmode="decimal" class="n"' : ""} value="${h(shown(sheet, a))}"${ph ? ` placeholder="${ph}"` : ""}>`;
+  }
+  function colClass(x, sheet, r) { const fmt = fmtOf(sheet, addr(x.c, r)); return x.label === "Désignation" ? "c-des" : /%/.test(fmt) ? "c-pct" : /date|justificatif/i.test(x.label) ? "c-txt" : "c-num"; }
+  function blockSummary(sheet, b) {
+    const f = b.foot[b.foot.length - 1], outs = new Set(b.cols.filter((x) => x.role === "out").map((x) => x.c));
+    if (f) { const c = f.cells.find((c) => outs.has(c)); if (c) return { label: f.label, a: addr(c, f.r) }; }
+    return null;
+  }
+  function blockBody(i, sheet, b) {
+    const filled = b.rows.filter((r) => rowFilled(sheet, b, r)), next = b.rows.find((r) => !rowFilled(sheet, b, r));
+    const rows = next != null ? [...filled, next] : filled;
+    const head = `<tr>${b.cols.map((x) => `<th class="${x.role === "out" || x.label !== "Désignation" ? "n" : ""}">${h(x.label)}</th>`).join("")}<th></th></tr>`;
+    const body = rows.map((r) => { const isNew = r === next;
+      return `<tr data-r="${r}"${isNew ? ' class="nouvelle"' : ""}>${b.cols.map((x) => x.role === "in" ? `<td class="${colClass(x, sheet, r)}">${fieldFor(sheet, x, r, isNew)}</td>` : `<td class="calc" data-s="${h(sheet)}" data-o="${addr(x.c, r)}">${h(isNew ? "" : shown(sheet, addr(x.c, r)))}</td>`).join("")}<td>${isNew ? "" : `<button class="x" type="button" data-act="clear-row" data-b="${blockId(i, b)}" data-r="${r}" title="Effacer la ligne" aria-label="Effacer la ligne">×</button>`}</td></tr>`; }).join("");
+    const firstOut = b.cols.findIndex((x) => x.role === "out");
+    const foot = b.foot.map((f) => {
+      const rate = f.rate ? ` <input data-s="${h(sheet)}" data-a="${addr(f.rate, f.r)}" id="f-${sheet.replace(/\W+/g, "_")}-${addr(f.rate, f.r)}" value="${h(shown(sheet, addr(f.rate, f.r)))}" inputmode="decimal" aria-label="Taux de ${h(f.label)}">` : "";
+      const span = Math.max(1, firstOut < 0 ? b.cols.length : firstOut);
+      return `<tr><td class="lib" colspan="${span}">${h(nice(f.label))}${rate}</td>${b.cols.slice(span).map((x) => f.cells.includes(x.c) ? `<td data-s="${h(sheet)}" data-o="${addr(x.c, f.r)}">${h(shown(sheet, addr(x.c, f.r)))}</td>` : "<td></td>").join("")}<td></td></tr>`;
+    }).join("");
+    const extra = b.foot.flatMap((f) => Object.entries(f.extra || {}).map(([c, lbl]) => `<span>${h(lbl)} : <b data-s="${h(sheet)}" data-o="${addr(+c, f.r)}">${h(shown(sheet, addr(+c, f.r)))}</b></span>`)).join("");
+    const full = next == null ? `<p class="extra">Tableau complet : ${b.rows.length} lignes, comme dans le classeur.</p>` : "";
+    return `<div class="tw"><table class="saisie"><thead>${head}</thead><tbody>${body}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ""}</table></div>${extra ? `<div class="extra">${extra}</div>` : ""}${full}`;
+  }
+  function blockCard(i, sheet, b) {
+    const id = blockId(i, b), n = b.rows.filter((r) => rowFilled(sheet, b, r)).length, open = ui.open[id] != null ? ui.open[id] : n > 0;
+    const sum = blockSummary(sheet, b), title = nice(b.title || b.group || "Tableau");
+    const sub = [b.title && b.group && b.group !== b.title ? "" : "", ...b.sub.map(nice)].filter(Boolean).join(" · ");
+    const search = [b.group, b.title, ...b.sub].join(" ").toLowerCase();
+    return `<section class="bloc${n ? " plein" : ""}${open ? " ouvert" : ""}" data-id="${id}" data-q="${h(search)}" data-n="${n}">
+      <button class="bloc-tete" type="button" data-act="toggle" data-b="${id}" aria-expanded="${open}">${ARROW}<h3>${h(title)}${sub ? `<small>${h(sub)}</small>` : ""}</h3>
+        <span class="tags">${b.tva != null || model().schema[i].blocks.some((x) => x.tva != null) ? `<span class="tag tva">${tvaLabel(b.tva)}</span>` : ""}<span class="tag n" data-count="${id}">${n ? `${n} ligne${n > 1 ? "s" : ""}` : "Vide"}</span></span>
+        ${sum ? `<span class="montant" title="${h(nice(sum.label))}">${h(nice(sum.label))} <span data-s="${h(sheet)}" data-o="${sum.a}" data-money>${eur(book.get(sheet, sum.a))}</span></span>` : ""}</button>
+      ${open ? `<div class="bloc-corps" id="corps-${id}">${blockBody(i, sheet, b)}</div>` : ""}</section>`;
+  }
+
+  /* ----- Sections (récapitulatif, grilles) ----- */
+  function sectionCard(sheet, se) {
+    const cols = [...new Set(se.rows.flatMap((x) => x.cells))].sort((a, b) => a - b);
+    const head = `<tr><th></th>${cols.map((c) => `<th class="n">${h(nice(se.heads[String(c)] || ""))}</th>`).join("")}</tr>`;
+    const body = se.rows.map((x) => `<tr${/^(total|solde)/i.test(x.label) ? ' class="total"' : ""}><td class="lib">${h(nice(x.label))}</td>${cols.map((c) => {
+      if (!x.cells.includes(c)) return "<td></td>";
+      const a = addr(c, x.r), cell = cellOf(sheet, a);
+      if (cell && cell.kind === 3) return `<td class="calc" data-s="${h(sheet)}" data-o="${a}">${h(shown(sheet, a))}</td>`;
+      return `<td class="c-num"><input id="f-${sheet.replace(/\W+/g, "_")}-${a}" data-s="${h(sheet)}" data-a="${a}" data-c="${c}" data-r="${x.r}" value="${h(shown(sheet, a))}" class="${typeof (cell && cell.v) === "number" || /0|%/.test(fmtOf(sheet, a)) ? "n" : ""}" autocomplete="off" aria-label="${h(nice(x.label) + " " + nice(se.heads[String(c)] || ""))}"></td>`;
+    }).join("")}</tr>`).join("");
+    return `<section class="section">${se.title ? `<h2>${h(nice(se.title))}</h2>` : ""}<div class="tw"><table class="saisie">${cols.some((c) => se.heads[String(c)]) ? `<thead>${head}</thead>` : ""}<tbody>${body}</tbody></table></div></section>`;
+  }
+
+  /* ----- Vue d'une feuille ----- */
+  function renderSheet(keepScroll) {
+    const d = cur(), m = model(), i = Math.min(d.sheet || 0, m.sheets.length - 1), s = m.sheets[i], sc = m.schema[i];
+    book = new E.Book(m, d.inputs);
+    const intro = /^RECAP/i.test(s.name) ? "Montants calculés par le classeur à partir de vos saisies. Les cases modifiables (franchise, différés, précisions) se remplissent ici."
+      : sc.blocks.length ? "Chaque tableau du classeur est une carte : ouvrez-la et saisissez les lignes. Les montants se calculent avec les formules du classeur." : "Saisissez les montants dans les cases.";
+    let html = `<div class="tete"><div><h1>${h(sheetLabel(s.name))}</h1><p class="muted">${intro}</p></div>`;
+    if (sc.blocks.length > 3) html += `<div class="outils"><input type="search" id="filtre" placeholder="Rechercher un tableau…" value="${h(ui.q)}" aria-label="Rechercher un tableau"><label class="bascule"><input type="checkbox" id="remplis"${ui.filled ? " checked" : ""}>Tableaux remplis</label><button class="btn sm ghost" type="button" data-act="fold">Tout replier</button></div>`;
+    html += "</div>";
+    let group = null;
+    for (const b of sc.blocks) {
+      if (b.group && b.group !== group && b.group !== b.title) { group = b.group; html += `<p class="groupe">${h(nice(group))}</p>`; }
+      html += blockCard(i, s.name, b);
     }
-    const tableW = 44 + s.cols.reduce((n, w) => n + w, 0);
-    const htPx = (r) => { const x = rowsBy.get(r); return x && x[1] ? x[1] * 4 / 3 : 20; };
-    const out = [`<table class="grille t-${d.key}" style="width:${tableW}px"><colgroup><col style="width:44px">${s.cols.map((w) => `<col style="width:${w}px">`).join("")}</colgroup>`,
-      `<thead><tr><th class="coin"></th>${s.cols.map((w, i) => `<th>${w ? E.colName(i + 1) : ""}</th>`).join("")}</tr></thead><tbody>`];
-    for (let r = 1; r <= last; r++) {
-      const row = rowsBy.get(r), cells = new Map(row ? row[3].map((x) => [x[0], x]) : []);
-      if (row && row[2]) continue;
-      out.push(`<tr data-r="${r}"${row && row[1] ? ` style="height:${(row[1] * 4 / 3).toFixed(1)}px"` : ""}><th>${r}</th>`);
-      for (let c = 1; c <= ncol; c++) {
-        if (covered.has(`${c},${r}`)) continue;
-        const mg = merges.get(`${c},${r}`), span = mg ? `${mg.cs > 1 ? ` colspan="${mg.cs}"` : ""}${mg.rs > 1 ? ` rowspan="${mg.rs}"` : ""}` : "";
-        const x = cells.get(c);
-        if (!x) { out.push(`<td${span}></td>`); continue; }
-        const [, sid, kind, v] = x, addr = E.colName(c) + r, st = m.styles[sid];
-        const cls = [`s${sid}`];
-        if (st.w) cls.push("wr");
-        if (kind >= 5) {
-          const val = book.get(s.name, addr), ph = kind === 7 ? v : "";
-          const shown = kind === 7 && val === v ? "" : E.format(val, st.fmt);
-          const align = st.h || kind === 7 || c === 1 ? "" : ' style="text-align:right"';
-          out.push(`<td class="${cls.join(" ")} in"${span} data-a="${addr}"><input id="c-${addr}" data-a="${addr}" data-c="${c}" data-r="${r}" value="${h(shown)}"${ph ? ` placeholder="${h(ph)}"` : ""}${align} aria-label="Cellule ${addr}" autocomplete="off" spellcheck="false"></td>`);
-          continue;
-        }
-        let text = "";
-        if (kind === 3) { cls.push("f"); const val = book.get(s.name, addr); text = E.format(val, st.fmt); if (E.isErr(val)) cls.push("err"); }
-        else if (v != null) text = E.format(v, st.fmt);
-        const right = !st.h && (kind === 3 || kind === 1 || kind === 6) ? ' style="text-align:right"' : "";
-        let inner = h(text);
-        if (kind === 2 && text && !st.w && (!st.h || st.h === "left") && !mg) { const nx = cells.get(c + 1); if (!nx || (nx[2] === 0 && !m.styles[nx[1]].bg)) cls.push("sp"); }
-        if (st.w && text) { let hh = 0; for (let k = 0; k < (mg ? mg.rs : 1); k++) hh += htPx(r + k); inner = `<div class="clip" style="max-height:${hh.toFixed(0)}px">${inner}</div>`; }
-        out.push(`<td class="${cls.join(" ")}"${span} data-a="${addr}"${right}>${cls.includes("sp") ? `<span class="spill">${inner}</span>` : inner}</td>`);
-      }
-      out.push("</tr>");
-    }
-    out.push("</tbody></table>");
-    const host = $("#feuille"); host.innerHTML = out.join("");
-    tdByAddr = new Map($$("td[data-a]", host).map((td) => [td.dataset.a, td]));
-    formulaTds = $$("td.f", host);
-    host.scrollTop = 0; host.scrollLeft = 0;
-    renderTabs(); renderGoto(); showCell("A1");
+    for (const se of sc.sections) html += sectionCard(s.name, se);
+    if (!sc.blocks.length && !sc.sections.length) html += '<p class="vide">Rien à saisir sur cette feuille.</p>';
+    const y = window.scrollY;
+    $("#contenu").innerHTML = html;
+    if (keepScroll) window.scrollTo(0, y);
+    applyFilter(); renderMenu();
+  }
+  function applyFilter() {
+    const q = ui.q.trim().toLowerCase();
+    for (const el of $$(".bloc")) el.hidden = (q && !el.dataset.q.includes(q)) || (ui.filled && el.dataset.n === "0");
+    for (const g of $$(".groupe")) { let n = g.nextElementSibling, any = false; while (n && n.classList.contains("bloc")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; }
   }
   function refresh() {
     book.reset();
-    const s = sheetOf(), m = model();
-    for (const td of formulaTds) {
-      const cell = book.cells[s.name].get(td.dataset.a), v = book.get(s.name, td.dataset.a), t = E.format(v, m.styles[cell.sid].fmt);
-      if (td.textContent !== t) td.textContent = t;
-      td.classList.toggle("err", E.isErr(v));
-    }
-    renderSynthese(); renderTabs();
+    for (const el of $$("[data-o]")) { const v = book.get(el.dataset.s, el.dataset.o), t = el.hasAttribute("data-money") ? eur(v) : E.format(v, fmtOf(el.dataset.s, el.dataset.o)); if (el.textContent !== t) el.textContent = t; el.classList.toggle("err", E.isErr(v)); }
+    renderMenu();
+    $("#dossier-pick").options[$("#dossier-pick").selectedIndex].textContent = dossierName(cur());
   }
-
-  /* ----- Onglets, aller à, barre de formule ----- */
-  function renderTabs() {
-    const d = cur(), m = model();
-    $("#onglets").innerHTML = m.sheets.map((s, i) => {
-      const n = Object.values(d.inputs[s.name] || {}).filter((v) => v != null && v !== "").length;
-      return `<button class="onglet${i === (d.sheet || 0) ? " on" : ""}" type="button" data-act="sheet" data-v="${i}"${i === (d.sheet || 0) ? ' aria-current="page"' : ""}>${h(s.name)}${n ? `<small>${n}</small>` : ""}</button>`;
-    }).join("");
-  }
-  const SKIP = /^(DESIGNATION|SOUS TOTAL|TOTAL|TVA|TTC|MONTANT DES DOMMAGES|CONTRAT )/i;
-  function renderGoto() {
-    const s = sheetOf(), list = [];
-    for (const [r, , , cells] of s.rows) for (const [, , kind, v] of cells) {
-      if (kind !== 2 || typeof v !== "string") continue;
-      const t = v.trim();
-      if (t.length < 4 || SKIP.test(t) || t !== t.toUpperCase() || !/[A-Z]{3}/.test(t)) continue;
-      list.push({ r, t });
-    }
-    // Précise le taux de TVA du bloc (10 %, 20 %, exonéré) pour distinguer les tableaux homonymes.
-    const rate = (r0) => {
-      for (const [r, , , cells] of s.rows) {
-        if (r <= r0) continue; if (r > r0 + 40) break;
-        const lbl = cells.find((x) => x[2] === 2 && /^(TVA|SOUS TOTAL)/i.test(String(x[3]).trim()));
-        if (lbl && /exo/i.test(String(lbl[3]))) return "exo TVA";
-        const n = cells.find((x) => x[2] === 6 && typeof x[3] === "number" && x[3] > 0 && x[3] < 1);
-        if (n && lbl) return `TVA ${String(Math.round(n[3] * 1000) / 10).replace(".", ",")} %`;
-      }
-      return "";
-    };
-    $("#aller").innerHTML = `<option value="">Aller à un tableau…</option>` + list.map((x) => { const t = rate(x.r); return `<option value="${x.r}">Ligne ${x.r} · ${h(x.t.length > 60 ? x.t.slice(0, 58) + "…" : x.t)}${t && !/exo/i.test(x.t) ? ` · ${t}` : ""}</option>`; }).join("");
-  }
-  function goRow(r) {
-    const tr = $(`#feuille tr[data-r="${r}"]`); if (!tr) return;
-    const host = $("#feuille");
-    host.scrollTop = Math.max(0, tr.offsetTop - 48);
-    tr.classList.remove("vu"); void tr.offsetWidth; tr.classList.add("vu");
-    const inp = $$("input", tr)[0] || $(`#feuille tr[data-r="${r + 1}"] input`); if (inp) inp.focus({ preventScroll: true });
-  }
-  let selTd = null;
-  function showCell(addr) {
-    const s = sheetOf(), cell = book.cells[s.name].get(addr);
-    $("#adresse").textContent = addr;
-    let t = "";
-    if (cell && cell.kind === 3) t = "=" + cell.v;
-    else if (cell) t = E.editText(book.get(s.name, addr), model().styles[cell.sid].fmt);
-    $("#formule").textContent = t;
-    if (selTd) selTd.classList.remove("sel");
-    selTd = tdByAddr.get(addr) || null; if (selTd && !selTd.classList.contains("in")) selTd.classList.add("sel");
-  }
-
-  /* ----- Synthèse : lue dans la feuille récapitulatif du classeur ----- */
-  function renderSynthese() {
-    const d = cur(), m = model(), rec = m.sheets.find((s) => /^RECAP/i.test(s.name));
-    let kpis = [];
-    if (rec) {
-      const textAt = (row, c) => { const x = row[3].find((y) => y[0] === c); return x && typeof x[3] === "string" ? x[3].trim() : ""; };
-      const solde = rec.rows.find((row) => row[3].some((x) => x[2] === 2 && /^Solde ou total/i.test(String(x[3]).trim())));
-      const head = rec.rows.find((row) => row[3].some((x) => x[2] === 2 && /Acompte/i.test(String(x[3]))) && row[3].some((x) => x[2] === 2 && /^Total/i.test(String(x[3]).trim())));
-      if (solde && head) kpis = head[3].filter((x) => x[2] === 2 && x[0] > 2).map((x) => ({ label: textAt(head, x[0]), v: book.get(rec.name, E.colName(x[0]) + solde[0]), r: solde[0] }));
-    }
-    const ref = firstCellText("A1"), sub = firstCellText("A2");
-    $("#synthese").innerHTML = `<div class="dossier"><span class="nom">${h(ref ? "Dossier " + ref : "Dossier sans référence")}</span>
-        <div class="meta"><span class="chip">${h(PACK[d.key].label)}</span>${sub ? `<span>${h(sub)}</span>` : ""}<button class="lien" type="button" data-act="delete">Supprimer ce dossier</button></div></div>
-      <div class="kpis">${kpis.map((k, i) => `<button class="kpi${i === kpis.length - 1 ? " total" : ""}" type="button" data-act="recap" data-v="${k.r}" title="Voir la ligne dans ${h(rec.name)}"><span>${h(k.label)}</span><b>${eur(k.v)}</b></button>`).join("")}</div>`;
-    $("#dossier-pick").innerHTML = db.dossiers.slice().sort((a, b) => b.updated - a.updated).map((x) => `<option value="${x.id}"${x.id === d.id ? " selected" : ""}>${h(dossierName(x))}</option>`).join("");
+  const blockById = (id) => { const [i, c1, r0] = id.split("-").map(Number); return { i, b: model().schema[i].blocks.find((b) => b.c1 === c1 && b.rows[0] === r0) }; };
+  function rerenderBlock(id, focusId) {
+    const { i, b } = blockById(id), s = model().sheets[i].name, card = $(`.bloc[data-id="${id}"]`); if (!card) return;
+    const n = b.rows.filter((r) => rowFilled(s, b, r)).length;
+    card.outerHTML = blockCard(i, s, b);
+    applyFilter(); renderMenu();
+    if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
+    return n;
   }
 
   /* ----- Saisie ----- */
-  function setInput(addr, text) {
-    const d = cur(), s = sheetOf(), cell = book.cells[s.name].get(addr), fmt = model().styles[cell.sid].fmt;
-    const v = E.parseInput(text, fmt), inp = (d.inputs[s.name] = d.inputs[s.name] || {});
-    const tplV = cell.v == null ? null : cell.v;
-    if (v === tplV) delete inp[addr]; else inp[addr] = v;
-    if (!Object.keys(inp).length) delete d.inputs[s.name];
-    save();
+  const contenu = $("#contenu");
+  document.addEventListener("focusin", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; el.value = shown(el.dataset.s, el.dataset.a, true); });
+  document.addEventListener("focusout", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; el.value = shown(el.dataset.s, el.dataset.a, false); });
+  function onEdit(el) {
+    setInput(el.dataset.s, el.dataset.a, el.value);
+    const tr = el.closest("tr.nouvelle"), card = el.closest(".bloc");
+    if (tr && card && el.value.trim()) { rerenderBlock(card.dataset.id, el.id); }
+    else if (card) { const { i, b } = blockById(card.dataset.id), s = model().sheets[i].name, n = b.rows.filter((r) => rowFilled(s, b, r)).length; const t = $(`[data-count="${card.dataset.id}"]`); if (t) t.textContent = n ? `${n} ligne${n > 1 ? "s" : ""}` : "Vide"; card.dataset.n = n; }
+    refresh();
   }
-  const feuille = $("#feuille");
-  const shownValue = (el, editing) => {
-    const s = sheetOf(), cell = book.cells[s.name].get(el.dataset.a), v = book.get(s.name, el.dataset.a), fmt = model().styles[cell.sid].fmt;
-    if (cell.kind === 7 && v === cell.v) return "";
-    return editing ? E.editText(v, fmt) : E.format(v, fmt);
-  };
-  feuille.addEventListener("focusin", (e) => { const el = e.target; if (el.tagName !== "INPUT") return; el.value = shownValue(el, true); el.select(); showCell(el.dataset.a); });
-  feuille.addEventListener("focusout", (e) => { const el = e.target; if (el.tagName !== "INPUT") return; el.value = shownValue(el, false); });
-  feuille.addEventListener("input", (e) => { const el = e.target; if (el.tagName !== "INPUT") return; setInput(el.dataset.a, el.value); refresh(); $("#formule").textContent = el.value; });
-  feuille.addEventListener("click", (e) => { const td = e.target.closest("td[data-a]"); if (td && !td.classList.contains("in")) showCell(td.dataset.a); });
-  feuille.addEventListener("keydown", (e) => {
-    const el = e.target; if (el.tagName !== "INPUT") return;
-    if (e.key === "Escape") { el.value = shownValue(el, true); el.select(); return; }
-    const down = (e.key === "Enter" && !e.shiftKey) || e.key === "ArrowDown", up = (e.key === "Enter" && e.shiftKey) || e.key === "ArrowUp";
+  document.addEventListener("input", (e) => { const el = e.target; if (el.dataset && el.dataset.a && el.tagName === "INPUT") onEdit(el); });
+  document.addEventListener("change", (e) => { const el = e.target; if (el.dataset && el.dataset.a && el.tagName === "SELECT") onEdit(el); });
+  contenu.addEventListener("keydown", (e) => {
+    const el = e.target; if (!el.dataset || !el.dataset.a) return;
+    const down = (e.key === "Enter" && !e.shiftKey) || (e.key === "ArrowDown" && el.tagName === "INPUT"), up = (e.key === "Enter" && e.shiftKey) || (e.key === "ArrowUp" && el.tagName === "INPUT");
+    if (e.key === "Escape") { el.value = shown(el.dataset.s, el.dataset.a, true); return; }
     if (!down && !up) return;
+    const table = el.closest("table"); if (!table) return;
     e.preventDefault();
-    const col = el.dataset.c, r = +el.dataset.r, same = $$(`input[data-c="${col}"]`, feuille);
+    const same = $$(`[data-c="${el.dataset.c}"]`, table), r = +el.dataset.r;
     const next = up ? same.filter((x) => +x.dataset.r < r).pop() : same.find((x) => +x.dataset.r > r);
-    if (next) { next.focus(); next.scrollIntoView({ block: "nearest" }); }
+    if (next) next.focus();
   });
+  contenu.addEventListener("input", (e) => { if (e.target.id === "filtre") { ui.q = e.target.value; applyFilter(); } });
+  contenu.addEventListener("change", (e) => { if (e.target.id === "remplis") { ui.filled = e.target.checked; applyFilter(); } });
 
   /* ----- Fichiers ----- */
   let toastT;
@@ -230,20 +238,19 @@
     catch { toast("Le téléchargement n'est pas disponible dans cette vue."); return false; }
   }
   async function exportXlsx() {
-    const d = cur(), ref = firstCellText("A1");
+    const d = cur(), ref = (d.inputs[MODELS[d.key].sheets[0].name] || {}).A1;
     try {
       const bytes = await X.exportWorkbook(tplBytes(d.key), MODELS[d.key], d.inputs);
-      const name = `CHIFFRAGE DOMMAGES ${(ref || PACK[d.key].label.toUpperCase()).replace(/[\\/:*?"<>|]+/g, "-")}.xlsx`;
+      const name = `CHIFFRAGE DOMMAGES ${String(ref != null && ref !== "" ? ref : PACK[d.key].label.toUpperCase()).replace(/[\\/:*?"<>|]+/g, "-")}.xlsx`;
       if (await saveFile(name, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }))) toast(`Classeur exporté : ${name}`);
-      return bytes;
-    } catch (err) { toast("L'export a échoué : " + err.message); throw err; }
+    } catch (err) { toast("L'export a échoué : " + err.message); }
   }
   async function importXlsx(file) {
     try {
       const { key, inputs } = await X.importWorkbook(new Uint8Array(await file.arrayBuffer()), MODELS);
       const d = { id: newId(), key, inputs, sheet: 0, updated: Date.now() };
-      db.dossiers.push(d); db.current = d.id; save(); renderSheet(); renderSynthese();
-      toast(`${file.name} ouvert : modèle ${PACK[key].label}.`);
+      db.dossiers.push(d); db.current = d.id; ui.open = {}; save(); renderAll();
+      toast(`${file.name} ouvert : contrat ${PACK[key].label}.`);
     } catch (err) { toast(err.message); }
   }
 
@@ -251,13 +258,13 @@
   const dlg = $("#dlg");
   function newDossierDialog() {
     dlg.innerHTML = `<form method="dialog"><h2>Nouveau dossier</h2>
-      <fieldset class="gammes" style="border:0;padding:0;margin:0"><legend class="sr">Contrat</legend>${KEYS.map((k) => `<label><input type="radio" name="gamme" value="${k}"${cur().key === k ? " checked" : ""}>${h(PACK[k].label)}</label>`).join("")}</fieldset>
-      <label for="nd-ref">Référence du dossier (cellule A1)<input id="nd-ref" autocomplete="off" placeholder="7443"></label>
-      <div class="foot"><button class="btn" value="no">Annuler</button><button class="btn primary" value="ok">Créer le classeur</button></div></form>`;
+      <fieldset class="gammes"><legend class="sr">Contrat</legend>${KEYS.map((k) => `<label><input type="radio" name="gamme" value="${k}"${cur().key === k ? " checked" : ""}>${h(PACK[k].label)}</label>`).join("")}</fieldset>
+      <label for="nd-ref">Référence du dossier<input id="nd-ref" autocomplete="off" placeholder="7443"></label>
+      <div class="foot"><button class="btn" value="no">Annuler</button><button class="btn primary" value="ok">Créer le dossier</button></div></form>`;
     dlg.onclose = () => {
       if (dlg.returnValue !== "ok") return;
       const key = ($("input[name=gamme]:checked", dlg) || {}).value || KEYS[0];
-      const d = blankDossier(key, $("#nd-ref").value.trim()); db.dossiers.push(d); db.current = d.id; save(); renderSheet(); renderSynthese();
+      const d = blankDossier(key, $("#nd-ref").value.trim()); db.dossiers.push(d); db.current = d.id; ui.open = {}; save(); renderAll();
     };
     dlg.returnValue = ""; dlg.showModal(); $("#nd-ref").focus();
   }
@@ -269,7 +276,7 @@
       if (dlg.returnValue !== "ok") return;
       db.dossiers = db.dossiers.filter((x) => x !== d);
       if (!db.dossiers.length) db.dossiers.push(blankDossier(d.key));
-      db.current = db.dossiers[0].id; save(); renderSheet(); renderSynthese();
+      db.current = db.dossiers[0].id; save(); renderAll();
     };
     dlg.returnValue = ""; dlg.showModal();
   }
@@ -288,18 +295,21 @@
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-act]"); if (!el) return;
     const a = el.dataset.act;
-    if (a === "sheet") { cur().sheet = +el.dataset.v; save(); renderSheet(); }
+    if (a === "sheet") { cur().sheet = +el.dataset.v; save(); renderSheet(); window.scrollTo(0, 0); }
+    else if (a === "toggle") { const id = el.dataset.b, card = el.closest(".bloc"), open = !card.classList.contains("ouvert"); ui.open[id] = open; rerenderBlock(id); if (open) { const f = $(`.bloc[data-id="${id}"] tr.nouvelle input`) || $(`.bloc[data-id="${id}"] input`); if (f) f.focus({ preventScroll: true }); } }
+    else if (a === "fold") { for (const c of $$(".bloc")) ui.open[c.dataset.id] = false; renderSheet(true); }
+    else if (a === "clear-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, inp = cur().inputs[s] || {}; for (const x of b.cols) delete inp[addr(x.c, r)]; save(); rerenderBlock(el.dataset.b); refresh(); }
     else if (a === "new") newDossierDialog();
     else if (a === "import") $("#file-xlsx").click();
-    else if (a === "export") exportXlsx().catch(() => {});
+    else if (a === "export") exportXlsx();
     else if (a === "delete") deleteDialog();
     else if (a === "theme") toggleTheme();
-    else if (a === "recap") { const i = model().sheets.findIndex((s) => /^RECAP/i.test(s.name)); if (i >= 0) { cur().sheet = i; save(); renderSheet(); goRow(+el.dataset.v); } }
+    else if (a === "recap") { const i = model().sheets.findIndex((s) => /^RECAP/i.test(s.name)); if (i >= 0) { cur().sheet = i; save(); renderSheet(); window.scrollTo(0, 0); } }
   });
-  $("#dossier-pick").addEventListener("change", (e) => { db.current = e.target.value; save(); renderSheet(); renderSynthese(); });
-  $("#aller").addEventListener("change", (e) => { if (e.target.value) goRow(+e.target.value); e.target.value = ""; });
+  $("#dossier-pick").addEventListener("change", (e) => { db.current = e.target.value; ui.open = {}; save(); renderAll(); });
   $("#file-xlsx").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importXlsx(f); e.target.value = ""; });
 
-  renderSheet(); renderSynthese();
-  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx, importBytes: (bytes, name) => importXlsx(new File([bytes], name || "classeur.xlsx")), goRow };
+  function renderAll() { book = new E.Book(model(), cur().inputs); renderSynthese(); renderSheet(); }
+  renderAll();
+  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx };
 })();

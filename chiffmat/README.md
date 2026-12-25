@@ -1,16 +1,19 @@
 # ChiffMAT
 
-ChiffMAT ouvre les classeurs de chiffrage des dommages (« CHIFFRAGE DOMMAGES VIERGE <GAMME>.xlsx ») dans le navigateur, tels qu'ils sont : mêmes onglets, mêmes tableaux, mêmes cellules, mêmes formules, même mise en forme. L'expert saisit dans les cellules prévues, les totaux se calculent avec les formules du classeur, et l'export produit le classeur Excel d'origine rempli.
+ChiffMAT est une application web de chiffrage des dommages construite sur les classeurs Excel par gamme de contrat (« CHIFFRAGE DOMMAGES VIERGE <GAMME>.xlsx »). L'expert saisit dans des écrans clairs ; les montants sont calculés par les formules des classeurs ; l'export produit le classeur Excel d'origine rempli.
 
 ## Utilisation
 
-1. **Nouveau dossier** : choisir la gamme (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité) et, si on veut, la référence (cellule A1).
-2. Saisir dans les cellules en couleur, comme dans Excel : désignation, quantité, prix unitaire, taux de vétusté… Entrée passe à la ligne suivante, Tab à la cellule suivante. Un taux se saisit « 25 » ou « 25 % ».
-3. Cliquer une cellule calculée affiche sa formule dans la barre `fx`. « Aller à un tableau » saute aux blocs de la feuille (BATIMENTS TCE, EMBELLISSEMENT, DEPENDANCES…, avec leur taux de TVA).
-4. **Exporter en Excel** : télécharge `CHIFFRAGE DOMMAGES <référence>.xlsx`, au format du modèle.
-5. **Ouvrir un fichier Excel** : reprend un classeur déjà rempli (par exemple un dossier commencé dans Excel) pour continuer la saisie.
+1. **Nouveau dossier** : choisir le contrat (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité) et la référence.
+2. Le menu de gauche reprend les rubriques du classeur : Immobilier, Mobilier, Autres préjudices garantis, Aménagements extérieurs, puis Récapitulatif, Dépassement de plafonds, Dommages non garantis.
+3. Chaque tableau du classeur est une **carte** : « Bâtiments TCE · TVA 10 % », « Embellissement · TVA 20 % », « Vêtements », « Bijoux… · Plafond 20 % du capital »… On l'ouvre, on saisit la désignation, la quantité, le prix, le taux de vétusté ; une nouvelle ligne apparaît dès qu'on commence à remplir la précédente. Les colonnes calculées (valeur à neuf, vétusté, VVD, vétusté récupérable…) et les totaux en pied (sous-total HT, TVA, TTC) se mettent à jour en direct. Le taux de TVA du tableau se modifie dans son pied.
+4. « Rechercher un tableau » et « Tableaux remplis » retrouvent vite un tableau ; × efface une ligne. Entrée passe à la ligne suivante.
+5. En haut : acompte à régler, différés et total, lus dans la ligne « Solde ou total » du récapitulatif. Le récapitulatif reprend ses tableaux (travaux, mobilier, autres préjudices, aménagements, règlement) avec ses cases modifiables (franchise, différés).
+6. **Exporter en Excel** télécharge `CHIFFRAGE DOMMAGES <référence>.xlsx` au format du modèle ; **Ouvrir un fichier Excel** reprend un classeur déjà rempli.
 
-En haut, l'acompte, les différés et le total sont lus dans la ligne « Solde ou total » de la feuille récapitulatif. Les dossiers restent enregistrés dans le navigateur.
+## Comment les écrans sont construits
+
+Rien n'est écrit à la main pour une gamme : `schema.py` lit la structure de chaque feuille et en déduit les tableaux de saisie (lignes dont une formule ne lit que sa propre ligne), leur titre et leur rubrique (textes au-dessus), les intitulés de colonnes (en-têtes, cellules fusionnées comprises), les lignes de total et le taux de TVA. Le reste (récapitulatif, grilles, capital mobilier) est présenté en sections avec leurs en-têtes. Un nouveau modèle ou une nouvelle version d'un classeur se prend en compte en relançant le build.
 
 ## Ce qui garantit la fidélité aux classeurs
 
@@ -24,9 +27,10 @@ En haut, l'acompte, les différés et le total sont lus dans la ligne « Solde o
 ```
 python3 chiffmat/build.py            # extrait les modèles et assemble chiffmat/index.html
 node chiffmat/tests/engine.test.js   # les 1 905 formules du dossier 7443 = valeurs calculées par Excel
+node chiffmat/tests/schema.test.js   # tableaux de saisie, colonnes, totaux et récapitulatif déduits des 6 classeurs
 node chiffmat/tests/export.test.js   # 7443 relu, réexporté, recalculé par LibreOffice = valeurs Excel
 node chiffmat/tests/gammes.test.js   # 6 gammes : saisies, export, recalcul LibreOffice = calcul ChiffMAT
-node chiffmat/tests/e2e.js           # parcours dans Chromium : saisie, export, ouverture, persistance
+node chiffmat/tests/e2e.js           # parcours dans Chromium : saisie en cartes, recherche, export, ouverture, persistance
 ```
 
 Les tests d'export et de gammes utilisent LibreOffice (`soffice`) comme calcul de référence indépendant.
