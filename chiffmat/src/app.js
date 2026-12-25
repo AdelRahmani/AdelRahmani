@@ -29,6 +29,30 @@
   const KEYS = Object.keys(PACK), MODELS = Object.fromEntries(KEYS.map((k) => [k, PACK[k].model]));
   const tplBytes = (k) => Uint8Array.from(atob(PACK[k].xlsx), (c) => c.charCodeAt(0));
 
+  /* ----- Barème IMH embarqué : articles, prix HT par zone (1 à 5), départements ----- */
+  const BAR = $("#bareme") ? JSON.parse(await new Response(new Blob([Uint8Array.from(atob($("#bareme").textContent.trim()), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).text()) : { sources: [], zones: {}, articles: [] };
+  const nrm = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const ART = new Map(BAR.articles.map((a) => [a.code, a]));
+  const DEPS = Object.entries(BAR.zones).sort(([a], [b]) => a.localeCompare(b));
+  const zoneOf = (d) => (d.dep && BAR.zones[d.dep] ? BAR.zones[d.dep][1] : null);
+  const sentence = (t) => { const x = String(t).toLowerCase().replace(/\b(pvc|alu|vmc|wc|tv|hifi|uc|ri|mcs|rdc|imh|gem|pem)\b/g, (m) => m.toUpperCase()).replace(/\bm2\b/g, "m²").replace(/\bm3\b/g, "m³"); return x.charAt(0).toUpperCase() + x.slice(1); };
+  const UNIT = { forfait: "le forfait", u: "l'unité", "m²": "le m²", ml: "le ml", "m³": "le m³", ensemble: "l'ensemble", caisson: "le caisson", semaine: "la semaine", h: "l'heure", "%": "plus-value", devis: "sur devis" };
+  const num2 = (v) => String(Math.round(v * 100) / 100).replace(".", ",");
+  function artPrice(a, z) {
+    if (!a.prix) return "Sur devis";
+    if (a.unite === "%") return `+${num2(a.prix[z ? z - 1 : 0])} %`;
+    if (z) return eur(a.prix[z - 1]);
+    return a.prix[0] === a.prix[4] ? eur(a.prix[0]) : `${eur(a.prix[0])} à ${eur(a.prix[4])}`;
+  }
+  const INDEX = BAR.articles.map((a) => ({ a, t: nrm(a.titre), all: nrm([a.titre, a.rubrique, a.chapitre, a.code, a.description].join(" ")) }));
+  function searchArticles(q, n = 6) {
+    const w = nrm(q).split(/[^a-z0-9²³]+/).filter((x) => x.length >= 2);
+    if (!w.length) return [];
+    return INDEX.filter((x) => w.every((y) => x.all.includes(y)))
+      .map((x) => ({ a: x.a, sc: w.reduce((n2, y) => n2 + (x.t.includes(y) ? 3 : 0) + (new RegExp("(^|[^a-z])" + y.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(x.t) ? 2 : 0), 0) - x.t.length / 200 }))
+      .sort((p, q2) => q2.sc - p.sc).slice(0, n).map((x) => x.a);
+  }
+
   /* ----- Dossiers (enregistrés dans le navigateur) ----- */
   const newId = () => "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const blankDossier = (key, ref) => { const d = { id: newId(), key, inputs: {}, sheet: 0, updated: Date.now() }; if (ref) d.inputs[MODELS[key].sheets[0].name] = { A1: E.parseInput(ref) }; return d; };
@@ -142,11 +166,14 @@
           else if (miss.length && nums.length >= 2 && miss.length < nums.length && miss.some((x) => /^(Q|PU)$/i.test(x.label))) out.push({ lvl: "warn", t: `${miss.map((x) => x.label).join(" et ")} manquant pour ${line}`, s: name, go: { id, r, c: miss[0].c } });
           for (const x of pcts) { const v = raw(s.name, addr(x.c, r)); if (typeof v === "number" && (v < 0 || v > 1)) out.push({ lvl: "err", t: `Taux de vétusté hors limites (${E.format(v, "0%")}) pour ${line}`, s: name, go: { id, r, c: x.c } }); }
           if (pcts.length && pcts.every((x) => !hasInput(s.name, addr(x.c, r))) && nums.some((x) => hasInput(s.name, addr(x.c, r)))) out.push({ lvl: "info", t: `Vétusté non saisie pour ${line} : 0 % appliqué`, s: name, go: { id, r, c: pcts[0].c } });
+          const l = barLink(s.name, b, r), puc = b.cols.find((x) => x.role === "in" && /^PU$/i.test(x.label)), z = zoneOf(cur());
+          if (l && puc && l.a.prix && l.a.unite !== "%" && z) { const pu = raw(s.name, addr(puc.c, r)), ref = l.a.prix[z - 1]; if (typeof pu === "number" && pu > ref + 0.005) out.push({ lvl: "warn", t: `PU au-dessus du barème IMH pour ${line}`, s: `${l.code} · ${eur(pu)} saisi, ${eur(ref)} en zone ${z} · ${name}`, go: { id, r, c: puc.c } }); }
           for (const x of b.cols.filter((x) => x.role === "out")) { if (E.isErr(book.get(s.name, addr(x.c, r)))) { out.push({ lvl: "err", t: `Calcul impossible (${book.get(s.name, addr(x.c, r)).err}) pour ${line}`, s: `${name} · vérifier les nombres saisis`, go: { id, r, c: x.c } }); break; } }
         }
         if (fr.length && fr.length === b.rows.length) out.push({ lvl: "info", t: `Tableau complet (${b.rows.length} lignes)`, s: `${name} · le classeur n'a pas de ligne supplémentaire ici`, go: { id } });
       }
     });
+    if (DEPS.length && !cur().dep && m.sheets.some((s, i) => m.schema[i].blocks.some((b) => filledRows(s.name, b).length))) out.push({ lvl: "info", t: "Lieu du sinistre non renseigné", s: "Le barème IMH fixe ses prix par zone : choisir le département dans la fiche du dossier.", go: { dep: true } });
     const rec = m.sheets.findIndex((s) => /^RECAP/i.test(s.name));
     if (rec >= 0) { const se = m.schema[rec].sections.flatMap((x) => x.rows).find((x) => /^Franchise/i.test(x.label)); if (se) { const a = addr(se.cells[0], se.r); if (!book.get(m.sheets[rec].name, a)) out.push({ lvl: "info", t: "Franchise à 0 €", s: "Récapitulatif · à saisir si le contrat en prévoit une", go: { sheet: rec, a } }); } }
     const rank = { err: 0, warn: 1, info: 2 };
@@ -199,10 +226,13 @@
     const item = (x) => { const n = sheetCount(x.i), t = m.schema[x.i].blocks.length ? sheetTotal(x.i) : null; return `<button class="menu-item${x.i === (d.sheet || 0) ? " on" : ""}" type="button" data-act="sheet" data-v="${x.i}"${x.i === (d.sheet || 0) ? ' aria-current="page"' : ""}><span>${h(sheetLabel(x.s.name))}</span>${t ? `<b class="m-v">${eur(t)}</b>` : n ? `<span class="m-n">${n}</span>` : "<span></span>"}</button>`; };
     $("#menu").innerHTML = `<section class="dossier-carte"><div class="d-tete"><span class="chip">${h(PACK[d.key].label)}</span><button class="lien" type="button" data-act="delete">Supprimer</button></div>
         <label>Référence du dossier<input id="ref-A1" data-s="${h(s0)}" data-a="A1" value="${h(shown(s0, "A1"))}" placeholder="${h(ph("A1"))}" autocomplete="off"></label>
-        <label>Seconde ligne d'en-tête<input id="ref-A2" data-s="${h(s0)}" data-a="A2" value="${h(shown(s0, "A2"))}" placeholder="${h(ph("A2"))}" autocomplete="off"></label></section>
+        <label>Seconde ligne d'en-tête<input id="ref-A2" data-s="${h(s0)}" data-a="A2" value="${h(shown(s0, "A2"))}" placeholder="${h(ph("A2"))}" autocomplete="off"></label>
+        ${DEPS.length ? `<label>Lieu du sinistre${depSelect("dep", d.dep)}</label>${zoneOf(d) ? `<p class="zone">Barème IMH · <b>zone ${zoneOf(d)}</b></p>` : ""}` : ""}</section>
       <p class="menu-titre">Chiffrage</p>${main.map(item).join("")}<p class="menu-titre">Synthèse</p>${rest.map(item).join("")}`;
     if (focused) { const el = document.getElementById(focused); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch { /* champ sans curseur */ } } }
   }
+
+  const depSelect = (id, v) => `<select id="${id}" aria-label="Département du lieu du sinistre"><option value="">Département…</option>${DEPS.map(([k, [n, z]]) => `<option value="${k}"${v === k ? " selected" : ""}>${k} · ${h(n)} — zone ${z}</option>`).join("")}</select>`;
 
   /* ----- Cartes de tableau ----- */
   function fieldFor(sheet, x, r, isNew) {
@@ -212,12 +242,18 @@
     const ph = isNew && k === "des" ? "Nouvelle ligne…" : k === "date" ? "jj/mm/aaaa" : pct ? "%" : "";
     return `<input ${base}${num ? ' inputmode="decimal" class="n"' : ""}${k === "des" ? ' list="designations"' : ""} value="${h(shown(sheet, a))}"${ph ? ` placeholder="${ph}"` : ""}>`;
   }
+  function barLink(sheet, b, r) {
+    const dc = b.cols.find((x) => kindOfCol(x) === "des"); if (!dc) return null;
+    const l = (cur().bareme || {})[`${sheet}!${addr(dc.c, r)}`];
+    return l && raw(sheet, addr(dc.c, r)) === l.t && ART.get(l.code) ? { ...l, a: ART.get(l.code) } : null;
+  }
+  const imhMark = (sheet, b, r) => { const l = barLink(sheet, b, r); return l ? `<i class="imh" title="Article ${h(l.code)} du barème IMH">IMH</i>` : ""; };
   const colClass = (x, sheet, r) => { const k = kindOfCol(x); return k === "des" ? "c-des" : /%/.test(fmtOf(sheet, addr(x.c, r))) ? "c-pct" : k === "num" ? "c-num" : "c-txt"; };
   function blockBody(i, sheet, b) {
     const filled = filledRows(sheet, b), next = b.rows.find((r) => !rowFilled(sheet, b, r)), rows = next != null ? [...filled, next] : filled, id = blockId(i, b);
     const head = `<tr><th></th>${b.cols.map((x) => `<th class="${kindOfCol(x) === "des" || kindOfCol(x) === "just" || kindOfCol(x) === "date" ? "" : "n"}">${h(x.label)}</th>`).join("")}<th></th></tr>`;
     const body = rows.map((r) => { const isNew = r === next;
-      return `<tr data-r="${r}" class="${isNew ? "nouvelle" : "ligne"}"><td class="no">${isNew ? "+" : b.rows.indexOf(r) + 1}</td>${b.cols.map((x) => x.role === "in" ? `<td class="${colClass(x, sheet, r)}">${fieldFor(sheet, x, r, isNew)}</td>` : `<td class="calc" data-s="${h(sheet)}" data-o="${addr(x.c, r)}">${h(isNew ? "" : shown(sheet, addr(x.c, r)))}</td>`).join("")}
+      return `<tr data-r="${r}" class="${isNew ? "nouvelle" : "ligne"}"><td class="no">${isNew ? "+" : b.rows.indexOf(r) + 1}${isNew ? "" : imhMark(sheet, b, r)}</td>${b.cols.map((x) => x.role === "in" ? `<td class="${colClass(x, sheet, r)}">${fieldFor(sheet, x, r, isNew)}</td>` : `<td class="calc" data-s="${h(sheet)}" data-o="${addr(x.c, r)}">${h(isNew ? "" : shown(sheet, addr(x.c, r)))}</td>`).join("")}
         <td>${isNew ? "" : `<span class="actions-ligne"><button class="x" type="button" data-act="dup-row" data-b="${id}" data-r="${r}" title="Dupliquer la ligne" aria-label="Dupliquer la ligne">${I.copie}</button><button class="x del" type="button" data-act="clear-row" data-b="${id}" data-r="${r}" title="Effacer la ligne" aria-label="Effacer la ligne">${I.corbeille}</button></span>`}</td></tr>`; }).join("");
     const firstOut = b.cols.findIndex((x) => x.role === "out");
     const foot = b.foot.map((f) => {
@@ -273,13 +309,58 @@
       const k = kindOfCol(x), pct = /%/.test(fmtOf(s.name, addr(x.c, r0))), id = `qa-${x.c}`;
       if (k === "just") return `<label class="f-just">${h(x.label.replace(/\s*Oui, Non, Vu/i, ""))}<select id="${id}" data-qa="${x.c}" data-lab="${h(x.label)}">${["", "Oui", "Non", "Vu"].map((o) => `<option>${o}</option>`).join("")}</select></label>`;
       const lab = k === "des" ? "Désignation" : x.label.replace(/^Vétusté · Taux$/, "Vétusté");
-      return `<label class="${k === "des" ? "f-des" : pct ? "f-pct" : k === "date" ? "f-date" : "f-num"}">${h(lab)}<span class="unite"${pct ? ' data-u="%"' : k === "num" && /PU|valeur|prix|montant/i.test(x.label) ? ' data-u="€"' : ""}><input id="${id}" data-qa="${x.c}" data-lab="${h(x.label)}" autocomplete="off"${k === "des" ? ' list="designations" placeholder="Que faut-il chiffrer ?"' : k === "num" ? ' inputmode="decimal"' : ' placeholder="jj/mm/aaaa"'}></span></label>`;
+      return `<label class="${k === "des" ? "f-des" : pct ? "f-pct" : k === "date" ? "f-date" : "f-num"}">${h(lab)}<span class="unite"${pct ? ' data-u="%"' : k === "num" && /PU|valeur|prix|montant/i.test(x.label) ? ' data-u="€"' : ""}><input id="${id}" data-qa="${x.c}" data-lab="${h(x.label)}" autocomplete="off"${k === "des" ? ` data-des="1" placeholder="${BAR.articles.length ? "Que faut-il chiffrer ? (barème IMH)" : "Que faut-il chiffrer ?"}" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false"` : k === "num" ? ' inputmode="decimal"' : ' placeholder="jj/mm/aaaa"'}></span></label>`;
     }).join("");
     const where = `${sheetLabel(s.name)} › ${blockTitle(b)}${b.sub.length ? " · " + b.sub.map(nice).join(" · ") : ""}${b.tva != null || list.some((x) => x.b.tva != null) ? " · " + tvaLabel(b.tva) : ""}`;
     return `<section class="composer" aria-label="Ajouter une ligne"><div class="composer-tete"><h2>${I.plus}Ajouter une ligne</h2>${cx.f.plafond ? `<span class="tag plafond">${h(cx.f.plafond)}</span>` : ""}</div>
       ${groups ? `<div class="facettes">${groups}</div>` : ""}
       <form class="champs" id="qa-form" autocomplete="off">${fields}<button class="btn primary ajouter" type="submit">${I.plus}<span>Ajouter</span></button></form>
+      <div class="suggest" id="suggest" role="listbox" aria-label="Articles du barème IMH" hidden></div>${pickNote()}
       <p class="destination">${I.fleche}<span>Ira dans <b>${h(where)}</b>${free ? ` · ${free} ligne${free > 1 ? "s" : ""} libre${free > 1 ? "s" : ""} sur ${b.rows.length}` : " · tableau complet"}</span><span class="muted"><kbd>Entrée</kbd> ajoute · <kbd>/</kbd> revient ici</span></p></section>`;
+  }
+  /* Article du barème choisi pour la ligne en cours */
+  function pickNote() {
+    const p = ui.pick; if (!p) return "";
+    const a = ART.get(p.code), z = zoneOf(cur());
+    return `<p class="choisi">${I.ok}<span>Barème IMH <b>${h(a.code)}</b> · ${h(a.chapitre)} · ${h(artPrice(a, z))} ${a.prix && a.unite !== "%" ? h(UNIT[a.unite] || a.unite) : ""}${z ? ` · zone ${z}` : " · <em>choisir le lieu du sinistre pour le prix de zone</em>"}</span>${a.description ? `<small>${h(a.description.slice(0, 220))}${a.description.length > 220 ? "…" : ""}</small>` : ""}</p>`;
+  }
+  const sug = { list: [], sel: -1 };
+  function drawSuggest(q) {
+    const box = $("#suggest"), des = $("[data-des]"); if (!box || !des) return;
+    const z = zoneOf(cur());
+    sug.list = q && q.trim().length >= 2 && !(ui.pick && ui.pick.t === q) ? searchArticles(q) : []; sug.sel = -1;
+    box.hidden = !sug.list.length; des.setAttribute("aria-expanded", String(!!sug.list.length));
+    box.innerHTML = sug.list.map((a, j) => `<button type="button" class="sug" role="option" id="sug-${j}" data-sug="${j}" aria-selected="false" tabindex="-1"><span class="code">${h(a.code)}</span><span class="t"><b>${h(sentence(a.titre))}</b><small>${h(a.chapitre)}${a.rubrique && nrm(a.rubrique) !== nrm(a.chapitre) ? " · " + h(sentence(a.rubrique)) : ""}</small></span><span class="p"><b>${h(artPrice(a, z))}</b><small>${a.prix && a.unite !== "%" ? h(UNIT[a.unite] || a.unite) : ""}${z || !a.prix ? "" : " · selon zone"}</small></span></button>`).join("")
+      + (sug.list.length ? `<p class="sug-pied"><kbd>↓</kbd> <kbd>Entrée</kbd> choisir un article · <kbd>Échap</kbd> garder le texte tapé${z ? ` · prix zone ${z}` : ""}</p>` : "");
+  }
+  function moveSuggest(dir) {
+    if (!sug.list.length) return false;
+    const n = sug.list.length; sug.sel += dir;
+    if (sug.sel >= n) sug.sel = -1; else if (sug.sel < -1) sug.sel = n - 1;
+    $$("#suggest .sug").forEach((b, j) => b.setAttribute("aria-selected", String(j === sug.sel)));
+    const des = $("[data-des]"); if (des) des.setAttribute("aria-activedescendant", sug.sel >= 0 ? `sug-${sug.sel}` : "");
+    const it = $(`#sug-${sug.sel}`); if (it) it.scrollIntoView({ block: "nearest" });
+    return true;
+  }
+  const closeSuggest = () => { const box = $("#suggest"); if (box) { box.hidden = true; box.innerHTML = ""; } sug.list = []; sug.sel = -1; const des = $("[data-des]"); if (des) des.setAttribute("aria-expanded", "false"); };
+  function pickArticle(a) {
+    const d = cur(), z = zoneOf(d), i = d.sheet || 0, s = model().sheets[i].name, list = sheetBlocks(i);
+    if (!list.length) { toast("Cette rubrique n'a pas de tableau de saisie."); return; }
+    // Nature du tableau d'après le chapitre du barème (embellissement / bâtiment), si la feuille propose ce choix
+    const want = /Embellissement|Petites interventions/i.test(a.chapitre) ? /embellissement/i : /Nettoyage/i.test(a.chapitre) ? null : /b[aâ]timent|tce/i;
+    const cx = list.find((x) => x.id === ui.sel[s]) || list[0];
+    if (want && !want.test(cx.f.ouvrage)) { const opt = [...new Set(list.map((x) => x.f.ouvrage))].find((o) => want.test(o)); if (opt) pickFacet("ouvrage", opt); }
+    const t = sentence(a.titre), fld = (re) => $$("[data-qa]").find((el) => re.test(el.dataset.lab));
+    const des = $("[data-des]"); if (des) des.value = t;
+    const pu = fld(/^PU$/i) || (fld(/^Q/i) ? null : fld(/valeur|prix|montant/i)), q = fld(/^Q/i);
+    if (pu && a.prix && a.unite !== "%" && z) pu.value = a.prix[z - 1].toFixed(2).replace(".", ",");
+    if (q && !q.value && a.unite === "forfait") q.value = "1";
+    ui.pick = { code: a.code, t };
+    closeSuggest();
+    const note = $(".composer .choisi"); if (note) note.outerHTML = pickNote(); else { const box = $("#suggest"); if (box) box.insertAdjacentHTML("afterend", pickNote()); }
+    if (!z && a.prix) toast("Choisissez le lieu du sinistre : le prix du barème dépend de la zone.");
+    const next = q && !q.value ? q : $$("[data-qa]").find((el) => el !== des && !el.value && el.tagName === "INPUT") || $(".composer .ajouter");
+    if (next) next.focus();
   }
   function pickFacet(k, v) {
     const i = cur().sheet || 0, s = model().sheets[i].name, list = sheetBlocks(i), cx = list.find((x) => x.id === ui.sel[s]) || list[0];
@@ -294,7 +375,9 @@
     const keep = Object.fromEntries($$("[data-qa]").map((x) => [x.dataset.lab, x.value]));
     const host = $(".composer"); if (!host) return;
     const had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset : {};
+    const pickBefore = ui.pick;
     host.outerHTML = composer(cur().sheet || 0);
+    ui.pick = pickBefore;
     for (const el of $$("[data-qa]")) if (keep[el.dataset.lab] != null) el.value = keep[el.dataset.lab];
     if (had.k) { const b = $(`.seg.on[data-k="${had.k}"]`); if (b) b.focus(); } else if (had.facet) { const f = $(`[data-facet="${had.facet}"]`); if (f) f.focus(); }
   }
@@ -306,6 +389,9 @@
     if (r == null) { toast(`Le tableau « ${blockTitle(b)} » est complet (${b.rows.length} lignes, comme dans le classeur).`); return; }
     checkpoint();
     for (const x of vals) setInput(s, addr(x.c, r), x.v);
+    const dcol = b.cols.find((y) => kindOfCol(y) === "des");
+    if (ui.pick && dcol && vals.some((x) => x.c === dcol.c && x.v === ui.pick.t)) { const d = cur(); d.bareme = d.bareme || {}; d.bareme[`${s}!${addr(dcol.c, r)}`] = { code: ui.pick.code, t: ui.pick.t }; save(); }
+    ui.pick = null; closeSuggest();
     ui.flashRow = { id: dest, r };
     for (const el of $$("[data-qa]")) el.value = el.tagName === "SELECT" ? "" : "";
     renderLines(); redrawComposer(); refresh(); learn();
@@ -400,6 +486,7 @@
     const d = cur();
     if ($("#tiroir").open) $("#tiroir").close();
     if (target.ref) { $("#ref-A1").focus(); return; }
+    if (target.dep) { const el = $("#dep"); if (el) { el.scrollIntoView({ block: "center" }); el.focus(); } return; }
     if (target.sheet != null && target.a) { d.sheet = target.sheet; save(); renderSheet(); const el = document.getElementById(`f-${sid(model().sheets[target.sheet].name)}-${target.a}`); if (el) { el.scrollIntoView({ block: "center" }); el.focus(); } return; }
     const { i } = blockById(target.id);
     if ((d.sheet || 0) !== i) { d.sheet = i; save(); }
@@ -414,7 +501,7 @@
 
   /* ----- Événements de saisie ----- */
   const contenu = $("#contenu");
-  document.addEventListener("focusin", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; el.value = shown(el.dataset.s, el.dataset.a, true); });
+  document.addEventListener("focusin", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; const t = shown(el.dataset.s, el.dataset.a, true); if (el.value !== t) { el.value = t; el.select(); } });
   document.addEventListener("focusout", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; el.value = shown(el.dataset.s, el.dataset.a, false); hist.editing = null; if (el.closest(".bloc")) learn(); });
   function onEdit(el) {
     checkpoint(el.dataset.s + "!" + el.dataset.a);
@@ -424,10 +511,29 @@
     else if (card) { const { i, b } = blockById(card.dataset.id), s = model().sheets[i].name, n = filledRows(s, b).length, t = $(`[data-count="${card.dataset.id}"]`); if (t) { t.textContent = n ? `${n} ligne${n > 1 ? "s" : ""}` : "Vide"; t.className = `tag ${n ? "n" : "zero"}`; } card.dataset.n = n; }
     refresh();
   }
-  document.addEventListener("input", (e) => { const el = e.target; if (el.dataset && el.dataset.a && el.tagName === "INPUT") onEdit(el); });
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (el.dataset && el.dataset.des) { if (ui.pick && el.value !== ui.pick.t) { ui.pick = null; const n = $(".composer .choisi"); if (n) n.remove(); } drawSuggest(el.value); return; }
+    if (el.dataset && el.dataset.a && el.tagName === "INPUT") onEdit(el);
+  });
+  document.addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.des) setTimeout(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest("#suggest")) closeSuggest(); }, 120); });
+  document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("#suggest")) e.preventDefault(); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sug]"); if (b) pickArticle(sug.list[+b.dataset.sug]); });
+  document.addEventListener("change", (e) => {
+    if (e.target.id !== "dep" && e.target.id !== "nd-dep") return;
+    if (e.target.id === "nd-dep") return;
+    const d = cur(); d.dep = e.target.value || undefined; save();
+    const z = zoneOf(d); renderMenu(); redrawComposer(); refresh();
+    toast(z ? `Zone ${z} : les prix du barème IMH sont ceux de ce département.` : "Lieu du sinistre retiré.");
+  });
   document.addEventListener("change", (e) => { const el = e.target; if (el.dataset && el.dataset.a && el.tagName === "SELECT") onEdit(el); });
   contenu.addEventListener("keydown", (e) => {
     const el = e.target;
+    if (el.dataset && el.dataset.des && sug.list.length) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); moveSuggest(e.key === "ArrowDown" ? 1 : -1); return; }
+      if (e.key === "Enter" && sug.sel >= 0) { e.preventDefault(); pickArticle(sug.list[sug.sel]); return; }
+      if (e.key === "Escape") { e.preventDefault(); closeSuggest(); return; }
+    }
     if (el.dataset && el.dataset.qa != null && e.key === "Enter" && el.tagName === "INPUT" && !(el.list && e.isComposing)) { e.preventDefault(); submitQuick(); return; }
     if (!el.dataset || !el.dataset.a) return;
     if (e.key === "Escape") { el.value = shown(el.dataset.s, el.dataset.a, true); return; }
@@ -451,15 +557,22 @@
     m.sheets.forEach((s, i) => out.push({ t: sheetLabel(s.name), s: `Rubrique · ${sheetCount(i)} ligne${sheetCount(i) > 1 ? "s" : ""}`, k: "Rubrique", run: () => { cur().sheet = i; save(); renderSheet(); window.scrollTo(0, 0); } }));
     m.sheets.forEach((s, i) => m.schema[i].blocks.forEach((b) => { const n = filledRows(s.name, b).length; out.push({ t: blockTitle(b) + (b.sub.length ? " · " + b.sub.map(nice).join(" · ") : ""), s: `${sheetLabel(s.name)}${b.group && b.group !== b.title ? " › " + nice(b.group) : ""} · ${tvaLabel(b.tva)}${n ? ` · ${n} ligne${n > 1 ? "s" : ""}` : ""}`, k: "Tableau", run: () => goTo({ id: blockId(i, b) }) }); }));
     out.push({ t: "Exporter en Excel", s: "Classeur d'origine rempli", k: "Action", run: exportXlsx }, { t: "Nouveau dossier", s: "Choisir le contrat", k: "Action", run: newDossierDialog }, { t: "Ouvrir un fichier Excel", s: "Reprendre un classeur rempli", k: "Action", run: () => $("#file-xlsx").click() }, { t: "Changer de thème", s: "Clair ou sombre", k: "Action", run: toggleTheme }, { t: "Raccourcis clavier", s: "Aide", k: "Action", run: helpDialog });
+    const z = zoneOf(cur());
+    if (model().schema[cur().sheet || 0].blocks.length) for (const a of BAR.articles) out.push({ t: sentence(a.titre), s: `${a.code} · ${a.chapitre} · ${artPrice(a, z)}${a.prix && a.unite !== "%" ? " " + (UNIT[a.unite] || a.unite) : ""}`, k: "Barème", run: () => { const f = $("[data-des]"); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } pickArticle(a); } });
     db.dossiers.filter((d) => d.id !== cur().id).forEach((d) => out.push({ t: dossierName(d), s: "Ouvrir ce dossier", k: "Dossier", run: () => { db.current = d.id; ui.open = {}; save(); renderAll(); } }));
     return out;
   }
   const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function openPalette() {
     const all = paletteItems(); let sel = 0, list = all;
-    pal.innerHTML = `<div class="palette-champ">${I.loupe}<input id="pal-q" placeholder="Rechercher un tableau, une rubrique, une action…" autocomplete="off" aria-label="Rechercher"><kbd>Échap</kbd></div><div class="palette-liste" id="pal-list" role="listbox"></div><div class="palette-pied"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span></div>`;
+    pal.innerHTML = `<div class="palette-champ">${I.loupe}<input id="pal-q" placeholder="Rechercher un tableau, un article du barème, une action…" autocomplete="off" aria-label="Rechercher"><kbd>Échap</kbd></div><div class="palette-liste" id="pal-list" role="listbox"></div><div class="palette-pied"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span></div>`;
     const draw = () => { $("#pal-list").innerHTML = list.length ? list.slice(0, 60).map((x, j) => `<button class="palette-item" type="button" role="option" data-j="${j}" aria-selected="${j === sel}"><b>${h(x.t)}</b><small>${h(x.s)}</small><em>${x.k}</em></button>`).join("") : '<p class="palette-vide">Aucun résultat.</p>'; const it = $(`#pal-list [data-j="${sel}"]`); if (it) it.scrollIntoView({ block: "nearest" }); };
-    const filter = (q) => { const w = norm(q).split(/\s+/).filter(Boolean); list = w.length ? all.filter((x) => { const t = norm(x.t + " " + x.s + " " + x.k); return w.every((y) => t.includes(y)); }) : all; sel = 0; draw(); };
+    const filter = (q) => {
+      const w = norm(q).split(/\s+/).filter(Boolean);
+      const rank = (x) => { const t = norm(x.t); return (w.every((y) => t.includes(y)) ? 0 : 2) + (t.startsWith(w[0]) ? 0 : 1); };
+      list = w.length ? all.filter((x) => { const t = norm(x.t + " " + x.s + " " + x.k); return w.every((y) => t.includes(y)); }).map((x, j) => [rank(x), j, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]) : all;
+      sel = 0; draw();
+    };
     const run = (j) => { const x = list[j]; if (!x) return; pal.close(); x.run(); };
     draw(); pal.showModal(); $("#pal-q").focus();
     $("#pal-q").addEventListener("input", (e) => filter(e.target.value));
@@ -505,11 +618,12 @@
     dlg.innerHTML = `<form method="dialog"><h2>Nouveau dossier</h2>
       <fieldset class="gammes"><legend class="sr">Contrat</legend>${KEYS.map((k) => `<label><input type="radio" name="gamme" value="${k}"${cur().key === k ? " checked" : ""}>${h(PACK[k].label)}</label>`).join("")}</fieldset>
       <label for="nd-ref">Référence du dossier<input id="nd-ref" autocomplete="off" placeholder="7443"></label>
+      ${DEPS.length ? `<label>Lieu du sinistre <small class="muted">(zone du barème IMH)</small>${depSelect("nd-dep", cur().dep)}</label>` : ""}
       <div class="foot"><button class="btn" value="no">Annuler</button><button class="btn primary" value="ok">Créer le dossier</button></div></form>`;
     dlg.onclose = () => {
       if (dlg.returnValue !== "ok") return;
       const key = ($("input[name=gamme]:checked", dlg) || {}).value || KEYS[0];
-      const d = blankDossier(key, $("#nd-ref").value.trim()); db.dossiers.push(d); db.current = d.id; ui.open = {}; save(); renderAll();
+      const d = blankDossier(key, $("#nd-ref").value.trim()); const dep = $("#nd-dep") && $("#nd-dep").value; if (dep) d.dep = dep; db.dossiers.push(d); db.current = d.id; ui.open = {}; save(); renderAll();
       toast(`Dossier créé, contrat ${PACK[key].label}.`);
     };
     dlg.returnValue = ""; dlg.showModal(); $("#nd-ref").focus();
@@ -554,7 +668,7 @@
     else if (a === "close-block") { ui.open[el.dataset.b] = false; renderLines(); }
     else if (a === "controles") { renderTiroir(); $("#tiroir").showModal(); }
     else if (a === "fermer-tiroir") $("#tiroir").close();
-    else if (a === "clear-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, inp = cur().inputs[s] || {}; checkpoint(); for (const x of b.cols) delete inp[addr(x.c, r)]; save(); rerenderBlock(el.dataset.b); refresh(); toast("Ligne effacée.", undo); }
+    else if (a === "clear-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, inp = cur().inputs[s] || {}; checkpoint(); for (const x of b.cols) { delete inp[addr(x.c, r)]; if (cur().bareme) delete cur().bareme[`${s}!${addr(x.c, r)}`]; } save(); rerenderBlock(el.dataset.b); refresh(); toast("Ligne effacée.", undo); }
     else if (a === "dup-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, to = b.rows.find((x) => !rowFilled(s, b, x)); if (to == null) { toast("Tableau complet : pas de ligne libre pour dupliquer."); return; } checkpoint(); for (const x of b.cols.filter((x) => x.role === "in")) { const v = raw(s, addr(x.c, r)); if (v !== undefined) setInput(s, addr(x.c, to), null, v); } ui.flashRow = { id: el.dataset.b, r: to }; rerenderBlock(el.dataset.b); refresh(); toast("Ligne dupliquée.", undo); }
     else if (a === "go") { const c = (ui.ctl || [])[+el.dataset.v]; if (c) goTo(c.go); }
     else if (a === "new") newDossierDialog();
@@ -585,5 +699,5 @@
   renderAll();
   /* Chaque tableau de chaque feuille doit être atteignable par une combinaison de critères unique. */
   const facetCheck = () => KEYS.flatMap((k) => MODELS[k].schema.flatMap((sc, i) => { const seen = new Map(), dup = []; for (const b of sc.blocks) { const f = facets(b), key = FACETS.map(([kk]) => f[kk]).join(" | "); if (seen.has(key)) dup.push(`${k} · ${MODELS[k].sheets[i].name} : ${key}`); seen.set(key, b); } return dup; }));
-  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx, controls: () => ui.ctl, facetCheck };
+  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx, controls: () => ui.ctl, facetCheck, bareme: BAR, searchArticles };
 })();

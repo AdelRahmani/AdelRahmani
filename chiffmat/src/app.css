@@ -367,3 +367,25 @@ dialog label { display: flex; flex-direction: column; gap: 5px; font-size: .82re
   .recherche kbd { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+/* ----- Barème IMH ----- */
+.dossier-carte .zone { margin: 0; font-size: .74rem; color: var(--muted); }
+.dossier-carte .zone b { color: var(--brand); }
+.dossier-carte select { width: 100%; }
+.suggest { display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 14px; padding: 6px; background: var(--card); max-height: 360px; overflow: auto; margin-top: -4px; }
+.suggest[hidden] { display: none; }
+.sug { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--fg); font: inherit; }
+.sug:hover, .sug[aria-selected="true"] { background: var(--brand-soft); }
+.sug .code { font-family: "Space Grotesk", ui-monospace, monospace; font-size: .72rem; font-weight: 700; color: var(--brand); background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; white-space: nowrap; }
+.sug .t { display: grid; min-width: 0; }
+.sug .t b { font-weight: 650; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug small { color: var(--muted); font-size: .74rem; }
+.sug .p { display: grid; justify-items: end; text-align: right; }
+.sug .p b { font-family: "Space Grotesk", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sug-pied { margin: 4px 6px 2px; font-size: .72rem; color: var(--muted); }
+.choisi { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; margin: -2px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--ok-bg); font-size: .8rem; }
+.choisi svg { width: 16px; height: 16px; color: var(--ok); }
+.choisi small { grid-column: 2; color: var(--muted); font-size: .74rem; }
+.choisi em { color: var(--warn, #b26a00); font-style: normal; font-weight: 600; }
+td.no .imh { display: block; font-style: normal; font-size: .56rem; font-weight: 800; letter-spacing: .04em; color: var(--brand); margin-top: 2px; }
+@media (max-width: 640px) { .sug { grid-template-columns: 1fr auto; } .sug .code { display: none; } }

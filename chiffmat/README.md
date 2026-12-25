@@ -6,12 +6,13 @@ ChiffMAT est une application web de chiffrage des dommages construite sur les cl
 
 L'expert décrit chaque ligne ; ChiffMAT la range dans le bon tableau du classeur Excel et applique ses formules.
 
-1. **Nouveau dossier** : choisir le contrat (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité). La référence se saisit en haut à gauche.
-2. **Ajouter une ligne** (touche `/`) : choisir avec des boutons ce que l'on chiffre (selon la rubrique : local, nature, réalisé par, TVA), taper désignation, quantité, prix, vétusté, puis Entrée. La phrase « Ira dans … » indique le tableau exact du classeur et les lignes libres. Les critères affichés viennent des titres des tableaux de chaque classeur : seuls ceux qui varient sont proposés (le mobilier n'a que la catégorie).
-3. **Lignes saisies** : seuls les tableaux remplis s'affichent, avec leurs lignes modifiables sur place (dupliquer, effacer), une ligne libre et leurs totaux (sous-total HT, TVA modifiable, TTC). « Voir les autres tableaux du classeur » donne accès aux tableaux vides.
-4. **Bandeau de règlement** (toujours visible) : total à régler, acompte, différé facture, différé recours, lus dans le récapitulatif du classeur. Le bouton **Contrôles** ouvre la liste des points à vérifier (ligne sans désignation, montant manquant, vétusté non saisie ou hors limites, calcul impossible, tableau complet, référence absente, franchise à 0 €) ; un clic mène à la case.
-5. **Ctrl K** : aller à n'importe quel tableau, rubrique, dossier ou action. **Ctrl Z / Ctrl Y** : annuler, rétablir. **Ctrl E** : exporter. **?** : raccourcis.
-6. **Exporter en Excel** télécharge `CHIFFRAGE DOMMAGES <référence>.xlsx` au format du modèle ; **Ouvrir un Excel** reprend un classeur déjà rempli. Le dossier s'enregistre tout seul dans le navigateur.
+1. **Nouveau dossier** : choisir le contrat (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité) et le lieu du sinistre (département, qui donne la zone du barème IMH). La référence se saisit en haut à gauche.
+2. **Barème IMH** : en tapant la désignation (« peinture endommagée », « parquet flottant », « échafaudage »…), ChiffMAT propose les articles du barème avec leur prix HT pour la zone du dossier. ↓ puis Entrée (ou un clic) choisit l'article : l'intitulé et le PU sont remplis, la quantité vient ensuite (1 pour un forfait), et la nature du tableau suit le chapitre (embellissement ou bâtiment). La ligne garde la marque « IMH » et un contrôle signale un PU saisi au-dessus du barème de la zone. Ctrl K cherche aussi dans le barème.
+3. **Ajouter une ligne** (touche `/`) : choisir avec des boutons ce que l'on chiffre (selon la rubrique : local, nature, réalisé par, TVA), taper désignation, quantité, prix, vétusté, puis Entrée. La phrase « Ira dans … » indique le tableau exact du classeur et les lignes libres. Les critères affichés viennent des titres des tableaux de chaque classeur : seuls ceux qui varient sont proposés (le mobilier n'a que la catégorie).
+4. **Lignes saisies** : seuls les tableaux remplis s'affichent, avec leurs lignes modifiables sur place (dupliquer, effacer), une ligne libre et leurs totaux (sous-total HT, TVA modifiable, TTC). « Voir les autres tableaux du classeur » donne accès aux tableaux vides.
+5. **Bandeau de règlement** (toujours visible) : total à régler, acompte, différé facture, différé recours, lus dans le récapitulatif du classeur. Le bouton **Contrôles** ouvre la liste des points à vérifier (ligne sans désignation, montant manquant, vétusté non saisie ou hors limites, calcul impossible, tableau complet, référence absente, franchise à 0 €) ; un clic mène à la case.
+6. **Ctrl K** : aller à n'importe quel tableau, rubrique, dossier ou action. **Ctrl Z / Ctrl Y** : annuler, rétablir. **Ctrl E** : exporter. **?** : raccourcis.
+7. **Exporter en Excel** télécharge `CHIFFRAGE DOMMAGES <référence>.xlsx` au format du modèle ; **Ouvrir un Excel** reprend un classeur déjà rempli. Le dossier s'enregistre tout seul dans le navigateur.
 
 ## Comment les écrans sont construits
 
@@ -32,6 +33,7 @@ node chiffmat/tests/engine.test.js   # les 1 905 formules du dossier 7443 = vale
 node chiffmat/tests/schema.test.js   # tableaux de saisie, colonnes, totaux et récapitulatif déduits des 6 classeurs
 node chiffmat/tests/export.test.js   # 7443 relu, réexporté, recalculé par LibreOffice = valeurs Excel
 node chiffmat/tests/gammes.test.js   # 6 gammes : saisies, export, recalcul LibreOffice = calcul ChiffMAT
+python3 chiffmat/tests/bareme_test.py  # barème : chaque code lu, prix recoupés avec un second moteur de lecture PDF, 95 départements
 node chiffmat/tests/e2e.js           # parcours dans Chromium : critères uniques par tableau (6 classeurs), ajout guidé, contrôles, export, ouverture
 ```
 
@@ -39,4 +41,4 @@ Les tests d'export et de gammes utilisent LibreOffice (`soffice`) comme calcul d
 
 ## Modèles
 
-Les classeurs IMH ne sont **pas versionnés** : le dépôt est public. Ils se déposent dans `chiffmat/modeles/` (ignoré par git), le dossier d'exemple dans `chiffmat/modeles/exemples/`. La page construite (`chiffmat/index.html`, `chiffmat/dist/`) embarque les modèles et n'est pas versionnée non plus. Pour ajouter ou mettre à jour une gamme, remplacer le fichier dans `modeles/` et relancer le build.
+Les classeurs et barèmes IMH ne sont **pas versionnés** : le dépôt est public. Les classeurs se déposent dans `chiffmat/modeles/` (ignoré par git), le dossier d'exemple dans `chiffmat/modeles/exemples/`, les barèmes PDF dans `chiffmat/modeles/baremes/` (lus par `bareme.py` ; pour une nouvelle version du barème, remplacer le PDF et relancer le build). La page construite (`chiffmat/index.html`, `chiffmat/dist/`) embarque modèles et barème et n'est pas versionnée non plus.

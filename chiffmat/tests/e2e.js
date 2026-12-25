@@ -117,13 +117,42 @@ print(json.dumps({"sheets": f.sheetnames == t.sheetnames, "formulas": same, "A1"
   console.log("ok dossiers conservés après rechargement");
 
   for (const g of ["Nature", "Tranquillité"]) {
+    const before = await page.locator("#dossier-pick option").count();
     await page.click('[data-act="new"]');
     await page.locator("#dlg label", { hasText: g }).click();
     await page.click('#dlg button[value="ok"]');
+    await page.waitForFunction((n) => document.querySelectorAll("#dossier-pick option").length === n + 1, before);
     await page.waitForSelector(".composer");
     assert.ok((await page.locator(".menu-item").count()) >= 7, g);
   }
   console.log("ok contrats Nature et Tranquillité");
+
+  // Barème IMH : le lieu du sinistre donne la zone, la désignation propose l'article et son prix
+  if (await page.evaluate(() => window.ChiffMAT.bareme.articles.length)) {
+    await page.click('.menu-item[data-v="0"]');
+    await page.selectOption("#dep", "75");
+    assert.match(await page.locator(".dossier-carte .zone").innerText(), /zone 5/);
+    await page.click("#qa-1"); await page.keyboard.type("peinture surface endommag");
+    await page.waitForSelector("#suggest .sug");
+    const art = await page.evaluate(() => window.ChiffMAT.searchArticles("peinture surface endommag")[0]);
+    assert.ok(art && art.prix, "article trouvé");
+    await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+    const pu = art.prix[4].toFixed(2).replace(".", ",");
+    assert.strictEqual(await page.inputValue("#qa-3"), pu, "prix de la zone 5");
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), "qa-2", "le curseur passe à la quantité");
+    assert.match(await page.locator(".composer .choisi").innerText(), new RegExp(art.code));
+    await page.keyboard.type("12"); await page.keyboard.press("Enter");
+    const tr = page.locator(".bloc tr.ligne", { has: page.locator(".imh") }).first();
+    assert.ok(await tr.count(), "la ligne porte la marque du barème");
+    const puCell = tr.locator("td.c-num input").nth(1);
+    await puCell.fill(String(art.prix[4] + 10).replace(".", ",")); await puCell.blur();
+    assert.ok((await page.evaluate(() => window.ChiffMAT.controls())).some((c) => /au-dessus du barème/.test(c.t)), "contrôle du prix plafond IMH");
+    await page.keyboard.press("Control+k"); await page.keyboard.type("echafaudage"); await page.waitForTimeout(50);
+    assert.match(await page.locator("#pal-list .palette-item").first().innerText(), /^Échafaudage[\s\S]*barème/i);
+    await page.keyboard.press("Enter");
+    assert.match(await page.inputValue("#qa-1"), /^Échafaudage/);
+    console.log(`ok barème IMH : ${art.code} proposé à ${pu} € en zone 5, ligne marquée, prix au-dessus du barème signalé, recherche Ctrl K`);
+  }
 
   await page.setViewportSize({ width: 390, height: 800 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
