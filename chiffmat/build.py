@@ -45,6 +45,7 @@ blob = base64.b64encode(gzip.compress(json.dumps(pack, ensure_ascii=False, separ
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">'
 page = "\n".join([
     "<title>ChiffMAT</title>",
+    '<meta name="claude:search" content="ChiffMAT ouvre dans le navigateur les classeurs de chiffrage des dommages par gamme de contrat, avec leurs onglets, leurs cellules et leurs formules. On saisit les quantités, prix et taux de vétusté dans la grille, comme dans Excel, et l\'acompte, les différés et le total se calculent. Le classeur se réexporte au format Excel d\'origine.">',
     '<meta name="claude:viewport-fit-sides" content="cover">',
     FONTS,
     "<style>\n" + read("app.css") + "</style>",
