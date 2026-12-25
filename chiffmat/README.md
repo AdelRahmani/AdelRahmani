@@ -4,12 +4,14 @@ ChiffMAT est une application web de chiffrage des dommages construite sur les cl
 
 ## Utilisation
 
+Un poste de travail en trois colonnes : les rubriques à gauche, la saisie au centre, la synthèse à droite.
+
 1. **Nouveau dossier** : choisir le contrat (Nature, Indispensable, Confiance, Confort, Performance, Tranquillité) et la référence.
-2. Le menu de gauche reprend les rubriques du classeur : Immobilier, Mobilier, Autres préjudices garantis, Aménagements extérieurs, puis Récapitulatif, Dépassement de plafonds, Dommages non garantis.
-3. Chaque tableau du classeur est une **carte** : « Bâtiments TCE · TVA 10 % », « Embellissement · TVA 20 % », « Vêtements », « Bijoux… · Plafond 20 % du capital »… On l'ouvre, on saisit la désignation, la quantité, le prix, le taux de vétusté ; une nouvelle ligne apparaît dès qu'on commence à remplir la précédente. Les colonnes calculées (valeur à neuf, vétusté, VVD, vétusté récupérable…) et les totaux en pied (sous-total HT, TVA, TTC) se mettent à jour en direct. Le taux de TVA du tableau se modifie dans son pied.
-4. « Rechercher un tableau » et « Tableaux remplis » retrouvent vite un tableau ; × efface une ligne. Entrée passe à la ligne suivante.
-5. En haut : acompte à régler, différés et total, lus dans la ligne « Solde ou total » du récapitulatif. Le récapitulatif reprend ses tableaux (travaux, mobilier, autres préjudices, aménagements, règlement) avec ses cases modifiables (franchise, différés).
-6. **Exporter en Excel** télécharge `CHIFFRAGE DOMMAGES <référence>.xlsx` au format du modèle ; **Ouvrir un fichier Excel** reprend un classeur déjà rempli.
+2. **Saisie rapide** (en haut de chaque rubrique, touche `/`) : choisir le tableau de destination une fois (« Bâtiments TCE · TVA 10 % », « Embellissement · TVA 20 % », « Vêtements »…), taper désignation, quantité, prix, taux de vétusté, puis Entrée. La ligne va dans le premier emplacement libre de ce tableau du classeur, le curseur revient sur la désignation pour la suivante. Les désignations déjà saisies sont proposées.
+3. **Cartes de tableau** : chaque tableau du classeur, avec sa TVA, son nombre de lignes et son total TTC. Ouvert, il montre ses lignes (modifiables sur place, dupliquer, effacer), une ligne libre et ses totaux (sous-total HT, TVA modifiable, TTC).
+4. **Synthèse** (à droite, toujours visible) : référence du dossier, règlement (acompte, différés, total, lus dans le récapitulatif du classeur), total par rubrique, et **contrôles** : ligne sans désignation, quantité ou prix manquant, vétusté non saisie ou hors limites, calcul impossible, tableau complet, référence absente, franchise à 0 €. Un clic sur un contrôle ouvre la ligne concernée.
+5. **Ctrl K** : aller à n'importe quel tableau, rubrique, dossier ou action. **Ctrl Z / Ctrl Y** : annuler, rétablir (aussi depuis le message après un ajout ou un effacement). **Ctrl E** : exporter. **?** : tous les raccourcis.
+6. **Exporter en Excel** télécharge `CHIFFRAGE DOMMAGES <référence>.xlsx` au format du modèle ; **Ouvrir un Excel** reprend un classeur déjà rempli. Le dossier s'enregistre tout seul dans le navigateur.
 
 ## Comment les écrans sont construits
 

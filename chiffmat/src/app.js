@@ -1,7 +1,8 @@
-/* ChiffMAT · interface de saisie.
-   Les écrans sont générés à partir des classeurs : chaque tableau de saisie d'une feuille devient une carte
-   (titre, TVA, colonnes nommées, totaux), le récapitulatif et les grilles deviennent des sections lisibles.
-   Les montants sont calculés par les formules du classeur, l'export produit le classeur d'origine rempli. */
+/* ChiffMAT · poste de chiffrage.
+   Les écrans sont générés à partir des classeurs : chaque tableau de saisie d'une feuille devient une carte,
+   le récapitulatif et les grilles deviennent des sections. Saisie rapide vers le bon tableau, contrôles en continu,
+   synthèse vivante, annuler / rétablir, recherche globale (Ctrl K). Les montants sont calculés par les formules
+   du classeur ; l'export produit le classeur d'origine rempli. */
 (async () => {
   const E = CMEngine, X = CMXlsx;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -9,6 +10,18 @@
   const EUR = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   const eur = (v) => (typeof v === "number" ? EUR.format(v).replace(/\u202f/g, " ") : E.isErr(v) ? v.err : "—");
   const KEY = "chiffmat-classeurs-v1";
+  const I = {
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    eclair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    copie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+    corbeille: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    fleche: '<svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>',
+    loupe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  };
 
   /* ----- Modèles embarqués ----- */
   const gz = Uint8Array.from(atob($("#modeles").textContent.trim()), (c) => c.charCodeAt(0));
@@ -24,18 +37,43 @@
   if (!db || !Array.isArray(db.dossiers)) db = { dossiers: [] };
   db.dossiers = db.dossiers.filter((d) => MODELS[d.key]);
   if (!db.dossiers.length) { const d = blankDossier(KEYS.includes("CONFIANCE") ? "CONFIANCE" : KEYS[0]); db.dossiers.push(d); db.current = d.id; }
-  let saveT = null;
-  const flush = () => { clearTimeout(saveT); saveT = null; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* stockage indisponible : le dossier reste ouvert en mémoire */ } };
-  const save = () => { cur().updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(flush, 300); };
+  let saveT = null, savedAt = Date.now();
+  const flush = () => { clearTimeout(saveT); saveT = null; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* stockage indisponible : le dossier reste ouvert en mémoire */ } savedAt = Date.now(); renderEtat(); };
+  const save = () => { cur().updated = Date.now(); clearTimeout(saveT); saveT = setTimeout(flush, 350); renderEtat(true); };
   addEventListener("pagehide", () => { if (saveT) flush(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && saveT) flush(); });
   const cur = () => db.dossiers.find((d) => d.id === db.current) || db.dossiers[0];
   const model = () => MODELS[cur().key];
   let book = null;
-  const ui = { open: {}, q: "", filled: false };
+  const ui = { open: {}, q: "", filled: false, dest: {} };
+  try { Object.assign(ui.dest, JSON.parse(sessionStorage.getItem(KEY + "-dest") || "{}")); } catch { /* sans stockage */ }
+  function renderEtat(pending) {
+    const el = $("#etat"); if (!el) return;
+    el.classList.toggle("en-cours", !!pending);
+    el.textContent = pending ? "Enregistrement…" : `Enregistré à ${new Date(savedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+  }
+
+  /* ----- Annuler / rétablir ----- */
+  const hist = { undo: [], redo: [], editing: null };
+  const snap = () => JSON.stringify(cur().inputs);
+  function checkpoint(tag) {
+    if (tag && hist.editing === tag) return;
+    hist.editing = tag || null;
+    hist.undo.push({ id: cur().id, s: snap() }); if (hist.undo.length > 200) hist.undo.shift();
+    hist.redo = []; renderUndo();
+  }
+  function travel(from, to) {
+    const st = from.pop(); if (!st) return false;
+    const d = db.dossiers.find((x) => x.id === st.id); if (!d) return false;
+    db.current = d.id; to.push({ id: d.id, s: JSON.stringify(d.inputs) }); d.inputs = JSON.parse(st.s);
+    hist.editing = null; save(); renderAll(true); return true;
+  }
+  const undo = () => { if (travel(hist.undo, hist.redo)) toast("Modification annulée."); renderUndo(); };
+  const redo = () => { if (travel(hist.redo, hist.undo)) toast("Modification rétablie."); renderUndo(); };
+  function renderUndo() { $("#undo").disabled = !hist.undo.length; $("#redo").disabled = !hist.redo.length; }
 
   /* ----- Libellés ----- */
-  const ACC = { BATIMENTS: "bâtiments", SOCIETAIRE: "sociétaire", DEPENDANCES: "dépendances", CLOTURES: "clôtures", CLOTURE: "clôture", DEMOLITION: "démolition", DETERIORATIONS: "détériorations", IMMOBILIERES: "immobilières", REALISES: "réalisés", REALISEE: "réalisée", ELECTRIQUES: "électriques", DEPLACEMENT: "déplacement", "PREJ": "préjudices", PREJUDICES: "préjudices", AMENAGEMENTS: "aménagements", EXT: "extérieurs", RECAPITULATIF: "récapitulatif", DEPASSEMENT: "dépassement", GARANTIS: "garantis", REPARATION: "réparation", RECHERCHE: "recherche", DEBLAIS: "déblais", EFFET: "effet", "D'EAU": "d'eau", "D'HABITATION": "d'habitation", BACHAGE: "bâchage", PROVISOIRE: "provisoire", GARDIENNAGE: "gardiennage" };
+  const ACC = { BATIMENTS: "bâtiments", SOCIETAIRE: "sociétaire", DEPENDANCES: "dépendances", CLOTURES: "clôtures", CLOTURE: "clôture", DEMOLITION: "démolition", DETERIORATIONS: "détériorations", IMMOBILIERES: "immobilières", REALISES: "réalisés", REALISEE: "réalisée", ELECTRIQUES: "électriques", DEPLACEMENT: "déplacement", PREJ: "préjudices", PREJUDICES: "préjudices", AMENAGEMENTS: "aménagements", EXT: "extérieurs", RECAPITULATIF: "récapitulatif", DEPASSEMENT: "dépassement", REPARATION: "réparation", DEBLAIS: "déblais", "D'HABITATION": "d'habitation", BACHAGE: "bâchage", "D'EAU": "d'eau", GARANTIE: "garantie" };
   const KEEP = /^(TCE|TVA|TTC|HT|VAN|VVD|IRSI)$/;
   function nice(t) {
     const s = String(t || "").replace(/\s*\.?\/{3,}\s*/g, " ").replace(/\s+/g, " ").trim();
@@ -43,30 +81,79 @@
     const out = s.split(/(\s+|-)/).map((w) => (KEEP.test(w) ? w : ACC[w] || w.toLowerCase())).join("");
     return out.charAt(0).toUpperCase() + out.slice(1);
   }
-  const SHEET_NAMES = [[/^IMMOBILIER/, "Immobilier"], [/^REPARATION REMPLACEMENT/, "Réparation, remplacement"], [/^MOBILIER/, "Mobilier"], [/^AUTRES PREJ/, "Autres préjudices garantis"], [/^AMENAGEMENTS EXT/, "Aménagements extérieurs"], [/^RECAP/, "Récapitulatif"], [/^DEPASSEMENT/, "Dépassement de plafonds"], [/^DOMMAGES NON GARANTIS/, "Dommages non garantis"]];
+  const SHEET_NAMES = [[/^IMMOBILIER/, "Immobilier"], [/^REPARATION REMPLACEMENT/, "Réparation, remplacement"], [/^MOBILIER/, "Mobilier"], [/^AUTRES PREJ/, "Autres préjudices"], [/^AMENAGEMENTS EXT/, "Aménagements extérieurs"], [/^RECAP/, "Récapitulatif"], [/^DEPASSEMENT/, "Dépassement de plafonds"], [/^DOMMAGES NON GARANTIS/, "Dommages non garantis"]];
   const sheetLabel = (name) => (SHEET_NAMES.find(([re]) => re.test(name)) || [, nice(name)])[1];
   const tvaLabel = (t) => (t == null ? "Sans TVA" : t === 0 ? "Exonéré de TVA" : `TVA ${String(Math.round(t * 1000) / 10).replace(".", ",")} %`);
+  const blockTitle = (b) => nice(b.title || b.group || "Tableau");
+  const blockFull = (i, b) => { const sc = model().schema[i]; const showTva = b.tva != null || sc.blocks.some((x) => x.tva != null); return [b.group && b.group !== b.title ? nice(b.group) : "", blockTitle(b) + (b.sub.length ? " · " + b.sub.map(nice).join(" · ") : "")].filter(Boolean).join(" › ") + (showTva ? " · " + tvaLabel(b.tva) : ""); };
 
-  /* ----- Accès aux cellules ----- */
-  const cellOf = (sheet, addr) => book.cells[sheet] && book.cells[sheet].get(addr);
-  const fmtOf = (sheet, addr) => { const c = cellOf(sheet, addr); return c ? model().styles[c.sid].fmt : "General"; };
-  const shown = (sheet, addr, editing) => {
-    const c = cellOf(sheet, addr), v = book.get(sheet, addr);
-    if (c && c.kind === 7 && v === c.v) return "";
-    return editing ? E.editText(v, fmtOf(sheet, addr)) : E.format(v, fmtOf(sheet, addr));
-  };
-  const hasInput = (sheet, addr) => { const inp = cur().inputs[sheet]; return !!inp && Object.prototype.hasOwnProperty.call(inp, addr) && inp[addr] != null && inp[addr] !== ""; };
+  /* ----- Cellules ----- */
+  const cellOf = (sheet, a) => book.cells[sheet] && book.cells[sheet].get(a);
+  const fmtOf = (sheet, a) => { const c = cellOf(sheet, a); return c ? model().styles[c.sid].fmt : "General"; };
+  const shown = (sheet, a, editing) => { const c = cellOf(sheet, a), v = book.get(sheet, a); if (c && c.kind === 7 && v === c.v) return ""; return editing ? E.editText(v, fmtOf(sheet, a)) : E.format(v, fmtOf(sheet, a)); };
+  const raw = (sheet, a) => { const inp = cur().inputs[sheet]; return inp && Object.prototype.hasOwnProperty.call(inp, a) ? inp[a] : undefined; };
+  const hasInput = (sheet, a) => { const v = raw(sheet, a); return v != null && v !== ""; };
   const addr = (c, r) => E.colName(c) + r;
+  const sid = (sheet) => sheet.replace(/\W+/g, "_");
   const rowFilled = (sheet, b, r) => b.cols.some((x) => x.role === "in" && hasInput(sheet, addr(x.c, r)));
-  function setInput(sheet, a, text) {
-    const d = cur(), cell = cellOf(sheet, a), v = E.parseInput(text, fmtOf(sheet, a)), inp = (d.inputs[sheet] = d.inputs[sheet] || {});
+  function setInput(sheet, a, text, parsed) {
+    const d = cur(), cell = cellOf(sheet, a), v = parsed !== undefined ? parsed : E.parseInput(text, fmtOf(sheet, a)), inp = (d.inputs[sheet] = d.inputs[sheet] || {});
     const tplV = cell && cell.v != null && cell.kind !== 7 ? cell.v : null;
     if (v === tplV || (v == null && (tplV == null || (cell && cell.kind === 7)))) delete inp[a]; else inp[a] = v;
     if (!Object.keys(inp).length) delete d.inputs[sheet];
     save();
   }
+  const blockId = (i, b) => `${i}-${b.c1}-${b.rows[0]}`;
+  const blockById = (id) => { const [i, c1, r0] = id.split("-").map(Number); return { i, b: model().schema[i].blocks.find((b) => b.c1 === c1 && b.rows[0] === r0) }; };
+  const filledRows = (sheet, b) => b.rows.filter((r) => rowFilled(sheet, b, r));
+  function blockSummary(sheet, b) {
+    const f = b.foot[b.foot.length - 1], outs = new Set(b.cols.filter((x) => x.role === "out").map((x) => x.c));
+    if (f) { const c = f.cells.find((c) => outs.has(c)); if (c) return { label: f.label, a: addr(c, f.r) }; }
+    return null;
+  }
+  function sheetTotal(i) {
+    const s = model().sheets[i], sc = model().schema[i]; let t = 0, any = false;
+    for (const b of sc.blocks) { const sm = blockSummary(s.name, b); if (!sm) continue; const v = book.get(s.name, sm.a); if (typeof v === "number") { t += v; any = true; } }
+    return any ? t : null;
+  }
+  function sheetCount(i) {
+    const s = model().sheets[i], sc = model().schema[i]; let n = 0;
+    for (const b of sc.blocks) n += filledRows(s.name, b).length;
+    for (const se of sc.sections) for (const row of se.rows) if (row.cells.some((c) => hasInput(s.name, addr(c, row.r)))) n++;
+    return n;
+  }
+  const kindOfCol = (x) => (x.label === "Désignation" ? "des" : /Oui, Non/i.test(x.label) ? "just" : /date/i.test(x.label) ? "date" : "num");
 
-  /* ----- Synthèse ----- */
+  /* ----- Contrôles ----- */
+  function controls() {
+    const out = [], m = model(), s0 = m.sheets[0].name;
+    if (!hasInput(s0, "A1")) out.push({ lvl: "warn", t: "Référence du dossier non renseignée", s: "Elle nomme le fichier exporté.", go: { ref: true } });
+    m.sheets.forEach((s, i) => {
+      for (const b of m.schema[i].blocks) {
+        const id = blockId(i, b), name = `${sheetLabel(s.name)} › ${blockTitle(b)}`;
+        const fr = filledRows(s.name, b);
+        for (const r of fr) {
+          const ins = b.cols.filter((x) => x.role === "in"), des = ins.find((x) => kindOfCol(x) === "des");
+          const nums = ins.filter((x) => kindOfCol(x) === "num" && !/%/.test(fmtOf(s.name, addr(x.c, r)))), pcts = ins.filter((x) => /%/.test(fmtOf(s.name, addr(x.c, r))));
+          const line = des && hasInput(s.name, addr(des.c, r)) ? `« ${String(raw(s.name, addr(des.c, r))).slice(0, 40)} »` : `ligne ${b.rows.indexOf(r) + 1}`;
+          if (des && !hasInput(s.name, addr(des.c, r))) out.push({ lvl: "warn", t: "Ligne sans désignation", s: name, go: { id, r, c: des.c } });
+          const miss = nums.filter((x) => !hasInput(s.name, addr(x.c, r)));
+          if (nums.length && miss.length === nums.length) out.push({ lvl: "warn", t: `Montant à saisir pour ${line}`, s: name, go: { id, r, c: miss[0].c } });
+          else if (miss.length && nums.length >= 2 && miss.length < nums.length && miss.some((x) => /^(Q|PU)$/i.test(x.label))) out.push({ lvl: "warn", t: `${miss.map((x) => x.label).join(" et ")} manquant pour ${line}`, s: name, go: { id, r, c: miss[0].c } });
+          for (const x of pcts) { const v = raw(s.name, addr(x.c, r)); if (typeof v === "number" && (v < 0 || v > 1)) out.push({ lvl: "err", t: `Taux de vétusté hors limites (${E.format(v, "0%")}) pour ${line}`, s: name, go: { id, r, c: x.c } }); }
+          if (pcts.length && pcts.every((x) => !hasInput(s.name, addr(x.c, r))) && nums.some((x) => hasInput(s.name, addr(x.c, r)))) out.push({ lvl: "info", t: `Vétusté non saisie pour ${line} : 0 % appliqué`, s: name, go: { id, r, c: pcts[0].c } });
+          for (const x of b.cols.filter((x) => x.role === "out")) { if (E.isErr(book.get(s.name, addr(x.c, r)))) { out.push({ lvl: "err", t: `Calcul impossible (${book.get(s.name, addr(x.c, r)).err}) pour ${line}`, s: `${name} · vérifier les nombres saisis`, go: { id, r, c: x.c } }); break; } }
+        }
+        if (fr.length && fr.length === b.rows.length) out.push({ lvl: "info", t: `Tableau complet (${b.rows.length} lignes)`, s: `${name} · le classeur n'a pas de ligne supplémentaire ici`, go: { id } });
+      }
+    });
+    const rec = m.sheets.findIndex((s) => /^RECAP/i.test(s.name));
+    if (rec >= 0) { const se = m.schema[rec].sections.flatMap((x) => x.rows).find((x) => /^Franchise/i.test(x.label)); if (se) { const a = addr(se.cells[0], se.r); if (!book.get(m.sheets[rec].name, a)) out.push({ lvl: "info", t: "Franchise à 0 €", s: "Récapitulatif · à saisir si le contrat en prévoit une", go: { sheet: rec, a } }); } }
+    const rank = { err: 0, warn: 1, info: 2 };
+    return out.sort((a, b) => rank[a.lvl] - rank[b.lvl]);
+  }
+
+  /* ----- Panneau de synthèse ----- */
   function recapKpis() {
     const m = model(), rec = m.sheets.find((s) => /^RECAP/i.test(s.name)); if (!rec) return [];
     const txt = (row, c) => { const x = row[3].find((y) => y[0] === c); return x && typeof x[3] === "string" ? x[3].trim() : ""; };
@@ -75,99 +162,138 @@
     if (!solde || !head) return [];
     return head[3].filter((x) => x[2] === 2 && x[0] > 2).map((x) => ({ label: txt(head, x[0]), sheet: rec.name, a: addr(x[0], solde[0]) }));
   }
-  function renderSynthese() {
-    const d = cur(), m = model(), s0 = m.sheets[0].name;
+  const COLORS = ["var(--violet-c)", "var(--bleu-c)", "var(--vert-c)"];
+  function renderPanneau() {
+    const d = cur(), m = model(), s0 = m.sheets[0].name, k = recapKpis(), total = k[k.length - 1], parts = k.slice(0, -1);
     const ph = (a) => { const c = cellOf(s0, a); return c && c.kind === 7 ? c.v : ""; };
-    const k = recapKpis();
-    $("#synthese").innerHTML = `<div class="dossier"><div class="dossier-top"><span class="chip">${h(PACK[d.key].label)}</span><button class="lien" type="button" data-act="delete">Supprimer ce dossier</button></div>
-        <div class="ref-fields"><label>Référence (en-tête, ligne 1)<input id="ref-A1" data-s="${h(s0)}" data-a="A1" value="${h(shown(s0, "A1"))}" placeholder="${h(ph("A1"))}" autocomplete="off"></label>
-        <label>En-tête, ligne 2<input id="ref-A2" data-s="${h(s0)}" data-a="A2" value="${h(shown(s0, "A2"))}" placeholder="${h(ph("A2"))}" autocomplete="off"></label></div></div>
-      <div class="kpis">${k.map((x, i) => `<button class="kpi${i === k.length - 1 ? " total" : ""}" type="button" data-act="recap"><span>${h(x.label)}</span><b data-s="${h(x.sheet)}" data-o="${x.a}" data-money>${eur(book.get(x.sheet, x.a))}</b></button>`).join("")}</div>`;
+    const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#panneau") ? document.activeElement.id : null;
+    const vals = parts.map((x) => book.get(x.sheet, x.a)), pos = vals.map((v) => (typeof v === "number" && v > 0 ? v : 0)), sum = pos.reduce((a, b) => a + b, 0) || 1;
+    const rubs = m.sheets.map((s, i) => ({ i, s, t: sheetTotal(i), n: sheetCount(i) })).filter((x) => m.schema[x.i].blocks.length);
+    const ctl = controls();
+    $("#panneau").innerHTML = `
+      <section class="carte" aria-label="Dossier"><h2>Dossier <span class="chip">${h(PACK[d.key].label)}</span></h2>
+        <div class="ref-fields"><label>Référence<input id="ref-A1" data-s="${h(s0)}" data-a="A1" value="${h(shown(s0, "A1"))}" placeholder="${h(ph("A1"))}" autocomplete="off"></label>
+        <label>Seconde ligne d'en-tête<input id="ref-A2" data-s="${h(s0)}" data-a="A2" value="${h(shown(s0, "A2"))}" placeholder="${h(ph("A2"))}" autocomplete="off"></label></div>
+        <button class="lien" type="button" data-act="delete">Supprimer ce dossier</button></section>
+      ${total ? `<section class="carte" aria-label="Règlement"><h2>Règlement</h2>
+        <button class="total-net" type="button" data-act="recap"><span>${h(total.label)}</span><b data-s="${h(total.sheet)}" data-o="${total.a}" data-money>${eur(book.get(total.sheet, total.a))}</b></button>
+        <div class="barre" aria-hidden="true">${pos.map((v, j) => `<i style="width:${(v / sum * 100).toFixed(2)}%;background:${COLORS[j % 3]}"></i>`).join("")}</div>
+        <div class="reglement">${parts.map((x, j) => `<button type="button" data-act="recap"><i style="background:${COLORS[j % 3]}"></i><span>${h(x.label)}</span><b data-s="${h(x.sheet)}" data-o="${x.a}" data-money>${eur(vals[j])}</b></button>`).join("")}</div></section>` : ""}
+      <section class="carte" aria-label="Par rubrique"><h2>Par rubrique</h2><div class="rubriques">${rubs.map((x) => `<button type="button" class="${x.t ? "" : "zero"}" data-act="sheet" data-v="${x.i}"><span>${h(sheetLabel(x.s.name))}${x.n ? ` <small class="muted">· ${x.n} ligne${x.n > 1 ? "s" : ""}</small>` : ""}</span><b>${x.t ? eur(x.t) : "—"}</b></button>`).join("")}</div></section>
+      <section class="carte" aria-label="Contrôles"><h2>Contrôles ${ctl.length ? `<span class="compte">${ctl.length}</span>` : '<span class="compte ok">OK</span>'}</h2>
+        <div class="controles">${ctl.length ? ctl.slice(0, 12).map((c, j) => `<button class="controle ${c.lvl}" type="button" data-act="go" data-v="${j}">${I[c.lvl]}<span>${h(c.t)}<small>${h(c.s)}</small></span></button>`).join("") + (ctl.length > 12 ? `<p class="muted">Et ${ctl.length - 12} autre${ctl.length - 12 > 1 ? "s" : ""}.</p>` : "") : `<p class="tout-bon">${I.ok}Aucune anomalie détectée</p>`}</div></section>`;
+    ui.ctl = ctl;
+    if (focused) { const el = document.getElementById(focused); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch { /* champ sans curseur */ } } }
+  }
+  function renderHeader() {
+    const d = cur();
     $("#dossier-pick").innerHTML = db.dossiers.slice().sort((a, b) => b.updated - a.updated).map((x) => `<option value="${x.id}"${x.id === d.id ? " selected" : ""}>${h(dossierName(x))}</option>`).join("");
+    renderUndo(); renderEtat();
   }
   const dossierName = (d) => { const v = (d.inputs[MODELS[d.key].sheets[0].name] || {}).A1; return (v != null && v !== "" ? `Dossier ${v}` : "Dossier sans référence") + ` · ${PACK[d.key].label}`; };
 
-  /* ----- Menu des rubriques ----- */
-  function sheetCount(i) {
-    const s = model().sheets[i], sc = model().schema[i]; let n = 0;
-    for (const b of sc.blocks) for (const r of b.rows) if (rowFilled(s.name, b, r)) n++;
-    for (const se of sc.sections) for (const row of se.rows) if (row.cells.some((c) => hasInput(s.name, addr(c, row.r)))) n++;
-    return n;
-  }
+  /* ----- Menu ----- */
   function renderMenu() {
     const d = cur(), m = model();
-    const items = m.sheets.map((s, i) => ({ i, s, recap: /^RECAP/i.test(s.name) }));
-    const order = [...items.filter((x) => !x.recap && !/^(DEPASSEMENT|DOMMAGES NON)/.test(x.s.name)), ...items.filter((x) => x.recap), ...items.filter((x) => /^(DEPASSEMENT|DOMMAGES NON)/.test(x.s.name))];
-    $("#menu").innerHTML = order.map((x, k) => { const n = sheetCount(x.i); return `${x.recap ? '<div class="menu-sep"></div>' : ""}<button class="menu-item${x.i === (d.sheet || 0) ? " on" : ""}" type="button" data-act="sheet" data-v="${x.i}"${x.i === (d.sheet || 0) ? ' aria-current="page"' : ""}><span>${h(sheetLabel(x.s.name))}</span>${n ? `<small>${n}</small>` : ""}</button>`; }).join("");
+    const items = m.sheets.map((s, i) => ({ i, s }));
+    const main = items.filter((x) => !/^(RECAP|DEPASSEMENT|DOMMAGES NON)/.test(x.s.name)), rest = items.filter((x) => /^(RECAP|DEPASSEMENT|DOMMAGES NON)/.test(x.s.name));
+    const item = (x) => { const n = sheetCount(x.i), t = m.schema[x.i].blocks.length ? sheetTotal(x.i) : null; return `<button class="menu-item${x.i === (d.sheet || 0) ? " on" : ""}" type="button" data-act="sheet" data-v="${x.i}"${x.i === (d.sheet || 0) ? ' aria-current="page"' : ""}><span>${h(sheetLabel(x.s.name))}</span>${n ? `<span class="m-n">${n}</span>` : "<span></span>"}${t ? `<span class="m-v">${eur(t)}</span>` : ""}</button>`; };
+    $("#menu").innerHTML = `<p class="menu-titre">Chiffrage</p>${main.map(item).join("")}<div class="menu-sep"></div><p class="menu-titre">Synthèse</p>${rest.map(item).join("")}
+      <div class="menu-aide"><div>Aller à <kbd>Ctrl K</kbd></div><div>Saisie rapide <kbd>/</kbd></div><div>Annuler <kbd>Ctrl Z</kbd></div><button class="lien" type="button" data-act="aide">Tous les raccourcis</button></div>`;
   }
 
   /* ----- Cartes de tableau ----- */
-  const ARROW = '<svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  const blockId = (i, b) => `${i}-${b.c1}-${b.rows[0]}`;
   function fieldFor(sheet, x, r, isNew) {
-    const a = addr(x.c, r), fmt = fmtOf(sheet, a), id = `f-${sheet.replace(/\W+/g, "_")}-${a}`, base = `id="${id}" data-s="${h(sheet)}" data-a="${a}" data-c="${x.c}" data-r="${r}" aria-label="${h(x.label)}" autocomplete="off"`;
-    if (/Oui, Non/i.test(x.label)) { const v = shown(sheet, a); return `<select ${base}>${["", "Oui", "Non", "Vu"].map((o) => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select>`; }
-    const num = x.c !== undefined && !/date/i.test(x.label) && x.label !== "Désignation" && fmt !== "General" ? true : /^(Q|PU)$/i.test(x.label);
-    const pct = /%/.test(fmt);
-    const ph = isNew && x.label === "Désignation" ? "Nouvelle ligne…" : /date/i.test(x.label) ? "jj/mm/aaaa" : pct ? "%" : "";
-    return `<input ${base}${num || pct ? ' inputmode="decimal" class="n"' : ""} value="${h(shown(sheet, a))}"${ph ? ` placeholder="${ph}"` : ""}>`;
+    const a = addr(x.c, r), fmt = fmtOf(sheet, a), k = kindOfCol(x), id = `f-${sid(sheet)}-${a}`, base = `id="${id}" data-s="${h(sheet)}" data-a="${a}" data-c="${x.c}" data-r="${r}" aria-label="${h(x.label)}" autocomplete="off"`;
+    if (k === "just") { const v = shown(sheet, a); return `<select ${base}>${["", "Oui", "Non", "Vu"].map((o) => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select>`; }
+    const pct = /%/.test(fmt), num = k === "num";
+    const ph = isNew && k === "des" ? "Nouvelle ligne…" : k === "date" ? "jj/mm/aaaa" : pct ? "%" : "";
+    return `<input ${base}${num ? ' inputmode="decimal" class="n"' : ""}${k === "des" ? ' list="designations"' : ""} value="${h(shown(sheet, a))}"${ph ? ` placeholder="${ph}"` : ""}>`;
   }
-  function colClass(x, sheet, r) { const fmt = fmtOf(sheet, addr(x.c, r)); return x.label === "Désignation" ? "c-des" : /%/.test(fmt) ? "c-pct" : /date|justificatif/i.test(x.label) ? "c-txt" : "c-num"; }
-  function blockSummary(sheet, b) {
-    const f = b.foot[b.foot.length - 1], outs = new Set(b.cols.filter((x) => x.role === "out").map((x) => x.c));
-    if (f) { const c = f.cells.find((c) => outs.has(c)); if (c) return { label: f.label, a: addr(c, f.r) }; }
-    return null;
-  }
+  const colClass = (x, sheet, r) => { const k = kindOfCol(x); return k === "des" ? "c-des" : /%/.test(fmtOf(sheet, addr(x.c, r))) ? "c-pct" : k === "num" ? "c-num" : "c-txt"; };
   function blockBody(i, sheet, b) {
-    const filled = b.rows.filter((r) => rowFilled(sheet, b, r)), next = b.rows.find((r) => !rowFilled(sheet, b, r));
-    const rows = next != null ? [...filled, next] : filled;
-    const head = `<tr>${b.cols.map((x) => `<th class="${x.role === "out" || x.label !== "Désignation" ? "n" : ""}">${h(x.label)}</th>`).join("")}<th></th></tr>`;
+    const filled = filledRows(sheet, b), next = b.rows.find((r) => !rowFilled(sheet, b, r)), rows = next != null ? [...filled, next] : filled, id = blockId(i, b);
+    const head = `<tr><th></th>${b.cols.map((x) => `<th class="${kindOfCol(x) === "des" || kindOfCol(x) === "just" || kindOfCol(x) === "date" ? "" : "n"}">${h(x.label)}</th>`).join("")}<th></th></tr>`;
     const body = rows.map((r) => { const isNew = r === next;
-      return `<tr data-r="${r}"${isNew ? ' class="nouvelle"' : ""}>${b.cols.map((x) => x.role === "in" ? `<td class="${colClass(x, sheet, r)}">${fieldFor(sheet, x, r, isNew)}</td>` : `<td class="calc" data-s="${h(sheet)}" data-o="${addr(x.c, r)}">${h(isNew ? "" : shown(sheet, addr(x.c, r)))}</td>`).join("")}<td>${isNew ? "" : `<button class="x" type="button" data-act="clear-row" data-b="${blockId(i, b)}" data-r="${r}" title="Effacer la ligne" aria-label="Effacer la ligne">×</button>`}</td></tr>`; }).join("");
+      return `<tr data-r="${r}" class="${isNew ? "nouvelle" : "ligne"}"><td class="no">${isNew ? "+" : b.rows.indexOf(r) + 1}</td>${b.cols.map((x) => x.role === "in" ? `<td class="${colClass(x, sheet, r)}">${fieldFor(sheet, x, r, isNew)}</td>` : `<td class="calc" data-s="${h(sheet)}" data-o="${addr(x.c, r)}">${h(isNew ? "" : shown(sheet, addr(x.c, r)))}</td>`).join("")}
+        <td>${isNew ? "" : `<span class="actions-ligne"><button class="x" type="button" data-act="dup-row" data-b="${id}" data-r="${r}" title="Dupliquer la ligne" aria-label="Dupliquer la ligne">${I.copie}</button><button class="x del" type="button" data-act="clear-row" data-b="${id}" data-r="${r}" title="Effacer la ligne" aria-label="Effacer la ligne">${I.corbeille}</button></span>`}</td></tr>`; }).join("");
     const firstOut = b.cols.findIndex((x) => x.role === "out");
     const foot = b.foot.map((f) => {
-      const rate = f.rate ? ` <input data-s="${h(sheet)}" data-a="${addr(f.rate, f.r)}" id="f-${sheet.replace(/\W+/g, "_")}-${addr(f.rate, f.r)}" value="${h(shown(sheet, addr(f.rate, f.r)))}" inputmode="decimal" aria-label="Taux de ${h(f.label)}">` : "";
-      const span = Math.max(1, firstOut < 0 ? b.cols.length : firstOut);
-      return `<tr><td class="lib" colspan="${span}">${h(nice(f.label))}${rate}</td>${b.cols.slice(span).map((x) => f.cells.includes(x.c) ? `<td data-s="${h(sheet)}" data-o="${addr(x.c, f.r)}">${h(shown(sheet, addr(x.c, f.r)))}</td>` : "<td></td>").join("")}<td></td></tr>`;
+      const rate = f.rate ? ` <input data-s="${h(sheet)}" data-a="${addr(f.rate, f.r)}" id="f-${sid(sheet)}-${addr(f.rate, f.r)}" value="${h(shown(sheet, addr(f.rate, f.r)))}" inputmode="decimal" aria-label="Taux de ${h(f.label)}">` : "";
+      const span = Math.max(1, firstOut < 0 ? b.cols.length : firstOut) + 1;
+      return `<tr><td class="lib" colspan="${span}">${h(nice(f.label))}${rate}</td>${b.cols.slice(span - 1).map((x) => f.cells.includes(x.c) ? `<td data-s="${h(sheet)}" data-o="${addr(x.c, f.r)}">${h(shown(sheet, addr(x.c, f.r)))}</td>` : "<td></td>").join("")}<td></td></tr>`;
     }).join("");
     const extra = b.foot.flatMap((f) => Object.entries(f.extra || {}).map(([c, lbl]) => `<span>${h(lbl)} : <b data-s="${h(sheet)}" data-o="${addr(+c, f.r)}">${h(shown(sheet, addr(+c, f.r)))}</b></span>`)).join("");
     const full = next == null ? `<p class="extra">Tableau complet : ${b.rows.length} lignes, comme dans le classeur.</p>` : "";
     return `<div class="tw"><table class="saisie"><thead>${head}</thead><tbody>${body}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ""}</table></div>${extra ? `<div class="extra">${extra}</div>` : ""}${full}`;
   }
   function blockCard(i, sheet, b) {
-    const id = blockId(i, b), n = b.rows.filter((r) => rowFilled(sheet, b, r)).length, open = ui.open[id] != null ? ui.open[id] : n > 0;
-    const sum = blockSummary(sheet, b), title = nice(b.title || b.group || "Tableau");
-    const sub = [b.title && b.group && b.group !== b.title ? "" : "", ...b.sub.map(nice)].filter(Boolean).join(" · ");
-    const search = [b.group, b.title, ...b.sub].join(" ").toLowerCase();
+    const id = blockId(i, b), n = filledRows(sheet, b).length, open = ui.open[id] != null ? ui.open[id] : false;
+    const sum = blockSummary(sheet, b), sub = b.sub.map(nice).join(" · "), showTva = b.tva != null || model().schema[i].blocks.some((x) => x.tva != null);
+    const search = [b.group, b.title, ...b.sub, tvaLabel(b.tva)].join(" ").toLowerCase();
     return `<section class="bloc${n ? " plein" : ""}${open ? " ouvert" : ""}" data-id="${id}" data-q="${h(search)}" data-n="${n}">
-      <button class="bloc-tete" type="button" data-act="toggle" data-b="${id}" aria-expanded="${open}">${ARROW}<h3>${h(title)}${sub ? `<small>${h(sub)}</small>` : ""}</h3>
-        <span class="tags">${b.tva != null || model().schema[i].blocks.some((x) => x.tva != null) ? `<span class="tag tva">${tvaLabel(b.tva)}</span>` : ""}<span class="tag n" data-count="${id}">${n ? `${n} ligne${n > 1 ? "s" : ""}` : "Vide"}</span></span>
-        ${sum ? `<span class="montant" title="${h(nice(sum.label))}">${h(nice(sum.label))} <span data-s="${h(sheet)}" data-o="${sum.a}" data-money>${eur(book.get(sheet, sum.a))}</span></span>` : ""}</button>
-      ${open ? `<div class="bloc-corps" id="corps-${id}">${blockBody(i, sheet, b)}</div>` : ""}</section>`;
+      <button class="bloc-tete" type="button" data-act="toggle" data-b="${id}" aria-expanded="${open}">${I.fleche}<h3>${h(blockTitle(b))}${sub ? `<small>${h(sub)}</small>` : ""}</h3>
+        <span class="tags">${showTva ? `<span class="tag tva">${tvaLabel(b.tva)}</span>` : ""}<span class="tag ${n ? "n" : "zero"}" data-count="${id}">${n ? `${n} ligne${n > 1 ? "s" : ""}` : "Vide"}</span></span>
+        ${sum ? `<span class="montant"><small>${h(nice(sum.label))}</small><span data-s="${h(sheet)}" data-o="${sum.a}" data-money>${eur(book.get(sheet, sum.a))}</span></span>` : ""}</button>
+      ${open ? `<div class="bloc-corps">${blockBody(i, sheet, b)}</div>` : ""}</section>`;
+  }
+
+  /* ----- Saisie rapide ----- */
+  function quickAdd(i) {
+    const m = model(), s = m.sheets[i], sc = m.schema[i]; if (!sc.blocks.length) return "";
+    const dest = ui.dest[s.name] && blockById(ui.dest[s.name]).b ? ui.dest[s.name] : blockId(i, sc.blocks[0]);
+    ui.dest[s.name] = dest;
+    const { b } = blockById(dest), ins = b.cols.filter((x) => x.role === "in"), r0 = b.rows[0];
+    const fields = ins.map((x) => {
+      const k = kindOfCol(x), pct = /%/.test(fmtOf(s.name, addr(x.c, r0))), id = `qa-${x.c}`;
+      if (k === "just") return `<label>${h(x.label)}<select id="${id}" data-qa="${x.c}">${["", "Oui", "Non", "Vu"].map((o) => `<option>${o}</option>`).join("")}</select></label>`;
+      return `<label class="${k === "des" ? "des" : ""}">${h(k === "des" ? "Désignation" : x.label)}<input id="${id}" data-qa="${x.c}" autocomplete="off"${k === "des" ? ' list="designations" placeholder="Ex. peinture des murs, remplacement parquet…"' : k === "num" ? ` inputmode="decimal" class="n"${pct ? ' placeholder="%"' : ""}` : ' placeholder="jj/mm/aaaa"'}></label>`;
+    }).join("");
+    let group = null;
+    const opts = sc.blocks.map((x) => { const id = blockId(i, x); let o = ""; if (x.group !== group) { if (group !== null) o += "</optgroup>"; group = x.group; o += `<optgroup label="${h(nice(x.group) || sheetLabel(s.name))}">`; } return o + `<option value="${id}"${id === dest ? " selected" : ""}>${h(blockTitle(x) + (x.sub.length ? " · " + x.sub.map(nice).join(" · ") : "") + (x.tva != null || sc.blocks.some((y) => y.tva != null) ? " · " + tvaLabel(x.tva) : ""))}</option>`; }).join("") + (group !== null ? "</optgroup>" : "");
+    return `<section class="rapide" aria-label="Saisie rapide"><div class="rapide-tete"><h2>${I.eclair}Saisie rapide</h2><select id="qa-dest" aria-label="Tableau de destination">${opts}</select></div>
+      <form class="rapide-champs" id="qa-form" autocomplete="off">${fields}<button class="btn primary" type="submit">${I.plus}Ajouter</button></form>
+      <p class="rapide-pied"><span>Entrée ajoute la ligne au tableau choisi et garde ce tableau pour la suivante.</span><span><kbd>/</kbd> revient ici.</span></p></section>`;
+  }
+  function submitQuick() {
+    const s = model().sheets[cur().sheet || 0].name, dest = $("#qa-dest").value, { i, b } = blockById(dest);
+    const vals = $$("[data-qa]").map((el) => ({ c: +el.dataset.qa, v: el.value.trim() })).filter((x) => x.v);
+    if (!vals.length) { toast("Saisissez au moins une désignation ou un montant."); $("[data-qa]").focus(); return; }
+    const r = b.rows.find((r) => !rowFilled(s, b, r));
+    if (r == null) { toast(`Le tableau « ${blockTitle(b)} » est complet (${b.rows.length} lignes, comme dans le classeur).`); return; }
+    checkpoint();
+    for (const x of vals) setInput(s, addr(x.c, r), x.v);
+    ui.open[dest] = true; ui.flashRow = { id: dest, r };
+    for (const el of $$("[data-qa]")) el.value = "";
+    rerenderBlock(dest); refresh(); learn();
+    const card = $(`.bloc[data-id="${dest}"]`); if (card) { card.classList.add("cible"); setTimeout(() => card.classList.remove("cible"), 1200); card.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+    const des = vals.find((x) => b.cols.find((y) => y.c === x.c && kindOfCol(y) === "des"));
+    toast(`Ligne ajoutée à « ${blockTitle(b)} »${des ? ` : ${des.v}` : ""}.`, () => undo());
+    $("[data-qa]").focus();
   }
 
   /* ----- Sections (récapitulatif, grilles) ----- */
   function sectionCard(sheet, se) {
     const cols = [...new Set(se.rows.flatMap((x) => x.cells))].sort((a, b) => a - b);
     const head = `<tr><th></th>${cols.map((c) => `<th class="n">${h(nice(se.heads[String(c)] || ""))}</th>`).join("")}</tr>`;
-    const body = se.rows.map((x) => `<tr${/^(total|solde)/i.test(x.label) ? ' class="total"' : ""}><td class="lib">${h(nice(x.label))}</td>${cols.map((c) => {
+    const body = se.rows.map((x) => `<tr${/^(total|solde)/i.test(nice(x.label)) ? ' class="total"' : ""}><td class="lib">${h(nice(x.label))}</td>${cols.map((c) => {
       if (!x.cells.includes(c)) return "<td></td>";
       const a = addr(c, x.r), cell = cellOf(sheet, a);
       if (cell && cell.kind === 3) return `<td class="calc" data-s="${h(sheet)}" data-o="${a}">${h(shown(sheet, a))}</td>`;
-      return `<td class="c-num"><input id="f-${sheet.replace(/\W+/g, "_")}-${a}" data-s="${h(sheet)}" data-a="${a}" data-c="${c}" data-r="${x.r}" value="${h(shown(sheet, a))}" class="${typeof (cell && cell.v) === "number" || /0|%/.test(fmtOf(sheet, a)) ? "n" : ""}" autocomplete="off" aria-label="${h(nice(x.label) + " " + nice(se.heads[String(c)] || ""))}"></td>`;
+      return `<td class="c-num"><input id="f-${sid(sheet)}-${a}" data-s="${h(sheet)}" data-a="${a}" data-c="${c}" data-r="${x.r}" value="${h(shown(sheet, a))}" class="${typeof (cell && cell.v) === "number" || /0|%/.test(fmtOf(sheet, a)) ? "n" : ""}" autocomplete="off" aria-label="${h(nice(x.label) + " " + nice(se.heads[String(c)] || ""))}"></td>`;
     }).join("")}</tr>`).join("");
     return `<section class="section">${se.title ? `<h2>${h(nice(se.title))}</h2>` : ""}<div class="tw"><table class="saisie">${cols.some((c) => se.heads[String(c)]) ? `<thead>${head}</thead>` : ""}<tbody>${body}</tbody></table></div></section>`;
   }
 
-  /* ----- Vue d'une feuille ----- */
+  /* ----- Vue d'une rubrique ----- */
   function renderSheet(keepScroll) {
     const d = cur(), m = model(), i = Math.min(d.sheet || 0, m.sheets.length - 1), s = m.sheets[i], sc = m.schema[i];
-    book = new E.Book(m, d.inputs);
-    const intro = /^RECAP/i.test(s.name) ? "Montants calculés par le classeur à partir de vos saisies. Les cases modifiables (franchise, différés, précisions) se remplissent ici."
-      : sc.blocks.length ? "Chaque tableau du classeur est une carte : ouvrez-la et saisissez les lignes. Les montants se calculent avec les formules du classeur." : "Saisissez les montants dans les cases.";
-    let html = `<div class="tete"><div><h1>${h(sheetLabel(s.name))}</h1><p class="muted">${intro}</p></div>`;
-    if (sc.blocks.length > 3) html += `<div class="outils"><input type="search" id="filtre" placeholder="Rechercher un tableau…" value="${h(ui.q)}" aria-label="Rechercher un tableau"><label class="bascule"><input type="checkbox" id="remplis"${ui.filled ? " checked" : ""}>Tableaux remplis</label><button class="btn sm ghost" type="button" data-act="fold">Tout replier</button></div>`;
-    html += "</div>";
+    const recap = /^RECAP/i.test(s.name), t = sc.blocks.length ? sheetTotal(i) : null;
+    const intro = recap ? "Montants calculés par le classeur à partir de vos saisies. Les cases modifiables (franchise, différés, précisions) se remplissent ici."
+      : sc.blocks.length ? `${sc.blocks.length} tableaux, comme dans la feuille « ${s.name} ». Ajoutez une ligne avec la saisie rapide ou ouvrez un tableau.` : "Saisissez les montants dans les cases.";
+    let html = `<div class="tete"><div><p class="sur">${h(PACK[d.key].label)}</p><h1>${h(sheetLabel(s.name))}</h1><p>${h(intro)}</p></div>${t != null ? `<div class="total-rubrique"><span>Total des tableaux</span><b class="num" id="total-rubrique">${eur(t)}</b></div>` : ""}</div>`;
+    html += quickAdd(i);
+    if (sc.blocks.length > 3) html += `<div class="outils"><input type="search" id="filtre" placeholder="Filtrer les tableaux…" value="${h(ui.q)}" aria-label="Filtrer les tableaux"><label class="bascule"><input type="checkbox" id="remplis"${ui.filled ? " checked" : ""}>Tableaux remplis seulement</label><button class="btn sm ghost" type="button" data-act="fold">Tout replier</button></div>`;
     let group = null;
     for (const b of sc.blocks) {
       if (b.group && b.group !== group && b.group !== b.title) { group = b.group; html += `<p class="groupe">${h(nice(group))}</p>`; }
@@ -182,42 +308,66 @@
   }
   function applyFilter() {
     const q = ui.q.trim().toLowerCase();
-    for (const el of $$(".bloc")) el.hidden = (q && !el.dataset.q.includes(q)) || (ui.filled && el.dataset.n === "0");
+    for (const el of $$(".bloc")) el.hidden = (q && !q.split(/\s+/).every((w) => el.dataset.q.includes(w))) || (ui.filled && el.dataset.n === "0");
     for (const g of $$(".groupe")) { let n = g.nextElementSibling, any = false; while (n && n.classList.contains("bloc")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; }
   }
   function refresh() {
     book.reset();
-    for (const el of $$("[data-o]")) { const v = book.get(el.dataset.s, el.dataset.o), t = el.hasAttribute("data-money") ? eur(v) : E.format(v, fmtOf(el.dataset.s, el.dataset.o)); if (el.textContent !== t) el.textContent = t; el.classList.toggle("err", E.isErr(v)); }
-    renderMenu();
-    $("#dossier-pick").options[$("#dossier-pick").selectedIndex].textContent = dossierName(cur());
+    for (const el of $$("[data-o]")) {
+      const v = book.get(el.dataset.s, el.dataset.o), t = el.hasAttribute("data-money") ? eur(v) : E.format(v, fmtOf(el.dataset.s, el.dataset.o));
+      if (el.textContent !== t) { el.textContent = t; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+      el.classList.toggle("err", E.isErr(v));
+    }
+    const i = cur().sheet || 0, tr = $("#total-rubrique"); if (tr) { const t = eur(sheetTotal(i)); if (tr.textContent !== t) tr.textContent = t; }
+    renderMenu(); renderPanneau();
+    const opt = $("#dossier-pick").options[$("#dossier-pick").selectedIndex]; if (opt) opt.textContent = dossierName(cur());
   }
-  const blockById = (id) => { const [i, c1, r0] = id.split("-").map(Number); return { i, b: model().schema[i].blocks.find((b) => b.c1 === c1 && b.rows[0] === r0) }; };
   function rerenderBlock(id, focusId) {
     const { i, b } = blockById(id), s = model().sheets[i].name, card = $(`.bloc[data-id="${id}"]`); if (!card) return;
-    const n = b.rows.filter((r) => rowFilled(s, b, r)).length;
     card.outerHTML = blockCard(i, s, b);
-    applyFilter(); renderMenu();
+    applyFilter();
+    if (ui.flashRow && ui.flashRow.id === id) { const tr = $(`.bloc[data-id="${id}"] tr[data-r="${ui.flashRow.r}"]`); if (tr) tr.classList.add("vu"); ui.flashRow = null; }
     if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
-    return n;
+  }
+  function learn() {
+    const set = new Set();
+    for (const d of db.dossiers) { const m = MODELS[d.key]; m.schema.forEach((sc, i) => { const inp = d.inputs[m.sheets[i].name] || {}; for (const b of sc.blocks) { const dc = b.cols.find((x) => kindOfCol(x) === "des"); if (dc) for (const r of b.rows) { const v = inp[addr(dc.c, r)]; if (typeof v === "string" && v.trim().length > 2) set.add(v.trim()); } } }); }
+    $("#designations").innerHTML = [...set].slice(0, 400).sort((a, b) => a.localeCompare(b, "fr")).map((v) => `<option value="${h(v)}">`).join("");
+  }
+  function goTo(target) {
+    const d = cur();
+    if (target.ref) { $("#ref-A1").focus(); return; }
+    if (target.sheet != null && target.a) { d.sheet = target.sheet; save(); renderSheet(); const el = document.getElementById(`f-${sid(model().sheets[target.sheet].name)}-${target.a}`); if (el) { el.scrollIntoView({ block: "center" }); el.focus(); } return; }
+    const { i } = blockById(target.id);
+    if ((d.sheet || 0) !== i) { d.sheet = i; save(); }
+    ui.open[target.id] = true; ui.q = ""; ui.filled = false;
+    renderSheet();
+    const card = $(`.bloc[data-id="${target.id}"]`); if (!card) return;
+    card.scrollIntoView({ block: "start" });
+    card.classList.add("cible"); setTimeout(() => card.classList.remove("cible"), 1400);
+    if (target.r) { const el = card.querySelector(`[data-r="${target.r}"][data-c="${target.c}"]`) || card.querySelector(`tr[data-r="${target.r}"] input`); if (el) { el.focus(); el.closest("tr").classList.add("vu"); } }
   }
 
-  /* ----- Saisie ----- */
+  /* ----- Événements de saisie ----- */
   const contenu = $("#contenu");
   document.addEventListener("focusin", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; el.value = shown(el.dataset.s, el.dataset.a, true); });
-  document.addEventListener("focusout", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; el.value = shown(el.dataset.s, el.dataset.a, false); });
+  document.addEventListener("focusout", (e) => { const el = e.target; if (!el.dataset || !el.dataset.a || el.tagName !== "INPUT") return; el.value = shown(el.dataset.s, el.dataset.a, false); hist.editing = null; if (el.closest(".bloc")) learn(); });
   function onEdit(el) {
+    checkpoint(el.dataset.s + "!" + el.dataset.a);
     setInput(el.dataset.s, el.dataset.a, el.value);
     const tr = el.closest("tr.nouvelle"), card = el.closest(".bloc");
-    if (tr && card && el.value.trim()) { rerenderBlock(card.dataset.id, el.id); }
-    else if (card) { const { i, b } = blockById(card.dataset.id), s = model().sheets[i].name, n = b.rows.filter((r) => rowFilled(s, b, r)).length; const t = $(`[data-count="${card.dataset.id}"]`); if (t) t.textContent = n ? `${n} ligne${n > 1 ? "s" : ""}` : "Vide"; card.dataset.n = n; }
+    if (tr && card && el.value.trim()) rerenderBlock(card.dataset.id, el.id);
+    else if (card) { const { i, b } = blockById(card.dataset.id), s = model().sheets[i].name, n = filledRows(s, b).length, t = $(`[data-count="${card.dataset.id}"]`); if (t) { t.textContent = n ? `${n} ligne${n > 1 ? "s" : ""}` : "Vide"; t.className = `tag ${n ? "n" : "zero"}`; } card.dataset.n = n; }
     refresh();
   }
   document.addEventListener("input", (e) => { const el = e.target; if (el.dataset && el.dataset.a && el.tagName === "INPUT") onEdit(el); });
   document.addEventListener("change", (e) => { const el = e.target; if (el.dataset && el.dataset.a && el.tagName === "SELECT") onEdit(el); });
   contenu.addEventListener("keydown", (e) => {
-    const el = e.target; if (!el.dataset || !el.dataset.a) return;
-    const down = (e.key === "Enter" && !e.shiftKey) || (e.key === "ArrowDown" && el.tagName === "INPUT"), up = (e.key === "Enter" && e.shiftKey) || (e.key === "ArrowUp" && el.tagName === "INPUT");
+    const el = e.target;
+    if (el.dataset && el.dataset.qa != null && e.key === "Enter" && el.tagName === "INPUT" && !(el.list && e.isComposing)) { e.preventDefault(); submitQuick(); return; }
+    if (!el.dataset || !el.dataset.a) return;
     if (e.key === "Escape") { el.value = shown(el.dataset.s, el.dataset.a, true); return; }
+    const down = (e.key === "Enter" && !e.shiftKey) || (e.key === "ArrowDown" && el.tagName === "INPUT" && !el.list), up = (e.key === "Enter" && e.shiftKey) || (e.key === "ArrowUp" && el.tagName === "INPUT" && !el.list);
     if (!down && !up) return;
     const table = el.closest("table"); if (!table) return;
     e.preventDefault();
@@ -225,12 +375,44 @@
     const next = up ? same.filter((x) => +x.dataset.r < r).pop() : same.find((x) => +x.dataset.r > r);
     if (next) next.focus();
   });
+  contenu.addEventListener("submit", (e) => { if (e.target.id === "qa-form") { e.preventDefault(); submitQuick(); } });
   contenu.addEventListener("input", (e) => { if (e.target.id === "filtre") { ui.q = e.target.value; applyFilter(); } });
-  contenu.addEventListener("change", (e) => { if (e.target.id === "remplis") { ui.filled = e.target.checked; applyFilter(); } });
+  contenu.addEventListener("change", (e) => {
+    if (e.target.id === "remplis") { ui.filled = e.target.checked; applyFilter(); }
+    if (e.target.id === "qa-dest") { ui.dest[model().sheets[cur().sheet || 0].name] = e.target.value; try { sessionStorage.setItem(KEY + "-dest", JSON.stringify(ui.dest)); } catch { /* sans stockage */ } const keep = Object.fromEntries($$("[data-qa]").map((x) => [x.dataset.qa, x.value])); const host = $(".rapide"); host.outerHTML = quickAdd(cur().sheet || 0); for (const [c, v] of Object.entries(keep)) { const el = $(`[data-qa="${c}"]`); if (el) el.value = v; } $("[data-qa]").focus(); }
+  });
+
+  /* ----- Palette (Ctrl K) ----- */
+  const pal = $("#palette");
+  function paletteItems() {
+    const m = model(), out = [];
+    m.sheets.forEach((s, i) => out.push({ t: sheetLabel(s.name), s: `Rubrique · ${sheetCount(i)} ligne${sheetCount(i) > 1 ? "s" : ""}`, k: "Rubrique", run: () => { cur().sheet = i; save(); renderSheet(); window.scrollTo(0, 0); } }));
+    m.sheets.forEach((s, i) => m.schema[i].blocks.forEach((b) => { const n = filledRows(s.name, b).length; out.push({ t: blockTitle(b) + (b.sub.length ? " · " + b.sub.map(nice).join(" · ") : ""), s: `${sheetLabel(s.name)}${b.group && b.group !== b.title ? " › " + nice(b.group) : ""} · ${tvaLabel(b.tva)}${n ? ` · ${n} ligne${n > 1 ? "s" : ""}` : ""}`, k: "Tableau", run: () => goTo({ id: blockId(i, b) }) }); }));
+    out.push({ t: "Exporter en Excel", s: "Classeur d'origine rempli", k: "Action", run: exportXlsx }, { t: "Nouveau dossier", s: "Choisir le contrat", k: "Action", run: newDossierDialog }, { t: "Ouvrir un fichier Excel", s: "Reprendre un classeur rempli", k: "Action", run: () => $("#file-xlsx").click() }, { t: "Changer de thème", s: "Clair ou sombre", k: "Action", run: toggleTheme }, { t: "Raccourcis clavier", s: "Aide", k: "Action", run: helpDialog });
+    db.dossiers.filter((d) => d.id !== cur().id).forEach((d) => out.push({ t: dossierName(d), s: "Ouvrir ce dossier", k: "Dossier", run: () => { db.current = d.id; ui.open = {}; save(); renderAll(); } }));
+    return out;
+  }
+  const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function openPalette() {
+    const all = paletteItems(); let sel = 0, list = all;
+    pal.innerHTML = `<div class="palette-champ">${I.loupe}<input id="pal-q" placeholder="Rechercher un tableau, une rubrique, une action…" autocomplete="off" aria-label="Rechercher"><kbd>Échap</kbd></div><div class="palette-liste" id="pal-list" role="listbox"></div><div class="palette-pied"><span><kbd>↑</kbd> <kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> ouvrir</span></div>`;
+    const draw = () => { $("#pal-list").innerHTML = list.length ? list.slice(0, 60).map((x, j) => `<button class="palette-item" type="button" role="option" data-j="${j}" aria-selected="${j === sel}"><b>${h(x.t)}</b><small>${h(x.s)}</small><em>${x.k}</em></button>`).join("") : '<p class="palette-vide">Aucun résultat.</p>'; const it = $(`#pal-list [data-j="${sel}"]`); if (it) it.scrollIntoView({ block: "nearest" }); };
+    const filter = (q) => { const w = norm(q).split(/\s+/).filter(Boolean); list = w.length ? all.filter((x) => { const t = norm(x.t + " " + x.s + " " + x.k); return w.every((y) => t.includes(y)); }) : all; sel = 0; draw(); };
+    const run = (j) => { const x = list[j]; if (!x) return; pal.close(); x.run(); };
+    draw(); pal.showModal(); $("#pal-q").focus();
+    $("#pal-q").addEventListener("input", (e) => filter(e.target.value));
+    $("#pal-q").addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, Math.min(list.length, 60) - 1); draw(); } else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); draw(); } else if (e.key === "Enter") { e.preventDefault(); run(sel); } });
+    $("#pal-list").addEventListener("click", (e) => { const b = e.target.closest("[data-j]"); if (b) run(+b.dataset.j); });
+  }
+  pal.addEventListener("click", (e) => { if (e.target === pal) pal.close(); });
 
   /* ----- Fichiers ----- */
   let toastT;
-  const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200); };
+  function toast(msg, onUndo) {
+    const t = $("#toast"); t.innerHTML = `<span>${h(msg)}</span>${onUndo ? '<button type="button" id="toast-undo">Annuler</button>' : ""}`; t.classList.add("on");
+    if (onUndo) $("#toast-undo").onclick = () => { t.classList.remove("on"); onUndo(); };
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), onUndo ? 5000 : 3200);
+  }
   async function saveFile(filename, blob) {
     try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (dl) { await dl.save({ filename, data: blob }); return true; } }
     catch (err) { if (err && err.code === "declined") return false; }
@@ -238,18 +420,18 @@
     catch { toast("Le téléchargement n'est pas disponible dans cette vue."); return false; }
   }
   async function exportXlsx() {
-    const d = cur(), ref = (d.inputs[MODELS[d.key].sheets[0].name] || {}).A1;
+    const d = cur(), ref = (d.inputs[MODELS[d.key].sheets[0].name] || {}).A1, errs = (ui.ctl || []).filter((c) => c.lvl === "err").length;
     try {
       const bytes = await X.exportWorkbook(tplBytes(d.key), MODELS[d.key], d.inputs);
       const name = `CHIFFRAGE DOMMAGES ${String(ref != null && ref !== "" ? ref : PACK[d.key].label.toUpperCase()).replace(/[\\/:*?"<>|]+/g, "-")}.xlsx`;
-      if (await saveFile(name, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }))) toast(`Classeur exporté : ${name}`);
+      if (await saveFile(name, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }))) toast(errs ? `Classeur exporté : ${name}. ${errs} erreur${errs > 1 ? "s" : ""} à corriger (voir Contrôles).` : `Classeur exporté : ${name}`);
     } catch (err) { toast("L'export a échoué : " + err.message); }
   }
   async function importXlsx(file) {
     try {
       const { key, inputs } = await X.importWorkbook(new Uint8Array(await file.arrayBuffer()), MODELS);
       const d = { id: newId(), key, inputs, sheet: 0, updated: Date.now() };
-      db.dossiers.push(d); db.current = d.id; ui.open = {}; save(); renderAll();
+      db.dossiers.push(d); db.current = d.id; ui.open = {}; hist.undo = []; hist.redo = []; save(); renderAll();
       toast(`${file.name} ouvert : contrat ${PACK[key].label}.`);
     } catch (err) { toast(err.message); }
   }
@@ -265,20 +447,26 @@
       if (dlg.returnValue !== "ok") return;
       const key = ($("input[name=gamme]:checked", dlg) || {}).value || KEYS[0];
       const d = blankDossier(key, $("#nd-ref").value.trim()); db.dossiers.push(d); db.current = d.id; ui.open = {}; save(); renderAll();
+      toast(`Dossier créé, contrat ${PACK[key].label}.`);
     };
     dlg.returnValue = ""; dlg.showModal(); $("#nd-ref").focus();
   }
   function deleteDialog() {
     const d = cur();
-    dlg.innerHTML = `<form method="dialog"><h2>Supprimer ${h(dossierName(d))} ?</h2><p>Le dossier est retiré de ce navigateur. Exportez-le d'abord en Excel pour le garder.</p>
+    dlg.innerHTML = `<form method="dialog"><h2>Supprimer ${h(dossierName(d))} ?</h2><p class="muted">Le dossier est retiré de ce navigateur. Exportez-le d'abord en Excel pour le garder.</p>
       <div class="foot"><button class="btn" value="no">Annuler</button><button class="btn danger" value="ok">Supprimer</button></div></form>`;
     dlg.onclose = () => {
       if (dlg.returnValue !== "ok") return;
       db.dossiers = db.dossiers.filter((x) => x !== d);
       if (!db.dossiers.length) db.dossiers.push(blankDossier(d.key));
-      db.current = db.dossiers[0].id; save(); renderAll();
+      db.current = db.dossiers[0].id; hist.undo = []; hist.redo = []; save(); renderAll();
     };
     dlg.returnValue = ""; dlg.showModal();
+  }
+  function helpDialog() {
+    const k = [["Aller à un tableau, une rubrique, une action", "Ctrl K"], ["Revenir à la saisie rapide", "/"], ["Ajouter la ligne (saisie rapide)", "Entrée"], ["Ligne suivante / précédente", "Entrée · Maj Entrée"], ["Annuler / rétablir", "Ctrl Z · Ctrl Y"], ["Exporter en Excel", "Ctrl E"], ["Restaurer la valeur d'une case", "Échap"]];
+    dlg.innerHTML = `<form method="dialog"><h2>Raccourcis clavier</h2><div class="raccourcis">${k.map(([a, b]) => `<span>${a}</span><span>${b.split(" · ").map((x) => `<kbd>${x}</kbd>`).join(" ")}</span>`).join("")}</div><div class="foot"><button class="btn primary" value="ok">Compris</button></div></form>`;
+    dlg.onclose = null; dlg.returnValue = ""; dlg.showModal();
   }
 
   /* ----- Thème (même mémoire que Usura) ----- */
@@ -298,18 +486,34 @@
     if (a === "sheet") { cur().sheet = +el.dataset.v; save(); renderSheet(); window.scrollTo(0, 0); }
     else if (a === "toggle") { const id = el.dataset.b, card = el.closest(".bloc"), open = !card.classList.contains("ouvert"); ui.open[id] = open; rerenderBlock(id); if (open) { const f = $(`.bloc[data-id="${id}"] tr.nouvelle input`) || $(`.bloc[data-id="${id}"] input`); if (f) f.focus({ preventScroll: true }); } }
     else if (a === "fold") { for (const c of $$(".bloc")) ui.open[c.dataset.id] = false; renderSheet(true); }
-    else if (a === "clear-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, inp = cur().inputs[s] || {}; for (const x of b.cols) delete inp[addr(x.c, r)]; save(); rerenderBlock(el.dataset.b); refresh(); }
+    else if (a === "clear-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, inp = cur().inputs[s] || {}; checkpoint(); for (const x of b.cols) delete inp[addr(x.c, r)]; save(); rerenderBlock(el.dataset.b); refresh(); toast("Ligne effacée.", undo); }
+    else if (a === "dup-row") { const { i, b } = blockById(el.dataset.b), s = model().sheets[i].name, r = +el.dataset.r, to = b.rows.find((x) => !rowFilled(s, b, x)); if (to == null) { toast("Tableau complet : pas de ligne libre pour dupliquer."); return; } checkpoint(); for (const x of b.cols.filter((x) => x.role === "in")) { const v = raw(s, addr(x.c, r)); if (v !== undefined) setInput(s, addr(x.c, to), null, v); } ui.flashRow = { id: el.dataset.b, r: to }; rerenderBlock(el.dataset.b); refresh(); toast("Ligne dupliquée.", undo); }
+    else if (a === "go") { const c = (ui.ctl || [])[+el.dataset.v]; if (c) goTo(c.go); }
     else if (a === "new") newDossierDialog();
     else if (a === "import") $("#file-xlsx").click();
     else if (a === "export") exportXlsx();
     else if (a === "delete") deleteDialog();
     else if (a === "theme") toggleTheme();
+    else if (a === "undo") undo();
+    else if (a === "redo") redo();
+    else if (a === "palette") openPalette();
+    else if (a === "aide") helpDialog();
     else if (a === "recap") { const i = model().sheets.findIndex((s) => /^RECAP/i.test(s.name)); if (i >= 0) { cur().sheet = i; save(); renderSheet(); window.scrollTo(0, 0); } }
+  });
+  document.addEventListener("keydown", (e) => {
+    const mod = e.ctrlKey || e.metaKey, typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); if (!pal.open) openPalette(); return; }
+    if (mod && e.key.toLowerCase() === "e") { e.preventDefault(); exportXlsx(); return; }
+    if (dlg.open || pal.open) return;
+    if (mod && !e.shiftKey && e.key.toLowerCase() === "z" && !(typing && hist.editing)) { e.preventDefault(); undo(); return; }
+    if (mod && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) { e.preventDefault(); redo(); return; }
+    if (e.key === "/" && !typing) { const f = $("[data-qa]"); if (f) { e.preventDefault(); f.focus(); f.scrollIntoView({ block: "center" }); } }
+    if (e.key === "?" && !typing) helpDialog();
   });
   $("#dossier-pick").addEventListener("change", (e) => { db.current = e.target.value; ui.open = {}; save(); renderAll(); });
   $("#file-xlsx").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) importXlsx(f); e.target.value = ""; });
 
-  function renderAll() { book = new E.Book(model(), cur().inputs); renderSynthese(); renderSheet(); }
+  function renderAll(keep) { book = new E.Book(model(), cur().inputs); renderHeader(); renderSheet(keep); renderPanneau(); learn(); }
   renderAll();
-  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx };
+  window.ChiffMAT = { db: () => db, book: () => book, exportXlsx, controls: () => ui.ctl };
 })();
