@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Circuit chiffrage Quintus</title>
+<meta name="claude:search" content="Maquette du workflow de l'outil de chiffrage d'assurance Quintus (Eureka Chiffrage) et de son modèle de données Dataverse, mis en regard des écrans et de l'API Sinapps IRD. On y suit les 8 étapes du dossier, de la réception ProsPecT à la communication à l'assureur, et chaque étape surligne les tables concernées. Sert de référence de refonte vers un back .NET/SQL en miroir.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout : rail d'étapes cliquable en haut, détail de l'étape, puis carte des tables groupées qui se surlignent. Deux teintes = deux couches de solution (crbbf socle / ava extension). */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface-2:#f6f8fb; --sunken:#e9edf3;
+  --line:#d8dee8; --line-2:#c2cbda;
+  --ink:#141a24; --ink-2:#4a5566; --ink-3:#808b9d;
+  --accent:#2f3fb0; --accent-soft:#e7eaff; --accent-ink:#ffffff;
+  --crbbf:#2f3fb0; --crbbf-soft:#e7eaff; --crbbf-ink:#20287a;
+  --ava:#0c7d66; --ava-soft:#d7f0e9; --ava-ink:#0a5847;
+  --flag:#b06a00; --flag-soft:#ffedcf; --flag-ink:#7a4a00;
+  --ok:#1a7a44;
+  --font:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --shadow:0 1px 2px rgba(20,26,36,.05),0 8px 24px rgba(20,26,36,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0f17; --surface:#121824; --surface-2:#161d2b; --sunken:#1c2435;
+  --line:#263148; --line-2:#36435f;
+  --ink:#e8edf6; --ink-2:#a6b1c4; --ink-3:#6f7c92;
+  --accent:#8a9bff; --accent-soft:#1d2651; --accent-ink:#0b0f17;
+  --crbbf:#8a9bff; --crbbf-soft:#1d2651; --crbbf-ink:#c3ccff;
+  --ava:#44d3ad; --ava-soft:#0e3329; --ava-ink:#8fe8d2;
+  --flag:#f0b65c; --flag-soft:#372811; --flag-ink:#f5cf8f;
+  --ok:#74d39c;
+  --shadow:none; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0b0f17; --surface:#121824; --surface-2:#161d2b; --sunken:#1c2435;
+  --line:#263148; --line-2:#36435f;
+  --ink:#e8edf6; --ink-2:#a6b1c4; --ink-3:#6f7c92;
+  --accent:#8a9bff; --accent-soft:#1d2651; --accent-ink:#0b0f17;
+  --crbbf:#8a9bff; --crbbf-soft:#1d2651; --crbbf-ink:#c3ccff;
+  --ava:#44d3ad; --ava-soft:#0e3329; --ava-ink:#8fe8d2;
+  --flag:#f0b65c; --flag-soft:#372811; --flag-ink:#f5cf8f;
+  --ok:#74d39c;
+  --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--ink-2)}
+.mono{font-family:var(--mono)}
+header{padding:28px 0 18px}
+header h1{font-size:27px}
+header p{margin:7px 0 0;max-width:72ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:16px;font-size:13px}
+.lg{display:inline-flex;align-items:center;gap:7px}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.dot.c{background:var(--crbbf)} .dot.a{background:var(--ava)} .dot.f{background:var(--flag)}
+
+section{margin:26px 0}
+.eyebrow{font:600 11.5px var(--font);text-transform:uppercase;letter-spacing:.09em;color:var(--ink-3);margin-bottom:12px}
+
+/* Rail d'étapes */
+.rail{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.step{scroll-snap-align:start;flex:1 0 auto;min-width:118px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.step:hover{border-color:var(--line-2)}
+.step[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.step .no{width:24px;height:24px;border-radius:50%;background:var(--sunken);color:var(--ink-2);display:grid;place-items:center;font:700 12px var(--mono)}
+.step[aria-pressed="true"] .no{background:var(--accent);color:var(--accent-ink)}
+.step.flag[aria-pressed="true"]{border-color:var(--flag);box-shadow:0 0 0 3px var(--flag-soft)}
+.step.flag[aria-pressed="true"] .no{background:var(--flag);color:#fff}
+.step b{font-size:13.5px;line-height:1.25}
+
+/* Détail étape */
+.detail{margin-top:14px;border:1px solid var(--line);background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.detail .meta{display:flex;flex-direction:column;gap:12px}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv .lbl{font:600 11.5px var(--font);text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3)}
+.kv .val{font-size:15px}
+.kv .val.cmd{font-family:var(--mono);font-size:13px;color:var(--accent);word-break:break-word}
+.detail .note{color:var(--ink-2)}
+.involved{display:flex;flex-wrap:wrap;gap:7px}
+.tchip{font:600 12px var(--mono);border-radius:8px;padding:4px 9px;border:1px solid transparent;cursor:pointer}
+.tchip.c{background:var(--crbbf-soft);color:var(--crbbf-ink)}
+.tchip.a{background:var(--ava-soft);color:var(--ava-ink)}
+
+/* Carte des tables */
+.domains{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.dom{border:1px solid var(--line);background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.dom>h3{font-size:13px;padding:11px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.dom .body{padding:12px;display:flex;flex-direction:column;gap:10px}
+.tbl{border:1px solid var(--line);border-radius:12px;padding:10px 11px;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.tbl.c{border-left:3px solid var(--crbbf)} .tbl.a{border-left:3px solid var(--ava)}
+.tbl.hl{box-shadow:0 0 0 3px var(--accent-soft);border-color:var(--accent);background:var(--surface-2)}
+.tbl.dim{opacity:.5}
+.tbl .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl .nm{font:600 13px var(--mono)}
+.badge{font:600 10px var(--font);text-transform:uppercase;letter-spacing:.05em;border-radius:5px;padding:1px 6px}
+.badge.c{background:var(--crbbf-soft);color:var(--crbbf-ink)} .badge.a{background:var(--ava-soft);color:var(--ava-ink)}
+.badge.flag{background:var(--flag-soft);color:var(--flag-ink)}
+.tbl .role{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.tbl .cols{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px}
+.col{font:500 11px var(--mono);background:var(--sunken);color:var(--ink-2);border-radius:5px;padding:1px 6px}
+
+/* Mapping enums */
+.map{border:1px solid var(--line);background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11.5px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--surface-2)}
+td.q{font-family:var(--mono);font-size:12.5px;color:var(--ava-ink)}
+td.s{font-family:var(--mono);font-size:12.5px;color:var(--crbbf-ink)}
+tr:last-child td{border-bottom:0}
+
+.flagcard{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--flag);background:var(--flag-soft);color:var(--flag-ink);border-radius:16px;padding:16px 18px}
+.flagcard .ic{font:700 15px var(--mono);background:var(--flag);color:#fff;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.flagcard b{color:var(--flag-ink)}
+.flagcard code{font-family:var(--mono);font-size:12.5px}
+
+footer{color:var(--ink-3);font-size:12.5px;padding:18px 0 40px;border-top:1px solid var(--line);margin-top:28px}
+
+@media (max-width:720px){
+  .detail{grid-template-columns:1fr}
+  header h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Circuit chiffrage Quintus</h1>
+    <p class="sub">Le parcours d'un dossier dans l'outil actuel (Power&nbsp;Apps / Dataverse), étape par étape, avec les tables du modèle de données et, en regard, les écrans et commandes de l'API <b>Sinapps&nbsp;IRD</b>. Base de la refonte front Angular + back .NET/SQL, à modèle et contrat Sinapps identiques.</p>
+    <div class="legend">
+      <span class="lg"><span class="dot c"></span>Couche <b>crbbf_</b> — socle chiffrage (13 tables)</span>
+      <span class="lg"><span class="dot a"></span>Couche <b>ava_</b> — extension ProsPecT/Sinapps (7 tables)</span>
+      <span class="lg"><span class="dot f"></span>Drapeaux <b>SINAPPS</b> — déclenchent la remontée</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">Workflow — cliquez une étape</div>
+    <div class="rail" id="rail"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Carte des tables (20) — surlignées selon l'étape</div>
+    <div class="domains" id="domains"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Correspondance des valeurs vers Sinapps</div>
+    <div class="map">
+      <table>
+        <thead><tr><th>Quintus (option set)</th><th>Sinapps (swagger)</th><th>Écran</th></tr></thead>
+        <tbody>
+          <tr><td class="q">ava_coverageapplicationstances</td><td class="s">PositionGarantie</td><td>Sans / Avec réserve · Garantie non applicable</td></tr>
+          <tr><td class="q">crbbf_*_compensationmode</td><td class="s">ModeIndemnisation</td><td>IP→Immédiat/différé · REN→Réparation en nature · AR→Gré à gré/Autoréparation · DP→Délégation de paiement</td></tr>
+          <tr><td class="q">crbbf_CompensationPosition</td><td class="s">PositionIndemnite</td><td>Acceptation … Refus · Sans objet (9 valeurs)</td></tr>
+          <tr><td class="q">BenefitLevel1/2 (réf. crbbf_Benefits)</td><td class="s">NatureDommagesChiffrage</td><td>Immobilier, Embellissement, Jardin … (12 natures)</td></tr>
+          <tr><td class="q">crbbf_Zone (1-5)</td><td class="s">— (zone de barème)</td><td>Prix du BPU, ≠ zone de TVA Sinapps</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="flagcard">
+      <span class="ic">!</span>
+      <div>
+        <b>La communication ne fait aucun appel API sortant depuis Quintus.</b> Elle lève des drapeaux Dataverse —
+        <code>ava_CalculationSINAPPS</code>, <code>ava_BeneficiarySINAPPS</code>, <code>ava_CompensationPositionSINAPPS</code>,
+        <code>ava_CoveragesStancesSINAPPS</code> — et avance <code>ava_InformationStatus</code> (… → communiqué → figé).
+        C'est <b>ProsPecT</b> qui lit ces drapeaux et pousse vers Sinapps. La refonte SQL doit les conserver à l'identique.
+      </div>
+    </div>
+  </section>
+
+  <footer class="wrap">
+    Structure extraite en lecture seule de <span class="mono">ava_Quintus_Solution</span> (Azure DevOps, branche recette) — aucune donnée de dossier réel. Détail colonne par colonne : <span class="mono">quintus-web/docs/modele-donnees.md</span>.
+  </footer>
+</div>
+
+<script>
+const STEPS=[
+ {n:1,name:"Réception du dossier",screen:"Import ProsPecT",cmd:"creerMission · FrAssignmentData",
+  tables:["crbbf_Cases","crbbf_ThirdParties","ava_RiskObjects","ava_DamageReasons","ava_Coverages"],
+  note:"L'assuré et les tiers, le ou les risques, la cause du sinistre et les garanties du contrat arrivent de ProsPecT et créent le dossier."},
+ {n:2,name:"Estimation",screen:"—",cmd:"—",tables:["crbbf_Estimates"],
+  note:"Conteneur de travail du dossier. Porte le statut d'information qui rythme tout le cycle : brouillon → vérifié → exporté → communiqué → figé."},
+ {n:3,name:"Localisation",screen:"—",cmd:"—",tables:["crbbf_Rooms","crbbf_Surfaces"],
+  note:"Les pièces du bien et leurs surfaces (murs, sol, plafond), support de la localisation des dommages."},
+ {n:4,name:"Chiffrage des dommages",screen:"Chiffrage des dommages",cmd:"chiffrerDommages · modifierChiffrageDommages",
+  tables:["ava_Calculations","crbbf_Dammages","crbbf_DamagesLocalisations","crbbf_Prices"],
+  note:"Un chiffrage PAR personne lésée + risque (ava_Calculations). Les lignes (immobilier/embellissement et mobilier/biens volés) sont localisées sur pièces/surfaces et valorisées depuis le barème par zone 1-5."},
+ {n:5,name:"Position garanties",screen:"Position sur la/les garantie(s)",cmd:"verifierGarantie",
+  tables:["ava_Coverages","ava_CoveragesStances"],
+  note:"Pour chaque garantie et chaque bénéficiaire : Sans réserve, Avec réserve ou Garantie non applicable, avec montant non couvert et commentaire."},
+ {n:6,name:"Ventilation & indemnisation",screen:"Modifier l'indemnité",cmd:"determinerIndemnite · modifierIndemnite",
+  tables:["crbbf_Beneficiaries","crbbf_Compensations"],
+  note:"On coche des lignes de dommages et on les ventile vers un couple garantie + destinataire. L'indemnité porte immédiat/différé, franchise, plafond, pénalité et vétusté contractuelle."},
+ {n:7,name:"Position indemnité",screen:"Position sur indemnité",cmd:"modifierPositionIndemnite",
+  tables:["crbbf_Estimates"],
+  note:"Position du client sur l'indemnité : Acceptation (indemnité/dommages, avec/sans réserves, non retournée), En attente, Refus, Sans objet."},
+ {n:8,name:"Communication assureur",screen:"Bouton Communiquer",cmd:"drapeaux Dataverse → ProsPecT",
+  tables:["ava_ProsPecTCallsLogs"],flag:true,
+  note:"Lève les drapeaux *SINAPPS et avance le statut d'information. ProsPecT lit ces drapeaux et pousse le chiffrage/indemnisation vers Sinapps. Les appels entrants sont tracés ici."},
+];
+
+const DOMAINS=[
+ {title:"Dossier & acteurs",tables:[
+   {id:"crbbf_Cases",layer:"c",role:"Dossier sinistre (racine), créé depuis ProsPecT.",cols:["crbbf_Status","crbbf_CaseType","ava_DamageReason","crbbf_Insured","ava_IsProsPecTInitiated"]},
+   {id:"crbbf_ThirdParties",layer:"c",role:"Parties : assuré et tiers (lésé/responsable/mis en cause).",cols:["crbbf_Name","crbbf_Roles","crbbf_ThirdPartyType","crbbf_VATPercentage","ava_ProsPecTId"]},
+   {id:"ava_RiskObjects",layer:"a",role:"Objet de risque = le « Risque » des écrans Sinapps.",cols:["ava_RiskType","ava_Address","ava_InformationStatus","ava_Case"]},
+   {id:"ava_DamageReasons",layer:"a",role:"Référentiel des causes de sinistre.",cols:["ava_Code","ava_Designation"]},
+   {id:"ava_LinkedParties",layer:"a",role:"Parties liées à un assuré (assureur, artisan, délégation).",cols:["ava_LinkedPartyType","ava_LastName","ava_Insured"]},
+ ]},
+ {title:"Localisation",tables:[
+   {id:"crbbf_Rooms",layer:"c",role:"Pièces du bien (plan).",cols:["crbbf_Name","crbbf_RoomType","crbbf_Surface","crbbf_Length","crbbf_Width"]},
+   {id:"crbbf_Surfaces",layer:"c",role:"Surfaces d'une pièce (murs, sol, plafond).",cols:["crbbf_SurfaceTypeTxt","crbbf_SurfaceValue","crbbf_Room"]},
+ ]},
+ {title:"Chiffrage",tables:[
+   {id:"crbbf_Estimates",layer:"c",role:"Estimation globale ; statut d'information & position indemnisation.",cols:["ava_InformationStatus","crbbf_CompensationPosition","crbbf_DamageEstimate","ava_IRSIBase"]},
+   {id:"ava_Calculations",layer:"a",role:"Un chiffrage par personne lésée + risque.",cols:["ava_ThirdParty","ava_RiskObject","ava_TaxRegime","ava_ClaimedAmount","ava_CalculationSINAPPS"]},
+   {id:"crbbf_Dammages",layer:"c",role:"Lignes de dommages (immobilier & mobilier). 38 colonnes métier.",cols:["crbbf_BenefitName","crbbf_Quantity","crbbf_UnitPriceNoVAT","crbbf_VATPercentage","crbbf_ObsolescencePercentage","crbbf_CompensationMode","ava_Compensation"]},
+   {id:"crbbf_DamagesLocalisations",layer:"c",role:"Localisation d'une ligne sur pièce/surface.",cols:["crbbf_Damage","crbbf_Localisation","crbbf_Surface","crbbf_Value"]},
+ ]},
+ {title:"Garanties",tables:[
+   {id:"ava_Coverages",layer:"a",role:"Garanties du contrat.",cols:["ava_CoverageType","ava_PolicyNumber","ava_InsurerLabel","ava_Case"]},
+   {id:"ava_CoveragesStances",layer:"a",role:"Position/application d'une garantie, par bénéficiaire.",cols:["ava_ApplicationStance","ava_DamagesNotCoveredAmount","ava_ApplicationStanceComment","ava_Coverage"]},
+ ]},
+ {title:"Indemnisation",tables:[
+   {id:"crbbf_Beneficiaries",layer:"c",role:"Destinataires de l'indemnité (assuré/tiers).",cols:["crbbf_BeneficiaryName","ava_BeneficiaryType","crbbf_Deductible","crbbf_Penalization","ava_BeneficiarySINAPPS"]},
+   {id:"crbbf_Compensations",layer:"c",role:"Indemnités ventilées par bénéficiaire.",cols:["crbbf_ImmediateAmount","crbbf_DeferredAmount","crbbf_CeilingAmount","crbbf_CompensationMode","ava_CeilingOverrunAmount"]},
+ ]},
+ {title:"Référentiels",tables:[
+   {id:"crbbf_Benefits",layer:"c",role:"Référentiel des prestations (arborescence).",cols:["crbbf_BenefitLevel1","crbbf_BenefitLevel2","ava_RECFeature"]},
+   {id:"crbbf_Prices",layer:"c",role:"Barème (BPU) : prix par zone, par assureur/réparateur.",cols:["crbbf_BenefitName","crbbf_PriceZ1","crbbf_PriceZ2","crbbf_Insurance","crbbf_Repairer"]},
+   {id:"crbbf_Repairers",layer:"c",role:"Réparateurs et départements par zone.",cols:["crbbf_Code","crbbf_DepartmentsZ1","crbbf_DefaultInsurance"]},
+   {id:"crbbf_Insurances",layer:"c",role:"Assureurs / contrats.",cols:["crbbf_Name","ava_GroupName","ava_ProsPecTId"]},
+ ]},
+ {title:"Intégration",tables:[
+   {id:"ava_ProsPecTCallsLogs",layer:"a",role:"Journal des appels d'intégration ProsPecT (payloads entrants).",cols:["AssignmentNumber","Payload","Parties","RiskObjects","Errors"]},
+ ]},
+];
+
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let active=1;
+
+function renderRail(){
+  document.getElementById("rail").innerHTML=STEPS.map(s=>
+    `<button type="button" class="step${s.flag?" flag":""}" data-step="${s.n}" aria-pressed="${s.n===active}">
+       <span class="no">${s.n}</span><b>${esc(s.name)}</b>
+     </button>`).join("");
+}
+function renderDetail(){
+  const s=STEPS.find(x=>x.n===active);
+  const chips=s.tables.map(t=>{
+    const layer=t.startsWith("ava_")?"a":"c";
+    return `<button type="button" class="tchip ${layer}" data-goto="${t}">${esc(t)}</button>`;
+  }).join("");
+  document.getElementById("detail").innerHTML=
+   `<div class="meta">
+      <div class="kv"><span class="lbl">Étape ${s.n} / 8</span><span class="val"><b>${esc(s.name)}</b></span></div>
+      <div class="kv"><span class="lbl">Écran Sinapps</span><span class="val">${esc(s.screen)}</span></div>
+      <div class="kv"><span class="lbl">Commande API</span><span class="val cmd">${esc(s.cmd)}</span></div>
+    </div>
+    <div class="meta">
+      <div class="kv"><span class="lbl">Ce qu'il se passe</span><p class="note">${esc(s.note)}</p></div>
+      <div class="kv"><span class="lbl">Tables concernées</span><div class="involved">${chips}</div></div>
+    </div>`;
+}
+function renderDomains(){
+  document.getElementById("domains").innerHTML=DOMAINS.map(d=>
+   `<div class="dom"><h3>${esc(d.title)}</h3><div class="body">`+
+     d.tables.map(t=>{
+       const badge=t.layer==="a"?`<span class="badge a">ava_</span>`:`<span class="badge c">crbbf_</span>`;
+       const fl=t.id==="ava_ProsPecTCallsLogs"?`<span class="badge flag">SINAPPS</span>`:"";
+       const cols=t.cols.map(c=>`<span class="col">${esc(c)}</span>`).join("");
+       return `<div class="tbl ${t.layer}" id="t-${t.id}">
+          <div class="top"><span class="nm">${esc(t.id)}</span>${badge}${fl}</div>
+          <div class="role">${esc(t.role)}</div>
+          <div class="cols">${cols}</div>
+        </div>`;
+     }).join("")+
+   `</div></div>`).join("");
+}
+function highlight(){
+  const s=STEPS.find(x=>x.n===active);
+  const set=new Set(s.tables);
+  document.querySelectorAll(".tbl").forEach(el=>{
+    const id=el.id.slice(2);
+    el.classList.toggle("hl",set.has(id));
+    el.classList.toggle("dim",!set.has(id));
+  });
+}
+function select(n){active=n;renderRail();renderDetail();highlight();}
+
+document.addEventListener("click",e=>{
+  const step=e.target.closest("[data-step]");
+  if(step){select(+step.dataset.step);return;}
+  const goto=e.target.closest("[data-goto]");
+  if(goto){
+    const el=document.getElementById("t-"+goto.dataset.goto);
+    if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("hl");}
+  }
+});
+
+renderRail();renderDetail();renderDomains();highlight();
+</script>
+</body>
+</html>
