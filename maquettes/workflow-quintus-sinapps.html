@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Circuit chiffrage Quintus</title>
-<meta name="claude:search" content="Maquette du workflow de l'outil de chiffrage d'assurance Quintus (Eureka Chiffrage) et de son modèle de données Dataverse, mis en regard des écrans et de l'API Sinapps IRD. On y suit les 8 étapes du dossier, de la réception ProsPecT à la communication à l'assureur, et chaque étape surligne les tables concernées. Sert de référence de refonte vers un back .NET/SQL en miroir.">
+<meta name="claude:search" content="Maquette du workflow de l'outil de chiffrage d'assurance Quintus (Eureka Chiffrage) et de son modèle de données Dataverse, mis en regard des écrans et de l'API Sinapps IRD. On y suit les 8 étapes du dossier, de la réception ProsPecT à la communication à l'assureur, chaque étape surligne les tables concernées, et un schéma des échanges montre les flux entre Sinapps, ProsPecT et Quintus. Sert de référence de refonte vers un back .NET/SQL en miroir.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
   --crbbf:#2f3fb0; --crbbf-soft:#e7eaff; --crbbf-ink:#20287a;
   --ava:#0c7d66; --ava-soft:#d7f0e9; --ava-ink:#0a5847;
   --flag:#b06a00; --flag-soft:#ffedcf; --flag-ink:#7a4a00;
-  --ok:#1a7a44;
+  --ok:#1a7a44; --bad:#c0392b; --bad-soft:#fdecea; --bad-ink:#8f2419; --sinapps:#8a5cd0;
   --font:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   --shadow:0 1px 2px rgba(20,26,36,.05),0 8px 24px rgba(20,26,36,.06);
@@ -32,7 +32,7 @@
   --crbbf:#8a9bff; --crbbf-soft:#1d2651; --crbbf-ink:#c3ccff;
   --ava:#44d3ad; --ava-soft:#0e3329; --ava-ink:#8fe8d2;
   --flag:#f0b65c; --flag-soft:#372811; --flag-ink:#f5cf8f;
-  --ok:#74d39c;
+  --ok:#74d39c; --bad:#ff8a7d; --bad-soft:#3a1714; --bad-ink:#ffb3a9; --sinapps:#b79cf0;
   --shadow:none; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
@@ -43,7 +43,7 @@
   --crbbf:#8a9bff; --crbbf-soft:#1d2651; --crbbf-ink:#c3ccff;
   --ava:#44d3ad; --ava-soft:#0e3329; --ava-ink:#8fe8d2;
   --flag:#f0b65c; --flag-soft:#372811; --flag-ink:#f5cf8f;
-  --ok:#74d39c;
+  --ok:#74d39c; --bad:#ff8a7d; --bad-soft:#3a1714; --bad-ink:#ffb3a9; --sinapps:#b79cf0;
   --shadow:none; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -119,10 +119,38 @@ tr:last-child td{border-bottom:0}
 .flagcard b{color:var(--flag-ink)}
 .flagcard code{font-family:var(--mono);font-size:12.5px}
 
+/* Schéma des échanges */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lane{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);padding:14px;border-top:4px solid var(--line-2)}
+.lane h3{font-size:15px}
+.lane>p{margin:2px 0 11px;font-size:12.5px;color:var(--ink-3)}
+.lane ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.lane li{font:500 11.5px var(--mono);background:var(--sunken);color:var(--ink-2);border-radius:7px;padding:5px 8px;overflow-wrap:anywhere}
+.lane.sinapps{border-top-color:var(--sinapps)}
+.lane.prospect{border-top-color:var(--flag)}
+.lane.quintus{border-top-color:var(--crbbf)}
+.flux{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.fx{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px;align-items:start;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);padding:13px 16px;border-left:4px solid var(--line-2)}
+.fx .dir{display:flex;flex-direction:column;gap:3px}
+.fx .phase{font:700 11px var(--font);text-transform:uppercase;letter-spacing:.07em}
+.fx .route{font:600 12px var(--mono);color:var(--ink);line-height:1.35}
+.fx .ep{font:500 11.5px var(--mono);color:var(--ink-3);margin-top:3px;word-break:break-word}
+.fx .desc{font-size:13.5px;color:var(--ink-2);align-self:center}
+.fx .desc b{color:var(--ink)}
+.fx .desc code{font-family:var(--mono);font-size:12px;background:var(--sunken);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.fx.auth{border-left-color:var(--ink-3)} .fx.auth .phase{color:var(--ink-2)}
+.fx.inflow{border-left-color:var(--ava)} .fx.inflow .phase{color:var(--ava-ink)}
+.fx.local{border-left-color:var(--line-2)} .fx.local .phase{color:var(--ink-3)}
+.fx.out{border-left-color:var(--flag)} .fx.out .phase{color:var(--flag-ink)}
+.rupture{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--bad);background:var(--bad-soft);color:var(--bad-ink);border-radius:16px;padding:16px 18px;margin-top:14px}
+.rupture .ic{font:700 15px var(--mono);background:var(--bad);color:#fff;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.rupture b{color:var(--bad-ink)}
 footer{color:var(--ink-3);font-size:12.5px;padding:18px 0 40px;border-top:1px solid var(--line);margin-top:28px}
 
 @media (max-width:720px){
   .detail{grid-template-columns:1fr}
+  .lanes{grid-template-columns:1fr}
+  .fx{grid-template-columns:1fr}
   header h1{font-size:23px}
 }
 </style>
@@ -167,14 +195,76 @@ footer{color:var(--ink-3);font-size:12.5px;padding:18px 0 40px;border-top:1px so
   </section>
 
   <section>
-    <div class="flagcard">
-      <span class="ic">!</span>
-      <div>
-        <b>La communication ne fait aucun appel API sortant depuis Quintus.</b> Elle lève des drapeaux Dataverse —
-        <code>ava_CalculationSINAPPS</code>, <code>ava_BeneficiarySINAPPS</code>, <code>ava_CompensationPositionSINAPPS</code>,
-        <code>ava_CoveragesStancesSINAPPS</code> — et avance <code>ava_InformationStatus</code> (… → communiqué → figé).
-        C'est <b>ProsPecT</b> qui lit ces drapeaux et pousse vers Sinapps. La refonte SQL doit les conserver à l'identique.
+    <div class="eyebrow">Schéma des échanges — ProsPecT, le seul pont</div>
+    <div class="lanes">
+      <div class="lane sinapps">
+        <h3>Sinapps IRD</h3>
+        <p>EDI assureurs — plateforme cible</p>
+        <ul>
+          <li>chiffrerDommages</li>
+          <li>verifierGarantie</li>
+          <li>determinerIndemnite</li>
+          <li>modifierPositionIndemnite</li>
+        </ul>
       </div>
+      <div class="lane prospect">
+        <h3>ProsPecT</h3>
+        <p>Connecteur + back-ends Azure</p>
+        <ul>
+          <li>Auth API · wa-prospectfrauthapi</li>
+          <li>Data API · wa-prospectfrquintusapi</li>
+          <li>Lecture directe de la base (sortie)</li>
+        </ul>
+      </div>
+      <div class="lane quintus">
+        <h3>Quintus</h3>
+        <p>Outil de chiffrage expert</p>
+        <ul>
+          <li>App Angular (V2) / Power Apps (V1)</li>
+          <li>Base Dataverse → SQL (V2)</li>
+          <li>Connecteur 3 ops : QuintusToken, FrAssignmentData, Ping</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="flux">
+      <div class="fx auth">
+        <div class="dir">
+          <span class="phase">Authentification</span>
+          <span class="route">Quintus → ProsPecT</span>
+          <span class="ep">POST /quintus-token</span>
+        </div>
+        <div class="desc">Le compte de service obtient un <b>jeton Bearer</b>, rafraîchi toutes les <b>180 s</b>, transmis dans l'en-tête <code>Authorization-Token</code> des appels suivants.</div>
+      </div>
+      <div class="fx inflow">
+        <div class="dir">
+          <span class="phase">Entrée · pull</span>
+          <span class="route">Quintus → ProsPecT → Sinapps</span>
+          <span class="ep">GET /FrAssignmentData?assignmentNumber</span>
+        </div>
+        <div class="desc">ProsPecT tire de Sinapps le <b>contexte de mission</b> : sinistre et cause (3 niveaux), contrats + garanties, parties et leurs rôles, objets de risque — <b>pas le chiffrage</b>. Tracé dans <code>ava_ProsPecTCallsLogs</code> ; les 4 <code>*LastModificationDate</code> permettent une resynchro incrémentale.</div>
+      </div>
+      <div class="fx local">
+        <div class="dir">
+          <span class="phase">Travail local</span>
+          <span class="route">Quintus seul</span>
+          <span class="ep">Dataverse (V1) → SQL (V2)</span>
+        </div>
+        <div class="desc">L'expert crée l'estimation, les chiffrages par personne lésée, les lignes de dommages et les indemnisations. <b>Aucun échange réseau.</b></div>
+      </div>
+      <div class="fx out">
+        <div class="dir">
+          <span class="phase">Sortie · drapeaux</span>
+          <span class="route">Quintus ⇒ base ← ProsPecT → Sinapps</span>
+          <span class="ep">InformationStatus = Communiquée · *SINAPPS = true</span>
+        </div>
+        <div class="desc">« Communiquer » <b>ne fait aucun appel HTTP</b> : l'app pose des drapeaux dans la base (<code>ava_CalculationSINAPPS</code>, <code>ava_BeneficiarySINAPPS</code>, <code>ava_CompensationPositionSINAPPS</code>, <code>ava_CoveragesStancesSINAPPS</code>). C'est <b>ProsPecT qui lit la base</b> et pousse vers Sinapps.</div>
+      </div>
+    </div>
+
+    <div class="rupture">
+      <span class="ic">!</span>
+      <div><b>Point de rupture V2.</b> En quittant Dataverse pour SQL, le pont « ProsPecT lit directement la base » disparaît. Il faut le remplacer <b>avec l'équipe ProsPecT</b> : soit une API de push depuis le back .NET, soit une exposition en lecture du SQL. C'est le point d'intégration à trancher — l'entrée (FrAssignmentData) a, elle, un contrat clair à reproduire.</div>
     </div>
   </section>
 
