@@ -30,18 +30,31 @@ le lien retour).
 | choice (picklist) | `INT` + FK vers `ref_<optionset>` (valeurs entières **inchangées**) |
 | Oui/Non | `BIT` (drapeaux `*SINAPPS` compris) |
 | nvarchar(n) / ntext | `NVARCHAR(n)` / `NVARCHAR(MAX)` |
-| décimal | `DECIMAL(23,10)` ; montants `DECIMAL(19,4)` |
+| décimal | `DECIMAL(précision, Accuracy)` **exact**, lu dans les sources (`<Accuracy>` + `<MaxValue>`) : 47 colonnes en `DECIMAL(14,2)`, 1 en `DECIMAL(16,4)` |
 | datetime | `DATETIME2` |
 | obligation `systemrequired`/`required` | `NOT NULL` ; sinon `NULL` |
 
 `UniqueId` (clé fonctionnelle d'idempotence des échanges ProsPecT) est conservé avec un
-index unique filtré. Les colonnes système Dataverse (`statecode`, `statuscode`, `createdon`,
-`modifiedon`, `createdby`, `modifiedby`, `ownerid`) sont reprises.
+index unique filtré. Les **clés alternatives** Dataverse sont reproduites en index unique
+filtré (`AK_*`) : `crbbf_Benefits` (niveaux 1+2), `crbbf_Insurances` (nom),
+`crbbf_Repairers` (nom), `crbbf_Prices` (prestation+assurance+réparateur). Les colonnes
+système Dataverse (`statecode`, `statuscode`, `createdon`, `modifiedon`, `createdby`,
+`modifiedby`, `ownerid`) sont reprises.
+
+## Réconciliation source ↔ schéma
+
+Vérifié par extraction depuis `ava_Quintus_Solution` (lecture seule) :
+
+- **20 tables** métier (aucune manquante, aucune en trop) ; **colonnes métier identiques
+  une à une** pour chaque table (ex. `crbbf_Dammages` 38/38, `crbbf_Cases` 22/22).
+- **9 option sets** repris avec **le nombre exact de valeurs** (ex. `crbbf_thirdpartytype`
+  31 valeurs, `ava_estimateinformationstatuses` 17) + modalités de règlement.
+- **33 relations 1-N** (aucune relation N-N dans le modèle) → **43 clés étrangères**
+  (lookups + choix).
+- **4 clés alternatives** reproduites intégralement.
 
 ## Points à confirmer
 
-- **Précision des décimaux** : non fixée dans les sources (décimaux Dataverse, max ~1e11).
-  `DECIMAL(23,10)` est un miroir sûr ; à resserrer par colonne si besoin (montants en 19,4).
 - **Colonnes système** : jeu minimal repris. Ajouter `versionnumber`, `importsequencenumber`…
   seulement si le back en a besoin.
 - **Pont de sortie SINAPPS** : aujourd'hui ProsPecT **lit directement Dataverse** d'après les

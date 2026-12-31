@@ -7,13 +7,13 @@
      - Lookups  -> UNIQUEIDENTIFIER + FOREIGN KEY (ajoutees en fin de script).
      - Choice (picklist) -> INT + FK vers une table de reference ref_*.
      - Oui/Non Dataverse -> BIT (drapeaux *SINAPPS inclus).
-     - Decimaux -> DECIMAL(23,10) ; montants -> DECIMAL(19,4) (narrowable).
+     - Decimaux -> DECIMAL(precision, Accuracy) exacts, lus dans les sources.
      - NOT NULL = niveaux Dataverse systemrequired / required ; sinon NULL.
      - UniqueId conserve (idempotence ProsPecT) + index unique.
+     - Cles alternatives Dataverse reproduites en index unique filtre.
      - Colonnes systeme Dataverse conservees (statecode/statuscode, audit, owner).
-   Les tables sont creees sans FK, puis les FK sont ajoutees a la fin
-   (les relations contiennent des cycles : Cases<->Estimates, Cases<->ThirdParties ;
-    les aretes retour sont nullables, donc insertion possible puis mise a jour).
+   FK et index uniques ajoutes a la fin (cycles Cases<->Estimates/ThirdParties ;
+   aretes retour nullables, insertion puis mise a jour).
    ============================================================================ */
 SET XACT_ABORT ON;
 GO
@@ -188,7 +188,6 @@ CREATE TABLE [crbbf_Cases] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Cases_UniqueId] ON [crbbf_Cases] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Estimates] (
@@ -197,11 +196,11 @@ CREATE TABLE [crbbf_Estimates] (
   [ava_CoveragesStancesSINAPPS] BIT NULL,
   [ava_InformationStatus] INT NULL,
   [ava_InformationStatusDate] DATETIME2 NULL,
-  [ava_IRSIBase] DECIMAL(19,4) NULL,
+  [ava_IRSIBase] DECIMAL(14,2) NULL,
   [ava_StatusChangeLogs] NVARCHAR(MAX) NULL,
   [crbbf_Case] UNIQUEIDENTIFIER NOT NULL,
   [crbbf_CompensationPosition] NVARCHAR(100) NULL,
-  [crbbf_DamageEstimate] DECIMAL(19,4) NULL,
+  [crbbf_DamageEstimate] DECIMAL(16,4) NULL,
   [crbbf_ExportDate] DATETIME2 NULL,
   [crbbf_Name] NVARCHAR(100) NULL,
   [crbbf_Newcolumn] NVARCHAR(100) NOT NULL,
@@ -214,7 +213,6 @@ CREATE TABLE [crbbf_Estimates] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Estimates_UniqueId] ON [crbbf_Estimates] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [ava_RiskObjects] (
@@ -232,7 +230,6 @@ CREATE TABLE [ava_RiskObjects] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_ava_RiskObjects_UniqueId] ON [ava_RiskObjects] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [ava_DamageReasons] (
@@ -259,8 +256,8 @@ CREATE TABLE [crbbf_ThirdParties] (
   [crbbf_Newcolumn] NVARCHAR(100) NOT NULL,
   [crbbf_Roles] INT NULL,
   [crbbf_ThirdPartyType] INT NULL,
-  [crbbf_VATPercentage] DECIMAL(23,10) NULL,
-  [crbbf_WarrantyCeiling] DECIMAL(19,4) NULL,
+  [crbbf_VATPercentage] DECIMAL(14,2) NULL,
+  [crbbf_WarrantyCeiling] DECIMAL(14,2) NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_ThirdParties_statecode] DEFAULT(0),
   [statuscode] INT NULL,
   [createdon] DATETIME2 NULL,
@@ -269,7 +266,6 @@ CREATE TABLE [crbbf_ThirdParties] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_ThirdParties_UniqueId] ON [crbbf_ThirdParties] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [ava_LinkedParties] (
@@ -287,23 +283,22 @@ CREATE TABLE [ava_LinkedParties] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_ava_LinkedParties_UniqueId] ON [ava_LinkedParties] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Rooms] (
   [crbbf_RoomsId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [PK_crbbf_Rooms] PRIMARY KEY,
   [crbbf_Case] UNIQUEIDENTIFIER NULL,
-  [crbbf_Height] DECIMAL(23,10) NULL,
-  [crbbf_Height2] DECIMAL(23,10) NULL,
-  [crbbf_Length] DECIMAL(23,10) NULL,
+  [crbbf_Height] DECIMAL(14,2) NULL,
+  [crbbf_Height2] DECIMAL(14,2) NULL,
+  [crbbf_Length] DECIMAL(14,2) NULL,
   [crbbf_Name] NVARCHAR(100) NOT NULL,
   [crbbf_Newcolumn] NVARCHAR(100) NOT NULL,
-  [crbbf_Perimeter] DECIMAL(23,10) NULL,
-  [crbbf_Perimeter2] DECIMAL(23,10) NULL,
+  [crbbf_Perimeter] DECIMAL(14,2) NULL,
+  [crbbf_Perimeter2] DECIMAL(14,2) NULL,
   [crbbf_RoomType] NVARCHAR(100) NULL,
-  [crbbf_Surface] DECIMAL(23,10) NULL,
-  [crbbf_Width] DECIMAL(23,10) NULL,
-  [crbbf_Width2] DECIMAL(23,10) NULL,
+  [crbbf_Surface] DECIMAL(14,2) NULL,
+  [crbbf_Width] DECIMAL(14,2) NULL,
+  [crbbf_Width2] DECIMAL(14,2) NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_Rooms_statecode] DEFAULT(0),
   [statuscode] INT NULL,
   [createdon] DATETIME2 NULL,
@@ -312,20 +307,19 @@ CREATE TABLE [crbbf_Rooms] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Rooms_UniqueId] ON [crbbf_Rooms] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Surfaces] (
   [crbbf_SurfacesId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [PK_crbbf_Surfaces] PRIMARY KEY,
-  [crbbf_DeductedSurface] DECIMAL(23,10) NULL,
+  [crbbf_DeductedSurface] DECIMAL(14,2) NULL,
   [crbbf_Height] NVARCHAR(100) NULL,
   [crbbf_Name] NVARCHAR(100) NULL,
   [crbbf_Room] UNIQUEIDENTIFIER NOT NULL,
   [crbbf_SurfaceIndex] NVARCHAR(100) NULL,
   [crbbf_SurfaceTypeTxt] NVARCHAR(255) NOT NULL,
-  [crbbf_SurfaceValue] DECIMAL(23,10) NULL,
+  [crbbf_SurfaceValue] DECIMAL(14,2) NULL,
   [crbbf_UniqueId] NVARCHAR(100) NOT NULL,
-  [crbbf_Width] DECIMAL(23,10) NULL,
+  [crbbf_Width] DECIMAL(14,2) NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_Surfaces_statecode] DEFAULT(0),
   [statuscode] INT NULL,
   [createdon] DATETIME2 NULL,
@@ -334,13 +328,12 @@ CREATE TABLE [crbbf_Surfaces] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Surfaces_UniqueId] ON [crbbf_Surfaces] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [ava_Calculations] (
   [ava_CalculationsId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [PK_ava_Calculations] PRIMARY KEY,
   [ava_CalculationSINAPPS] BIT NULL,
-  [ava_ClaimedAmount] DECIMAL(19,4) NULL,
+  [ava_ClaimedAmount] DECIMAL(14,2) NULL,
   [ava_Estimate] UNIQUEIDENTIFIER NOT NULL,
   [ava_IncludedInIRSIBase] BIT NULL,
   [ava_RiskObject] UNIQUEIDENTIFIER NULL,
@@ -355,7 +348,6 @@ CREATE TABLE [ava_Calculations] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_ava_Calculations_UniqueId] ON [ava_Calculations] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Dammages] (
@@ -363,20 +355,20 @@ CREATE TABLE [crbbf_Dammages] (
   [ava_BeneficiaryName] NVARCHAR(100) NULL,
   [ava_Brand] NVARCHAR(100) NULL,
   [ava_Calculation] UNIQUEIDENTIFIER NULL,
-  [ava_ClaimedAmount] DECIMAL(19,4) NULL,
+  [ava_ClaimedAmount] DECIMAL(14,2) NULL,
   [ava_Compensation] UNIQUEIDENTIFIER NULL,
   [ava_EquivalentBrand] NVARCHAR(100) NULL,
   [ava_EquivalentReference] NVARCHAR(100) NULL,
-  [ava_IRSIAmount] DECIMAL(19,4) NULL,
+  [ava_IRSIAmount] DECIMAL(14,2) NULL,
   [ava_LineIdentifier] NVARCHAR(100) NULL,
-  [ava_PriceNoVAT] DECIMAL(19,4) NULL,
-  [ava_PriceWithObsolescence] DECIMAL(19,4) NULL,
+  [ava_PriceNoVAT] DECIMAL(14,2) NULL,
+  [ava_PriceWithObsolescence] DECIMAL(14,2) NULL,
   [ava_Reference] NVARCHAR(100) NULL,
   [ava_RiskObject] UNIQUEIDENTIFIER NULL,
   [crbbf_BenefitLevel1] NVARCHAR(100) NULL,
   [crbbf_BenefitLevel2] NVARCHAR(100) NULL,
   [crbbf_BenefitName] NVARCHAR(430) NOT NULL,
-  [crbbf_CO2eq] DECIMAL(23,10) NULL,
+  [crbbf_CO2eq] DECIMAL(14,2) NULL,
   [crbbf_CompensationMode] INT NULL,
   [crbbf_CSRCode] NVARCHAR(500) NULL,
   [crbbf_Estimate] UNIQUEIDENTIFIER NOT NULL,
@@ -386,17 +378,17 @@ CREATE TABLE [crbbf_Dammages] (
   [crbbf_LineIndex] NVARCHAR(100) NULL,
   [crbbf_LocalisationDetails] NVARCHAR(1000) NULL,
   [crbbf_Newcolumn] NVARCHAR(100) NOT NULL,
-  [crbbf_ObsolescenceAmount] DECIMAL(19,4) NULL,
-  [crbbf_ObsolescencePercentage] DECIMAL(23,10) NULL,
-  [crbbf_PriceWithVAT] DECIMAL(19,4) NULL,
-  [crbbf_Quantity] DECIMAL(23,10) NULL,
+  [crbbf_ObsolescenceAmount] DECIMAL(14,2) NULL,
+  [crbbf_ObsolescencePercentage] DECIMAL(14,2) NULL,
+  [crbbf_PriceWithVAT] DECIMAL(14,2) NULL,
+  [crbbf_Quantity] DECIMAL(14,2) NULL,
   [crbbf_Repairer] NVARCHAR(100) NULL,
   [crbbf_Room] UNIQUEIDENTIFIER NULL,
   [crbbf_Rooms] NVARCHAR(1000) NULL,
   [crbbf_ThirdParty] UNIQUEIDENTIFIER NULL,
   [crbbf_Unit] NVARCHAR(100) NULL,
-  [crbbf_UnitPriceNoVAT] DECIMAL(19,4) NULL,
-  [crbbf_VATPercentage] DECIMAL(23,10) NULL,
+  [crbbf_UnitPriceNoVAT] DECIMAL(14,2) NULL,
+  [crbbf_VATPercentage] DECIMAL(14,2) NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_Dammages_statecode] DEFAULT(0),
   [statuscode] INT NULL,
   [createdon] DATETIME2 NULL,
@@ -405,7 +397,6 @@ CREATE TABLE [crbbf_Dammages] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Dammages_UniqueId] ON [crbbf_Dammages] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_DamagesLocalisations] (
@@ -416,7 +407,7 @@ CREATE TABLE [crbbf_DamagesLocalisations] (
   [crbbf_Scope] NVARCHAR(100) NULL,
   [crbbf_Surface] UNIQUEIDENTIFIER NULL,
   [crbbf_UniqueId] NVARCHAR(100) NOT NULL,
-  [crbbf_Value] DECIMAL(23,10) NULL,
+  [crbbf_Value] DECIMAL(14,2) NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_DamagesLocalisations_statecode] DEFAULT(0),
   [statuscode] INT NULL,
   [createdon] DATETIME2 NULL,
@@ -425,7 +416,6 @@ CREATE TABLE [crbbf_DamagesLocalisations] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_DamagesLocalisations_UniqueId] ON [crbbf_DamagesLocalisations] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [ava_Coverages] (
@@ -446,7 +436,6 @@ CREATE TABLE [ava_Coverages] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_ava_Coverages_UniqueId] ON [ava_Coverages] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [ava_CoveragesStances] (
@@ -454,7 +443,7 @@ CREATE TABLE [ava_CoveragesStances] (
   [ava_ApplicationStance] INT NULL,
   [ava_ApplicationStanceComment] NVARCHAR(MAX) NULL,
   [ava_Coverage] UNIQUEIDENTIFIER NOT NULL,
-  [ava_DamagesNotCoveredAmount] DECIMAL(19,4) NULL,
+  [ava_DamagesNotCoveredAmount] DECIMAL(14,2) NULL,
   [ava_Estimate] UNIQUEIDENTIFIER NOT NULL,
   [ava_UniqueId] NVARCHAR(100) NOT NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_ava_CoveragesStances_statecode] DEFAULT(0),
@@ -465,7 +454,6 @@ CREATE TABLE [ava_CoveragesStances] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_ava_CoveragesStances_UniqueId] ON [ava_CoveragesStances] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Beneficiaries] (
@@ -473,16 +461,16 @@ CREATE TABLE [crbbf_Beneficiaries] (
   [ava_BeneficiarySINAPPS] BIT NULL,
   [ava_BeneficiaryType] INT NULL,
   [ava_CoverageStance] UNIQUEIDENTIFIER NULL,
-  [ava_CSRBonus] DECIMAL(19,4) NULL,
+  [ava_CSRBonus] DECIMAL(14,2) NULL,
   [ava_LinkedParty] UNIQUEIDENTIFIER NULL,
   [crbbf_BeneficiaryName] NVARCHAR(100) NOT NULL,
-  [crbbf_Deductible] DECIMAL(19,4) NULL,
-  [crbbf_DeferredDeductible] DECIMAL(19,4) NULL,
-  [crbbf_DeferredPenalization] DECIMAL(19,4) NULL,
-  [crbbf_Discount] DECIMAL(19,4) NULL,
+  [crbbf_Deductible] DECIMAL(14,2) NULL,
+  [crbbf_DeferredDeductible] DECIMAL(14,2) NULL,
+  [crbbf_DeferredPenalization] DECIMAL(14,2) NULL,
+  [crbbf_Discount] DECIMAL(14,2) NULL,
   [crbbf_Estimate] UNIQUEIDENTIFIER NOT NULL,
   [crbbf_Guarantee] NVARCHAR(100) NULL,
-  [crbbf_Penalization] DECIMAL(19,4) NULL,
+  [crbbf_Penalization] DECIMAL(14,2) NULL,
   [crbbf_UniqueId] NVARCHAR(100) NOT NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_Beneficiaries_statecode] DEFAULT(0),
   [statuscode] INT NULL,
@@ -492,24 +480,23 @@ CREATE TABLE [crbbf_Beneficiaries] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Beneficiaries_UniqueId] ON [crbbf_Beneficiaries] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Compensations] (
   [crbbf_CompensationsId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [PK_crbbf_Compensations] PRIMARY KEY,
-  [ava_CeilingOverrunAmount] DECIMAL(19,4) NULL,
+  [ava_CeilingOverrunAmount] DECIMAL(14,2) NULL,
   [ava_RiskObjectId] NVARCHAR(100) NULL,
   [crbbf_Beneficiary] UNIQUEIDENTIFIER NOT NULL,
   [crbbf_BenefitLevel1] NVARCHAR(100) NULL,
   [crbbf_BenefitLevel2] NVARCHAR(100) NULL,
-  [crbbf_CeilingAmount] DECIMAL(19,4) NULL,
+  [crbbf_CeilingAmount] DECIMAL(14,2) NULL,
   [crbbf_CompensationMode] INT NULL,
-  [crbbf_ContractObsolescenceAmount] DECIMAL(19,4) NULL,
-  [crbbf_ContractObsolescencePercentage] DECIMAL(23,10) NULL,
-  [crbbf_DeferredAmount] DECIMAL(19,4) NULL,
+  [crbbf_ContractObsolescenceAmount] DECIMAL(14,2) NULL,
+  [crbbf_ContractObsolescencePercentage] DECIMAL(14,2) NULL,
+  [crbbf_DeferredAmount] DECIMAL(14,2) NULL,
   [crbbf_Estimate] UNIQUEIDENTIFIER NOT NULL,
-  [crbbf_ImmediateAmount] DECIMAL(19,4) NULL,
-  [crbbf_Level1CeilingAmount] DECIMAL(19,4) NULL,
+  [crbbf_ImmediateAmount] DECIMAL(14,2) NULL,
+  [crbbf_Level1CeilingAmount] DECIMAL(14,2) NULL,
   [crbbf_UniqueId] NVARCHAR(100) NOT NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_Compensations_statecode] DEFAULT(0),
   [statuscode] INT NULL,
@@ -519,7 +506,6 @@ CREATE TABLE [crbbf_Compensations] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Compensations_UniqueId] ON [crbbf_Compensations] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Benefits] (
@@ -540,7 +526,6 @@ CREATE TABLE [crbbf_Benefits] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Benefits_UniqueId] ON [crbbf_Benefits] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Prices] (
@@ -548,15 +533,15 @@ CREATE TABLE [crbbf_Prices] (
   [crbbf_BenefitLevel1] NVARCHAR(100) NULL,
   [crbbf_BenefitLevel2] NVARCHAR(100) NULL,
   [crbbf_BenefitName] NVARCHAR(430) NOT NULL,
-  [crbbf_CO2eq] DECIMAL(23,10) NULL,
+  [crbbf_CO2eq] DECIMAL(14,2) NULL,
   [crbbf_CSRCode] NVARCHAR(500) NULL,
   [crbbf_Insurance] UNIQUEIDENTIFIER NOT NULL,
   [crbbf_Newcolumn] NVARCHAR(100) NOT NULL,
-  [crbbf_PriceZ1] DECIMAL(19,4) NOT NULL,
-  [crbbf_PriceZ2] DECIMAL(19,4) NULL,
-  [crbbf_PriceZ3] DECIMAL(19,4) NULL,
-  [crbbf_PriceZ4] DECIMAL(19,4) NULL,
-  [crbbf_PriceZ5] DECIMAL(19,4) NULL,
+  [crbbf_PriceZ1] DECIMAL(14,2) NOT NULL,
+  [crbbf_PriceZ2] DECIMAL(14,2) NULL,
+  [crbbf_PriceZ3] DECIMAL(14,2) NULL,
+  [crbbf_PriceZ4] DECIMAL(14,2) NULL,
+  [crbbf_PriceZ5] DECIMAL(14,2) NULL,
   [crbbf_Repairer] UNIQUEIDENTIFIER NULL,
   [crbbf_Unit] NVARCHAR(100) NULL,
   [statecode] INT NOT NULL CONSTRAINT [DF_crbbf_Prices_statecode] DEFAULT(0),
@@ -567,7 +552,6 @@ CREATE TABLE [crbbf_Prices] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Prices_UniqueId] ON [crbbf_Prices] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Repairers] (
@@ -590,7 +574,6 @@ CREATE TABLE [crbbf_Repairers] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Repairers_UniqueId] ON [crbbf_Repairers] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [crbbf_Insurances] (
@@ -608,7 +591,6 @@ CREATE TABLE [crbbf_Insurances] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
-CREATE UNIQUE INDEX [UX_crbbf_Insurances_UniqueId] ON [crbbf_Insurances] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 GO
 
 CREATE TABLE [ava_ProsPecTCallsLogs] (
@@ -630,7 +612,37 @@ CREATE TABLE [ava_ProsPecTCallsLogs] (
   [modifiedby] UNIQUEIDENTIFIER NULL,
   [ownerid] UNIQUEIDENTIFIER NULL
 );
+GO
+
+/* ---------- Index unique : UniqueId (idempotence ProsPecT) ---------- */
+
+CREATE UNIQUE INDEX [UX_crbbf_Cases_UniqueId] ON [crbbf_Cases] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Estimates_UniqueId] ON [crbbf_Estimates] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_ava_RiskObjects_UniqueId] ON [ava_RiskObjects] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_ThirdParties_UniqueId] ON [crbbf_ThirdParties] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_ava_LinkedParties_UniqueId] ON [ava_LinkedParties] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Rooms_UniqueId] ON [crbbf_Rooms] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Surfaces_UniqueId] ON [crbbf_Surfaces] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_ava_Calculations_UniqueId] ON [ava_Calculations] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Dammages_UniqueId] ON [crbbf_Dammages] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_DamagesLocalisations_UniqueId] ON [crbbf_DamagesLocalisations] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_ava_Coverages_UniqueId] ON [ava_Coverages] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_ava_CoveragesStances_UniqueId] ON [ava_CoveragesStances] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Beneficiaries_UniqueId] ON [crbbf_Beneficiaries] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Compensations_UniqueId] ON [crbbf_Compensations] ([crbbf_UniqueId]) WHERE [crbbf_UniqueId] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Benefits_UniqueId] ON [crbbf_Benefits] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Prices_UniqueId] ON [crbbf_Prices] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Repairers_UniqueId] ON [crbbf_Repairers] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
+CREATE UNIQUE INDEX [UX_crbbf_Insurances_UniqueId] ON [crbbf_Insurances] ([crbbf_Newcolumn]) WHERE [crbbf_Newcolumn] IS NOT NULL;
 CREATE UNIQUE INDEX [UX_ava_ProsPecTCallsLogs_UniqueId] ON [ava_ProsPecTCallsLogs] ([ava_UniqueId]) WHERE [ava_UniqueId] IS NOT NULL;
+GO
+
+/* ---------- Index unique : cles alternatives Dataverse ---------- */
+
+CREATE UNIQUE INDEX [AK_crbbf_Benefits_crbbf_Key_Lv1_Lv2] ON [crbbf_Benefits] ([crbbf_BenefitLevel1],[crbbf_BenefitLevel2]) WHERE [crbbf_BenefitLevel1] IS NOT NULL AND [crbbf_BenefitLevel2] IS NOT NULL;
+CREATE UNIQUE INDEX [AK_crbbf_Prices_crbbf_PK_InsuranceRepairerBenefit] ON [crbbf_Prices] ([crbbf_BenefitName],[crbbf_Insurance],[crbbf_Repairer]) WHERE [crbbf_BenefitName] IS NOT NULL AND [crbbf_Insurance] IS NOT NULL AND [crbbf_Repairer] IS NOT NULL;
+CREATE UNIQUE INDEX [AK_crbbf_Repairers_crbbf_Key_RepairerName] ON [crbbf_Repairers] ([crbbf_Name]) WHERE [crbbf_Name] IS NOT NULL;
+CREATE UNIQUE INDEX [AK_crbbf_Insurances_crbbf_key_name] ON [crbbf_Insurances] ([crbbf_Name]) WHERE [crbbf_Name] IS NOT NULL;
 GO
 
 /* ---------- Cles etrangeres : lookups (relations Dataverse) ---------- */
